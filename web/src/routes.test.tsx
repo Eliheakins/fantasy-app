@@ -71,7 +71,7 @@ describe("route config", () => {
     ["/season", "/league", ""],
     ["/moves", "/moves/waivers", "view=fa"],
     ["/moves", "/moves/trades", "view=trades"],
-    ["/players", "/players/find", ""],
+    ["/players", "/team/roster", ""],
     ["/waivers", "/moves/waivers", ""],
     ["/trades", "/moves/trades", ""],
     ["/outlook", "/league/odds", ""],

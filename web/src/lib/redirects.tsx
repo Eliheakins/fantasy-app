@@ -30,7 +30,7 @@ const to = (path: Target) => <KeepQuery to={path} />;
 export const redirectRoutes: RouteObject[] = [
   { path: "/lineup", element: <LegacyView views={{ ahead: "/team/weeks" }}>{to("/team/lineup")}</LegacyView> },
   { path: "/season", element: to("/league") },
-  { path: "/players", element: to("/players/find") },
+  { path: "/players", element: to("/team/roster") }, // the old /players page was the roster table
   { path: "/waivers", element: to("/moves/waivers") },
   { path: "/trades", element: to("/moves/trades") },
   { path: "/outlook", element: to("/league/odds") },

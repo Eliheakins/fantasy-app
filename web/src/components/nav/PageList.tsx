@@ -18,7 +18,7 @@ export function PageList() {
   const label = tabOf(pathname)?.label ?? (EXTRA_TITLES as Readonly<Record<string, string>>)[here] ?? "Menu";
   const trigger = (
     <Button className="min-h-[44px] min-w-0 flex-1 justify-start gap-1 rounded-md bg-transparent px-1 text-[17px] font-semibold hover:bg-transparent">
-      <span className="truncate">{label}</span>
+      <span className="truncate">{label}</span> <span className="sr-only">pages</span>
       <ChevronDown aria-hidden size={18} className="flex-none" />
     </Button>
   );

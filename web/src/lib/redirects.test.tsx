@@ -19,7 +19,7 @@ describe("old paths redirect to the new IA", () => {
   it.each([
     ["/lineup", "/team/lineup"],
     ["/season", "/league"],
-    ["/players", "/players/find"],
+    ["/players", "/team/roster"],
     ["/waivers", "/moves/waivers"],
     ["/trades", "/moves/trades"],
     ["/outlook", "/league/odds"],

@@ -86,20 +86,39 @@ describe("TopBar week select", () => {
     expect(new URLSearchParams(screen.getByTestId("where").textContent?.split("?")[1]).get("week")).toBe("7");
   });
 
-  it.each(["/team", "/team/lineup", "/league", "/league/odds", "/league/tables", "/team/lineup/"])("is enabled on %s", async (path) => {
+  it.each(["/team", "/team/lineup", "/team/lineup/"])("is enabled on %s", async (path) => {
     renderBar(`${path}?league=a`);
-    await waitFor(() => expect(screen.getByRole("combobox", { name: "Choose week" })).toBeEnabled());
+    const select = screen.getByRole("combobox", { name: "Choose week" });
+    await waitFor(() => expect(select).toBeEnabled());
+    expect(select).not.toHaveAttribute("aria-disabled");
+    expect(select).not.toHaveAccessibleDescription();
   });
 
-  it.each(["/", "/scores", "/team/weeks", "/team/roster", "/team/since", "/moves", "/moves/waivers", "/players/find", "/ask"])(
-    "is disabled on %s with a hint that it shows the current week",
-    async (path) => {
-      renderBar(`${path}?league=a`);
-      const select = screen.getByRole("combobox", { name: "Choose week" });
-      expect(select).toBeDisabled();
-      expect(select).toHaveAttribute("title", "This page shows the current week");
-    },
-  );
+  it.each([
+    "/",
+    "/scores",
+    "/team/weeks",
+    "/team/roster",
+    "/team/since",
+    "/moves",
+    "/moves/waivers",
+    "/league",
+    "/league/odds",
+    "/league/tables",
+    "/players/find",
+    "/ask",
+  ])("on %s stays focusable but unavailable, and says it shows the current week", async (path) => {
+    renderBar(`${path}?league=a`);
+    const select = screen.getByRole("combobox", { name: "Choose week" });
+    await waitFor(() => expect(select).toBeEnabled()); // reachable by keyboard once the leagues load
+    expect(select).toHaveAttribute("aria-disabled", "true");
+    expect(select).toHaveAccessibleDescription("This page shows the current week");
+    expect(select).toHaveAttribute("title", "This page shows the current week");
+
+    await userEvent.click(select);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getByTestId("where").textContent).toBe(`${path}?league=a`);
+  });
 });
 
 describe("TopBar row", () => {

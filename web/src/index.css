@@ -54,6 +54,8 @@
   --lf-chrome-accent: #9fe0bc;
   /* pill borders and dividers on the Forest band */
   --lf-chrome-line: #3d6b57;
+  /* the edge of a field on the Forest band (Ask, team and week selects): 4.0:1 on #123D2C, 3.3:1 on the field's #1A4A37 */
+  --lf-chrome-field-line: #739d8a;
   --lf-chart-other: #748179;
   --lf-better: #157a3d;
   --lf-worse: #b4261a;
@@ -99,6 +101,7 @@
   --color-chrome-text: var(--lf-chrome-text);
   --color-chrome-accent: var(--lf-chrome-accent);
   --color-chrome-line: var(--lf-chrome-line);
+  --color-chrome-field-line: var(--lf-chrome-field-line);
   --color-chart-other: var(--lf-chart-other);
   --color-better: var(--lf-better);
   --color-worse: var(--lf-worse);
@@ -406,7 +409,8 @@ select:disabled {
   cursor: not-allowed;
 }
 /* On the Forest band a disabled select stays dark: an outlined pill with light text (9.2:1). */
-.on-chrome button:disabled {
+.on-chrome button:disabled,
+.on-chrome button[aria-disabled="true"] {
   background: transparent;
   color: var(--lf-chrome-text);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-white) 25%, transparent);

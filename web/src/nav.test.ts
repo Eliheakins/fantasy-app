@@ -17,6 +17,17 @@ describe("nav tabs", () => {
   it("lists the week-following pages from the nav", () => {
     for (const path of WEEK_PATHS) expect(paths).toContain(path);
   });
+
+  it("follow ?week= only on My team's Overview and Lineup (League pages take no week)", () => {
+    expect([...WEEK_PATHS]).toEqual(["/team", "/team/lineup"]);
+  });
+
+  it("give no two tabs the same first path segment (tabOf relies on it)", () => {
+    const sections = NAV_TABS.map((tab) => new Set(tab.subs.map((sub) => `/${sub.path.split("/")[1] ?? ""}`)));
+    for (const [i, own] of sections.entries()) {
+      for (const other of sections.slice(i + 1)) expect([...own].filter((s) => other.has(s))).toEqual([]);
+    }
+  });
 });
 
 describe("tabOf", () => {

@@ -6,9 +6,10 @@ import { pagePath, tabOf } from "@/nav";
 type Variant = "band" | "page";
 
 const LINK: Record<Variant, { base: string; on: string; off: string }> = {
-  // chips on the header's tab row, which scroll sideways when the row is narrow (768 px)
+  // chips on the header's tab row, which scroll sideways when the row is narrow (768 px); `after:` grows the 28 px
+  // chip's hit area to 44 px, inside the 48 px row so the scroller does not clip it
   band: {
-    base: "inline-flex items-center rounded-full px-2.5 py-1 text-[13px] leading-5",
+    base: "relative inline-flex items-center rounded-full px-2.5 py-1 text-[13px] leading-5 after:absolute after:inset-x-0 after:-inset-y-[8px]",
     on: "bg-chrome-accent font-semibold text-forest",
     off: "text-chrome-text hover:text-white",
   },

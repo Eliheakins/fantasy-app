@@ -51,6 +51,7 @@ function Probe() {
   );
 }
 
+// on a team page: Home covers both leagues and shows no Viewing as banner
 function renderAt(entry: string) {
   renderWithProviders(
     <>
@@ -64,7 +65,7 @@ function renderAt(entry: string) {
 describe("TeamProvider", () => {
   it("sends no team and shows no banner by default", async () => {
     const urls = mockFetch();
-    renderAt("/");
+    renderAt("/team");
     await waitFor(() => expect(urls).toContain("/api/leagues/a/roster"));
     expect(urls.some((u) => u.includes("team="))).toBe(false);
     expect(screen.queryByText(/Viewing as/)).not.toBeInTheDocument();
@@ -72,7 +73,7 @@ describe("TeamProvider", () => {
 
   it("reads ?team= from the URL, sends it, and shows the banner", async () => {
     const urls = mockFetch();
-    renderAt("/?team=2&league=a");
+    renderAt("/team?team=2&league=a");
     await screen.findByText("Viewing as Rival");
     await waitFor(() => expect(urls).toContain("/api/leagues/a/roster?team=2"));
     expect(urls).not.toContain("/api/leagues/a/teams?team=2");
@@ -80,14 +81,14 @@ describe("TeamProvider", () => {
 
   it("treats my own roster id as the default", async () => {
     const urls = mockFetch();
-    renderAt("/?team=1&league=a");
+    renderAt("/team?team=1&league=a");
     await waitFor(() => expect(urls).toContain("/api/leagues/a/roster"));
     expect(screen.queryByText(/Viewing as/)).not.toBeInTheDocument();
   });
 
   it("ignores a team that is not in the league", async () => {
     const urls = mockFetch();
-    renderAt("/?team=99&league=a");
+    renderAt("/team?team=99&league=a");
     await waitFor(() => expect(urls).toContain("/api/leagues/a/teams"));
     await waitFor(() => expect(urls).toContain("/api/leagues/a/roster"));
     expect(screen.queryByText(/Viewing as/)).not.toBeInTheDocument();
@@ -95,7 +96,7 @@ describe("TeamProvider", () => {
 
   it("tells the user and cleans the URL when the linked team is not in the league", async () => {
     mockFetch();
-    renderAt("/?team=99&league=a");
+    renderAt("/team?team=99&league=a");
     expect(await screen.findByText("That team is not in this league. Showing your team.")).toBeInTheDocument();
     expect(screen.getByTestId("search")).toHaveTextContent("?league=a");
     expect(screen.getByTestId("search")).not.toHaveTextContent("team=");
@@ -105,14 +106,14 @@ describe("TeamProvider", () => {
 
   it("cleans my own roster id from the URL without a notice", async () => {
     mockFetch();
-    renderAt("/?team=1&league=a");
+    renderAt("/team?team=1&league=a");
     await waitFor(() => expect(screen.getByTestId("search")).not.toHaveTextContent("team="));
     expect(screen.queryByText(/not in this league/)).not.toBeInTheDocument();
   });
 
   it("writes the choice to the URL and clears it again", async () => {
     mockFetch();
-    renderAt("/");
+    renderAt("/team");
     await screen.findByText("pick");
     await userEvent.click(screen.getByText("pick"));
     expect(screen.getByTestId("search")).toHaveTextContent("?team=2&league=a");
@@ -122,7 +123,7 @@ describe("TeamProvider", () => {
 
   it("back to my team clears the banner", async () => {
     mockFetch();
-    renderAt("/?team=2&league=a");
+    renderAt("/team?team=2&league=a");
     await userEvent.click(await screen.findByText("Back to my team"));
     await waitFor(() => expect(screen.queryByText(/Viewing as/)).not.toBeInTheDocument());
   });

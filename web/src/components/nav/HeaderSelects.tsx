@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import { useLocation } from "react-router";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLeague } from "@/lib/league";
@@ -6,12 +7,13 @@ import { cn } from "@/lib/utils";
 import { FIRST_WEEK, LAST_WEEK, useWeek } from "@/lib/week";
 import { pagePath, WEEK_PATHS } from "@/nav";
 
-type Tone = "band" | "sheet";
+/** Where a header control sits: on the Forest band (md up) or in the phone sheet. */
+export type Tone = "band" | "sheet";
 
 const WEEKS = Array.from({ length: LAST_WEEK - FIRST_WEEK + 1 }, (_, i) => i + FIRST_WEEK);
 const TRIGGER: Record<Tone, string> = {
   // a 32 px darker-green pill on the Forest band
-  band: "min-w-32 border-chrome-line bg-chrome-tabs text-caption text-white shadow-none hover:bg-focus [&_svg]:text-chrome-text",
+  band: "min-w-32 border-chrome-field-line bg-chrome-tabs text-caption text-white shadow-none hover:bg-focus [&_svg]:text-chrome-text",
   // a full-width 44 px field in the phone sheet
   sheet: "w-full data-[size=sm]:min-h-[44px]",
 };
@@ -41,26 +43,50 @@ export function TeamSelect({ tone }: { tone: Tone }) {
   );
 }
 
-/** The global ?week=, enabled only on the pages that follow it (WEEK_PATHS). */
+const CURRENT_WEEK_HINT = "This page shows the current week";
+
+/** The global ?week=, usable only on the pages that follow it (WEEK_PATHS). Elsewhere it stays focusable but
+ * aria-disabled and never opens, so a keyboard or screen-reader user still reaches the hint that says why. */
 export function WeekSelect({ tone }: { tone: Tone }) {
   const { leagues } = useLeague();
   const { week, setWeek } = useWeek();
   const { pathname } = useLocation();
-  const followsWeek = WEEK_PATHS.includes(pagePath(pathname));
+  const [open, setOpen] = useState(false);
+  const hintId = useId();
   const ready = leagues.kind === "ready";
-  const hint = followsWeek ? undefined : "This page shows the current week";
+  const unavailable = ready && !WEEK_PATHS.includes(pagePath(pathname));
   return (
-    <Select value={ready ? String(week) : ""} onValueChange={(w) => setWeek(Number(w))} disabled={!ready || !followsWeek}>
-      <SelectTrigger aria-label="Choose week" title={hint} aria-description={hint} size="sm" className={TRIGGER[tone]}>
-        <SelectValue placeholder="Week" />
-      </SelectTrigger>
-      <SelectContent>
-        {WEEKS.map((w) => (
-          <SelectItem key={w} value={String(w)}>
-            Week {w}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <>
+      <Select
+        value={ready ? String(week) : ""}
+        onValueChange={(w) => !unavailable && setWeek(Number(w))}
+        open={open && !unavailable}
+        onOpenChange={setOpen}
+        disabled={!ready}
+      >
+        <SelectTrigger
+          aria-label="Choose week"
+          aria-disabled={unavailable || undefined}
+          aria-describedby={unavailable ? hintId : undefined}
+          title={unavailable ? CURRENT_WEEK_HINT : undefined}
+          size="sm"
+          className={TRIGGER[tone]}
+        >
+          <SelectValue placeholder="Week" />
+        </SelectTrigger>
+        <SelectContent>
+          {WEEKS.map((w) => (
+            <SelectItem key={w} value={String(w)}>
+              Week {w}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {unavailable && (
+        <span id={hintId} className="sr-only">
+          {CURRENT_WEEK_HINT}
+        </span>
+      )}
+    </>
   );
 }

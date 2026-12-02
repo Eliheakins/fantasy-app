@@ -31,7 +31,7 @@ function AskForm() {
         value={text}
         maxLength={MAX_QUESTION_LENGTH}
         onChange={(e) => setText(e.target.value)}
-        className="h-8 w-60 min-w-0 rounded-full border border-chrome-line bg-chrome-tabs px-4 text-caption text-white placeholder:text-chrome-text"
+        className="h-8 w-60 min-w-0 rounded-full border border-chrome-field-line bg-chrome-tabs px-4 text-caption text-white placeholder:text-chrome-text"
       />
     </form>
   );

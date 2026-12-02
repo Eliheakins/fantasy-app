@@ -21,15 +21,27 @@ const LEAGUES = [
   { league_key: "b", name: "YinzBurgh" },
 ];
 
-beforeEach(() => {
-  const shell: Record<string, Reply> = {
+/** Answer the shell's own GETs, with `replies` in place of any of them. */
+function stubShell(replies: Record<string, Reply | (() => Reply)> = {}) {
+  const shell: Record<string, Reply | (() => Reply)> = {
     "/api/status": okReply(STATUS),
     "/api/leagues": okReply(LEAGUES),
-    "/api/leagues/a/teams": okReply([{ roster_id: 1, team_name: "Mine", is_me: true }]),
+    "/api/leagues/a/teams": okReply([
+      { roster_id: 1, team_name: "Mine", is_me: true },
+      { roster_id: 2, team_name: "Theirs", is_me: false },
+    ]),
     "/api/auth/me": okReply({ email: "me@example.com", is_admin: false, sleeper_user_id: null }),
     "/api/stat/health": errorReply("no_data", "No stat data", 404), // the notices then read no stat health
+    ...replies,
   };
-  stubApi(({ url }) => shell[url]);
+  stubApi(({ url }) => {
+    const reply = shell[url];
+    return typeof reply === "function" ? reply() : reply;
+  });
+}
+
+beforeEach(() => {
+  stubShell();
   window.localStorage.clear();
   rememberExplore("");
 });
@@ -115,7 +127,7 @@ describe("desktop header", () => {
   it("shows the data notices as a chip, with no full-width notice bar", async () => {
     renderAt("/team");
 
-    expect(await screen.findByRole("button", { name: /1 data notice/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /^1 data notice/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /details/i })).toBeNull();
   });
 
@@ -132,9 +144,18 @@ describe("nav links", () => {
     const links = [...desktop().getAllByRole("link"), ...bandChips("Adds & trades").getAllByRole("link")];
     expect(links).toHaveLength(9);
     for (const link of links) {
-      expect([...search(link).keys()].sort()).toEqual(["league", "team", "week"]);
+      // Home covers both leagues, so it never carries a viewed team
+      const keys = link.textContent === "Home" ? ["league", "week"] : ["league", "team", "week"];
+      expect([...search(link).keys()].sort()).toEqual(keys);
       expect(search(link).get("week")).toBe("6");
     }
+  });
+
+  it("drop the viewed team on the way to Home", () => {
+    renderAt("/team?league=a&team=3&week=4");
+
+    expect(desktop().getByRole("link", { name: "Home" })).toHaveAttribute("href", "/?league=a&week=4");
+    expect(desktop().getByRole("link", { name: "League" })).toHaveAttribute("href", "/league?league=a&team=3&week=4");
   });
 
   it("carry nothing when the URL has no shared params", () => {
@@ -147,6 +168,41 @@ describe("nav links", () => {
 
     expect(desktop().getByRole("link", { name: "League" })).toHaveAttribute("href", "/league?league=a&team=2&week=3");
     expect(search(desktop().getByRole("link", { name: "Players" })).get("s")).toBe("rec_yards");
+  });
+});
+
+describe("viewed team on Home", () => {
+  it("shows the Viewing as banner and title on a team page", async () => {
+    renderAt("/team?league=a&team=2");
+
+    expect(await screen.findByText("Viewing as Theirs")).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toContain("Theirs"));
+  });
+
+  it("ignores a team in the URL on Home, which covers both leagues", async () => {
+    renderAt("/?league=a&team=2");
+
+    await screen.findByRole("button", { name: /^Both leagues/ });
+    await waitFor(() => expect(document.title).toBe("Home · Fantasy"));
+    expect(screen.queryByText(/Viewing as/)).toBeNull();
+  });
+});
+
+describe("league load failure", () => {
+  it("says the leagues did not load, with the error and a retry, instead of leaving pages loading", async () => {
+    let fail = true;
+    stubShell({ "/api/leagues": () => (fail ? errorReply("boom", "Server exploded", 500) : okReply(LEAGUES)) });
+    renderAt("/team");
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Leagues did not load");
+    expect(alert).toHaveTextContent("Server exploded");
+
+    fail = false;
+    await userEvent.click(within(alert).getByRole("button", { name: "Try again" }));
+
+    await waitFor(() => expect(screen.queryByText("Leagues did not load")).toBeNull());
+    expect(screen.getAllByRole("radiogroup", { name: "League" }).length).toBeGreaterThan(0);
   });
 });
 
@@ -171,7 +227,7 @@ describe("phone header", () => {
   it("opens the list of all 16 pages from the tab name, and choosing one navigates and closes it", async () => {
     renderAt("/team/lineup");
 
-    const opener = screen.getByRole("button", { name: "My team" });
+    const opener = screen.getByRole("button", { name: "My team pages" });
     await userEvent.click(opener);
     const sheet = within(await screen.findByRole("dialog", { name: "Go to" }));
     expect(sheet.getAllByRole("link")).toHaveLength(16);
@@ -185,13 +241,13 @@ describe("phone header", () => {
 
     expect(screen.getByTestId("where")).toHaveTextContent("/league/odds");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(screen.getByRole("button", { name: "League" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "League pages" })).toHaveFocus();
   });
 
   it("opens league, team, week and notices from the league chip", async () => {
     renderAt("/team");
 
-    await userEvent.click(await screen.findByRole("button", { name: "Colgate Fantasy Football" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Colgate Fantasy Football, league settings/ }));
     const sheet = within(await screen.findByRole("dialog", { name: "Viewing" }));
 
     expect(sheet.getByRole("radiogroup", { name: "League" })).toBeInTheDocument();
@@ -206,12 +262,43 @@ describe("phone header", () => {
   it("holds only week and notices on Home, where the chip reads Both leagues", async () => {
     renderAt("/");
 
-    await userEvent.click(await screen.findByRole("button", { name: "Both leagues" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Both leagues, league settings/ }));
     const sheet = within(await screen.findByRole("dialog", { name: "Viewing" }));
 
     expect(sheet.getByRole("combobox", { name: "Choose week" })).toBeInTheDocument();
     expect(sheet.queryByRole("radiogroup")).toBeNull();
     expect(sheet.queryByRole("combobox", { name: "View team" })).toBeNull();
+  });
+});
+
+describe("phone league chip", () => {
+  const chip = () => screen.findByRole("button", { name: /league settings/ });
+
+  it("marks data notices with an amber dot and says how many", async () => {
+    renderAt("/team");
+
+    await waitFor(async () => expect(await chip()).toHaveAccessibleName("Colgate Fantasy Football, league settings, 1 data notice"));
+    expect((await chip()).querySelector("[data-notice-dot]")).not.toBeNull();
+  });
+
+  it("has no marker when the data is fine", async () => {
+    stubShell({ "/api/status": okReply({ ...STATUS, missing_layers: [] }) });
+    renderAt("/team");
+
+    await waitFor(async () => expect(await chip()).toHaveAccessibleName("Colgate Fantasy Football, league settings"));
+    expect((await chip()).querySelector("[data-notice-dot]")).toBeNull();
+  });
+
+  it("names a league without a name by its key, the same text as the switch", async () => {
+    stubShell({
+      "/api/leagues": okReply([{ league_key: "9876", name: null }]),
+      "/api/leagues/9876/teams": okReply([{ roster_id: 1, team_name: "Mine", is_me: true }]),
+    });
+    renderAt("/team");
+
+    expect(await screen.findByRole("button", { name: /^9876, league settings/ })).toBeInTheDocument();
+    expect(screen.getAllByText("9876").length).toBeGreaterThanOrEqual(2); // the band's switch reads the same
+    expect(screen.queryByRole("button", { name: /^Leagues, league settings/ })).toBeNull();
   });
 });
 

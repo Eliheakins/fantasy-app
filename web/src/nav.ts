@@ -104,10 +104,4 @@ export const PUBLIC_TITLES = {
 export type PublicPath = keyof typeof PUBLIC_TITLES;
 
 /** The pages whose data follows the global ?week=; the week select is disabled elsewhere. */
-export const WEEK_PATHS: readonly string[] = [
-  "/team",
-  "/team/lineup",
-  "/league",
-  "/league/odds",
-  "/league/tables",
-] satisfies readonly PagePath[];
+export const WEEK_PATHS: readonly string[] = ["/team", "/team/lineup"] satisfies readonly PagePath[];

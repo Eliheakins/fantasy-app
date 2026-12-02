@@ -38,7 +38,7 @@ const WeeksAhead = lazy(() => import("@/pages/WeeksAhead"));
 const WelcomeDialog = lazy(() => import("@/features/leagues/WelcomeDialog").then((m) => ({ default: m.WelcomeDialog })));
 
 // Each map is keyed by nav.ts paths, so tsc fails when a page is missing here or a path is not in nav.ts.
-/** Every tab page. Add a page here and in nav.ts. Several still mount today's page until their own page lands. */
+/** Every tab page. Add a page here and in nav.ts. */
 const PAGES: Record<PagePath, ReactNode> = {
   "/": <Home />,
   "/scores": <Scores />,
