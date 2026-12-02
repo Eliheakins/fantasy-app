@@ -1,5 +1,5 @@
 import type { StatHealth, Status } from "@/api/types";
-import { bannerMessages, liveLabel } from "./status";
+import { bannerMessages } from "./status";
 
 const base: Status = {
   freshness: [],
@@ -88,24 +88,5 @@ describe("bannerMessages with stat data", () => {
   });
   it("says so when the stat shards were never built", () => {
     expect(bannerMessages(base, health({ data_ready: false, built_at: null, seasons: [] }), now)).toEqual(["Stat data is not built."]);
-  });
-});
-
-describe("liveLabel", () => {
-  const now = new Date("2026-10-25T18:04:30Z");
-  const live = (patch: Partial<Status["live_refresh"]>): Status => ({
-    ...base,
-    live_refresh: { ...base.live_refresh, active: true, last_ok_at: "2026-10-25T18:00:00Z", ...patch },
-  });
-  it("shows minutes since the last live tick", () => {
-    expect(liveLabel(live({}), now)).toBe("live, updated 4 min ago");
-  });
-  it("is null when off, inactive, or no tick yet", () => {
-    expect(liveLabel(live({ enabled: false }), now)).toBeNull();
-    expect(liveLabel(live({ active: false }), now)).toBeNull();
-    expect(liveLabel(live({ last_ok_at: null }), now)).toBeNull();
-  });
-  it("never shows negative minutes", () => {
-    expect(liveLabel(live({ last_ok_at: "2026-10-25T18:10:00Z" }), now)).toBe("live, updated 0 min ago");
   });
 });

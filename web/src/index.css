@@ -62,8 +62,8 @@
   --lf-warning-edge: #f3dfae;
   --page-pad: 24px;
   --row-y: 8px;
-  /* height of the sticky header (team row and tabs) from 768 px up; other sticky parts sit below it */
-  --chrome-h: 112px;
+  /* height of the sticky header (top row and tabs, 40 + 48) from 768 px up; other sticky parts sit below it */
+  --chrome-h: 88px;
 }
 
 /* Small screens: tighten the page padding so tables stay readable. */
@@ -74,7 +74,7 @@
     --lh-h1: 36px;
     --fs-section: 18px;
     --lh-section: 26px;
-    --chrome-h: 0px;
+    --chrome-h: 52px; /* the phone bar */
   }
 }
 
@@ -131,17 +131,15 @@
   --font-serif: var(--font-display);
   /* stacking layers, as `z-<name>`; the scale is in web/CLAUDE.md. Equal values are deliberate: the later element wins. */
   --z-index-raised: 10;
-  --z-index-tab-bar: 10;
   --z-index-banner: 20;
   --z-index-header: 30;
   --z-index-overlay: 40;
   --z-index-modal: 50;
   --z-index-popover: 50;
   --z-index-skip-link: 50;
-  /* the Forest band's shadows, in ink: the header at rest and once scrolled, and the phone tab bar casting upward */
+  /* the Forest band's shadows, in ink: the header at rest and once scrolled */
   --shadow-chrome: 0 2px 6px color-mix(in srgb, var(--lf-ink) 18%, transparent);
   --shadow-chrome-scrolled: 0 4px 16px color-mix(in srgb, var(--lf-ink) 28%, transparent);
-  --shadow-tab-bar: 0 -2px 6px color-mix(in srgb, var(--lf-ink) 18%, transparent);
 }
 
 html {
@@ -364,28 +362,6 @@ nav a {
   transition:
     background-color 120ms,
     color 120ms;
-}
-nav[aria-label="Main tabs"] {
-  padding-bottom: env(safe-area-inset-bottom);
-}
-/* Phone tab bar: five tabs, a small label; the active tab gets a bar on top. */
-.tab-label {
-  font-size: 11px;
-  line-height: 14px;
-}
-nav[aria-label="Main tabs"] a {
-  border-radius: 0;
-}
-nav[aria-label="Main tabs"] a[aria-current="page"] {
-  box-shadow: inset 0 3px 0 var(--lf-chrome-accent);
-}
-.tab-bar-offset {
-  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
-}
-@media (min-width: 768px) {
-  .tab-bar-offset {
-    padding-bottom: 0;
-  }
 }
 /* On the Forest band the focus ring is white: #1F5A43 would vanish against #123D2C. */
 .on-chrome *:focus-visible {

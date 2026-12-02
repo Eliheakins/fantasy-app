@@ -4,8 +4,9 @@ import type { LucideIcon } from "lucide-react";
 type SubPage = { path: string; label: string };
 type Tab = { label: string; icon: LucideIcon; subs: readonly [SubPage, ...SubPage[]] };
 
-/** The five tabs, in display order, each with its pages (sub-tabs); a tab opens on its first. The top row shows from
- * md up, the bottom bar on phones. Add a page here and in routes.tsx. */
+/** The five tabs, in display order, each with its pages (sub-tabs); a tab opens on its first. From md up the header's
+ * second row shows them with the open tab's pages as chips; on phones the tab name opens a list of every page. Add a
+ * page here and in routes.tsx. */
 export const NAV_TABS = [
   {
     label: "Home",
@@ -75,6 +76,12 @@ export function tabOf(pathname: string): NavTab | undefined {
   const section = sectionOf(pathname);
   return NAV_TABS.find((tab: Tab) => tab.subs.some((sub) => sectionOf(sub.path) === section));
 }
+
+/** A pathname without a trailing slash ("/team/lineup/" is "/team/lineup"), to compare with a page's path. */
+export const pagePath = (pathname: string): string => (pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname);
+
+/** True on the Home tab's pages, which cover both leagues. */
+export const isHome = (pathname: string): boolean => tabOf(pathname) === NAV_TABS[0];
 
 /** Routes in the shell that are not tabs: reached from the top bar Ask box, the footer, and Players. routes.tsx mounts
  * a page at each key. The player page's title stands until it names the player (`usePageName`). */

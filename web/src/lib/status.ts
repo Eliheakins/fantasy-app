@@ -43,25 +43,3 @@ export function bannerMessages(status: Status | null, statHealth: StatHealth | n
   if (status.simulation_behind_inputs) messages.push(`${status.simulation_behind_inputs}.`);
   return messages;
 }
-
-/** Newest source write, for the top bar's "as of" text. */
-export function latestUpdate(status: Status): Date | null {
-  const times = status.freshness.map((r) => Date.parse(r.updated_at)).filter(Number.isFinite);
-  return times.length ? new Date(Math.max(...times)) : null;
-}
-
-export function formatAsOf(date: Date): string {
-  const day = date.toLocaleDateString(undefined, { weekday: "short" });
-  const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  return `${day} ${time}`;
-}
-
-/** "live, updated 4 min ago" while a game is on and a live tick has landed; otherwise null. */
-export function liveLabel(status: Status, now: Date): string | null {
-  const live = status.live_refresh;
-  if (!live.enabled || !live.active || !live.last_ok_at) return null;
-  const ms = now.getTime() - Date.parse(live.last_ok_at);
-  if (!Number.isFinite(ms)) return null;
-  const minutes = Math.max(0, Math.floor(ms / 60_000));
-  return `live, updated ${minutes} min ago`;
-}

@@ -1,3 +1,4 @@
+import { type To, useLocation } from "react-router";
 import { copyShared } from "@/lib/sharedParams";
 import { lastExploreParams } from "@/stat/react/routeMemory";
 
@@ -15,4 +16,10 @@ export function navSearch(path: string, currentSearch: string, currentPathname: 
   copyShared(new URLSearchParams(currentSearch), next);
   const text = next.toString();
   return text ? `?${text}` : "";
+}
+
+/** A link target builder for the current URL: `to(path)` keeps only league, team and week (navSearch). */
+export function useNavTo(): (path: string) => To {
+  const { pathname, search } = useLocation();
+  return (path) => ({ pathname: path, search: navSearch(path, search, pathname) });
 }

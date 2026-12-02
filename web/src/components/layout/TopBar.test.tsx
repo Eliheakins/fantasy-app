@@ -10,6 +10,15 @@ function Where() {
   return <p data-testid="where">{pathname + search}</p>;
 }
 
+const LEAGUES = [
+  { league_key: "a", name: "Colgate" },
+  { league_key: "b", name: "YinzBurgh" },
+];
+const TEAMS = [
+  { roster_id: 1, team_name: "Mine", is_me: true },
+  { roster_id: 2, team_name: "Theirs", is_me: false },
+];
+
 beforeEach(() => {
   const status = {
     freshness: [],
@@ -18,7 +27,17 @@ beforeEach(() => {
     refresh_runs: [],
     live_refresh: { enabled: false, active: false, last_ok_at: null },
   };
-  stubApi(({ url }) => (url === "/api/status" ? okReply(status) : url === "/api/leagues" ? okReply([]) : undefined));
+  stubApi(({ url }) =>
+    url === "/api/status"
+      ? okReply(status)
+      : url === "/api/leagues"
+        ? okReply(LEAGUES)
+        : url === "/api/leagues/a/teams"
+          ? okReply(TEAMS)
+          : url === "/api/stat/health"
+            ? Response.json({ status: "ok", data_ready: true, data_through: null, built_at: null, seasons: [] })
+            : undefined,
+  );
   window.localStorage.clear();
 });
 
@@ -28,7 +47,7 @@ function renderBar(entry: string) {
       <TopBar />
       <Where />
     </>,
-    { route: entry, league: true },
+    { route: entry, league: true, team: true },
   );
 }
 
@@ -53,12 +72,6 @@ describe("TopBar Ask box", () => {
     await userEvent.type(screen.getByRole("textbox", { name: "Ask a question" }), "   {Enter}");
 
     expect(screen.getByTestId("where").textContent).toBe("/team/lineup?league=a");
-  });
-
-  it("has an Ask icon link to /ask for phones, carrying league, team and week", () => {
-    renderBar("/team/lineup?league=a&team=2&week=3&view=x");
-
-    expect(screen.getByRole("link", { name: "Ask" })).toHaveAttribute("href", "/ask?league=a&team=2&week=3");
   });
 });
 
@@ -87,4 +100,24 @@ describe("TopBar week select", () => {
       expect(select).toHaveAttribute("title", "This page shows the current week");
     },
   );
+});
+
+describe("TopBar row", () => {
+  it("holds the league switch, team, week, Ask and no team name or Updated line", async () => {
+    renderBar("/team/lineup?league=a");
+
+    expect(await screen.findByRole("radiogroup", { name: "League" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "View team" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Choose week" })).toBeInTheDocument();
+    expect(screen.queryByText(/Updated/)).toBeNull();
+    expect(screen.queryByText("Mine")).toBeNull();
+  });
+
+  it("reads Both leagues on Home, with no team select", async () => {
+    renderBar("/");
+
+    expect(await screen.findByText("Both leagues")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "View team" })).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Choose week" })).toBeInTheDocument();
+  });
 });
