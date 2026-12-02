@@ -18,16 +18,18 @@ type Props = {
   level?: 2 | 3;
   /** open: a page section, ruled off from the one before. key: the page's one green panel, holding the thing to act on. */
   variant?: "open" | "key";
+  /** An anchor for a link to this section (`/admin#warnings`). */
+  id?: string;
 };
 
 /** A page section: heading row (heading and caption, then the action and the method link), then the content.
  * Spacing and rules between sections live in `.page-part` (index.css). */
-export function Section({ title, caption, howCalculated, action, children, level = 2, variant = "open" }: Props) {
+export function Section({ title, caption, howCalculated, action, children, level = 2, variant = "open", id: anchor }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const Heading = level === 3 ? "h3" : "h2";
   return (
-    <section aria-labelledby={id} className={cn("page-part", variant === "key" && "key-panel")}>
+    <section id={anchor} aria-labelledby={id} className={cn("page-part", variant === "key" && "key-panel")}>
       <div className="mb-2.5 flex flex-col items-start gap-1 md:mb-3.5 md:flex-row md:items-end md:gap-x-4">
         <div className="min-w-0 md:mr-auto">
           <Heading id={id} className={level === 3 ? "text-heading font-semibold" : sectionHeadingClass}>

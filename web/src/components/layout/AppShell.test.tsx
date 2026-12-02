@@ -16,6 +16,7 @@ const STATUS = {
   refresh_runs: [],
   live_refresh: { enabled: false, active: false, last_ok_at: null },
 };
+const ADMIN_ME = { "/api/auth/me": okReply({ email: "admin@example.com", is_admin: true, sleeper_user_id: null }) };
 const LEAGUES = [
   { league_key: "a", name: "Colgate Fantasy Football" },
   { league_key: "b", name: "YinzBurgh" },
@@ -124,11 +125,21 @@ describe("desktop header", () => {
     ).toEqual(["/", "/team", "/moves", "/league", "/players/find"]);
   });
 
-  it("shows the data notices as a chip, with no full-width notice bar", async () => {
+  it("shows the admin the warnings as a chip that links to the Admin page, with no full-width notice bar", async () => {
+    stubShell(ADMIN_ME);
     renderAt("/team");
 
-    expect(await screen.findByRole("button", { name: /^1 data notice/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /details/i })).toBeNull();
+    expect(await screen.findByRole("link", { name: "1 warning" })).toHaveAttribute("href", "/admin#warnings");
+    expect(screen.queryByRole("button", { name: /^\d+ warning|details|notice/i })).toBeNull();
+  });
+
+  it("shows a friend no warnings chip", async () => {
+    renderAt("/team");
+
+    await screen.findByRole("button", { name: /league settings/ });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByRole("link", { name: /warning/ })).toBeNull();
+    expect(screen.queryByText(/Running without/)).toBeNull();
   });
 
   it("is one 88 px band at the top", () => {
@@ -244,7 +255,8 @@ describe("phone header", () => {
     expect(screen.getByRole("button", { name: "League pages" })).toHaveFocus();
   });
 
-  it("opens league, team, week and notices from the league chip", async () => {
+  it("opens league, team, week and, for the admin, a warnings link from the league chip", async () => {
+    stubShell(ADMIN_ME);
     renderAt("/team");
 
     await userEvent.click(await screen.findByRole("button", { name: /^Colgate Fantasy Football, league settings/ }));
@@ -253,10 +265,22 @@ describe("phone header", () => {
     expect(sheet.getByRole("radiogroup", { name: "League" })).toBeInTheDocument();
     expect(sheet.getByRole("combobox", { name: "View team" })).toBeInTheDocument();
     expect(sheet.getByRole("combobox", { name: "Choose week" })).toBeInTheDocument();
-    expect(await sheet.findByText(/Running without: odds/)).toBeInTheDocument();
+    expect(sheet.queryByText(/Running without/)).toBeNull();
 
-    await userEvent.keyboard("{Escape}");
+    await userEvent.click(await sheet.findByRole("link", { name: "1 warning" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/admin");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("holds no warnings for a friend", async () => {
+    renderAt("/team");
+
+    await userEvent.click(await screen.findByRole("button", { name: /^Colgate Fantasy Football, league settings/ }));
+    const sheet = within(await screen.findByRole("dialog", { name: "Viewing" }));
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(sheet.queryByRole("link")).toBeNull();
+    expect(sheet.queryByText(/warning|Running without/)).toBeNull();
   });
 
   it("holds only week and notices on Home, where the chip reads Both leagues", async () => {
@@ -274,15 +298,24 @@ describe("phone header", () => {
 describe("phone league chip", () => {
   const chip = () => screen.findByRole("button", { name: /league settings/ });
 
-  it("marks data notices with an amber dot and says how many", async () => {
+  it("marks warnings for the admin with an amber dot and says how many", async () => {
+    stubShell(ADMIN_ME);
     renderAt("/team");
 
-    await waitFor(async () => expect(await chip()).toHaveAccessibleName("Colgate Fantasy Football, league settings, 1 data notice"));
+    await waitFor(async () => expect(await chip()).toHaveAccessibleName("Colgate Fantasy Football, league settings, 1 warning"));
     expect((await chip()).querySelector("[data-notice-dot]")).not.toBeNull();
   });
 
+  it("has no marker for a friend, whatever the data", async () => {
+    renderAt("/team");
+
+    await waitFor(async () => expect(await chip()).toHaveAccessibleName("Colgate Fantasy Football, league settings"));
+    await new Promise((r) => setTimeout(r, 0));
+    expect((await chip()).querySelector("[data-notice-dot]")).toBeNull();
+  });
+
   it("has no marker when the data is fine", async () => {
-    stubShell({ "/api/status": okReply({ ...STATUS, missing_layers: [] }) });
+    stubShell({ ...ADMIN_ME, "/api/status": okReply({ ...STATUS, missing_layers: [] }) });
     renderAt("/team");
 
     await waitFor(async () => expect(await chip()).toHaveAccessibleName("Colgate Fantasy Football, league settings"));

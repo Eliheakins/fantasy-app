@@ -36,7 +36,9 @@ beforeEach(() => {
           ? okReply(TEAMS)
           : url === "/api/stat/health"
             ? Response.json({ status: "ok", data_ready: true, data_through: null, built_at: null, seasons: [] })
-            : undefined,
+            : url === "/api/auth/me" // the warnings chip asks who is signed in
+              ? okReply({ email: "friend@example.com", is_admin: false, sleeper_user_id: null })
+              : undefined,
   );
   window.localStorage.clear();
 });
