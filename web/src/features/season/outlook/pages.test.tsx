@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import userEvent from "@testing-library/user-event";
 import type { ApiState } from "@/api/envelope";
-import { OutlookView as Outlook } from "./OutlookView";
+import { MyBracket, ScheduleSection, SeasonOddsSection, SeedSection } from "./OutlookSections";
 import { PlayersView as Players } from "@/features/players/PlayersView";
 
 /** Player names link to Explore, which needs a router. */
@@ -45,11 +45,19 @@ const players = [
   },
 ];
 
-/** The Outlook's four routes, all in one state. */
+/** The Odds page's outlook routes, all in one state. */
 const outlook = (state: ApiState<unknown>) => onlyRoutes({ bracket: state, "season-odds": state, seeds: state, schedule: state });
+const Outlook = () => (
+  <>
+    <SeasonOddsSection />
+    <SeedSection />
+    <MyBracket />
+    <ScheduleSection />
+  </>
+);
 
-describe("Outlook page", () => {
-  it("ready: marks my team in text, shows seeds and schedule, and leaves the odds chart to Season", () => {
+describe("Outlook sections", () => {
+  it("ready: marks my team in text, shows seeds and schedule, and asks for no odds history", () => {
     responder = onlyRoutes({
       bracket: { kind: "no_data", message: "x" },
       "season-odds": ready(odds),
@@ -61,6 +69,8 @@ describe("Outlook page", () => {
     expect(screen.getByRole("heading", { name: "Where you finish" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Your remaining schedule" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Chance of each seed" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Win probability 60%" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Playoff bracket" })).toBeNull();
     expect(paths).not.toContain("odds-history");
   });
   it("loading, running, no_data and error", () => {
@@ -78,7 +88,7 @@ describe("Outlook page", () => {
     }
   });
   it("empty odds shows the no-data copy", () => {
-    responder = outlook(ready([]));
+    responder = onlyRoutes({ bracket: { kind: "no_data", message: "x" }, "season-odds": ready([]), seeds: ready([]), schedule: ready([]) });
     render(<Outlook />);
     expect(screen.getByText(/next data refresh/)).toBeInTheDocument();
   });

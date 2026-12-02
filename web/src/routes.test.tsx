@@ -27,7 +27,9 @@ vi.mock("@/pages/Trades", async () => ({ default: (await import("@/test/stubPage
 vi.mock("@/pages/Player", async () => ({ default: (await import("@/test/stubPage")).stubPage("Player") }));
 vi.mock("@/pages/PlayersCompare", async () => ({ default: (await import("@/test/stubPage")).stubPage("Compare") }));
 vi.mock("@/pages/Scorecard", async () => ({ default: (await import("@/test/stubPage")).stubPage("Model") }));
-vi.mock("@/pages/Season", async () => ({ default: (await import("@/test/stubPage")).stubPage("Season") }));
+vi.mock("@/pages/League", async () => ({ default: (await import("@/test/stubPage")).stubPage("League") }));
+vi.mock("@/pages/LeagueOdds", async () => ({ default: (await import("@/test/stubPage")).stubPage("Odds") }));
+vi.mock("@/pages/LeagueTables", async () => ({ default: (await import("@/test/stubPage")).stubPage("Tables") }));
 
 beforeEach(() => {
   const status = {
@@ -128,9 +130,9 @@ describe("route config", () => {
     ["/moves/waivers", "Waivers"],
     ["/moves/streaming", "Streaming"],
     ["/moves/trades", "Trades"],
-    ["/league", "Season"],
-    ["/league/odds", "Season"],
-    ["/league/tables", "Season"],
+    ["/league", "League"],
+    ["/league/odds", "Odds"],
+    ["/league/tables", "Tables"],
     ["/players/find", "Explore"],
     ["/players/compare", "Compare"],
     ["/ask", "Ask"],

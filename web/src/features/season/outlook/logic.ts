@@ -1,12 +1,5 @@
 import type { BracketMatch, BracketRound, BracketSide, OddsHistoryRow, SeasonOddsRow } from "@/lib/outlookTypes";
 
-export const HISTORY_WAIT_MESSAGE = "The odds-over-time chart appears once the simulation has run in two different weeks.";
-
-/** My team exists and saved runs cover at least two weeks (the chart has one point per week). */
-export function canShowHistory(odds: readonly SeasonOddsRow[], history: readonly OddsHistoryRow[]): boolean {
-  return odds.some((o) => o.is_me) && weeklyHistory(history).length >= 2;
-}
-
 export type WeekPoint = { week: number; run_at: string; [rosterId: string]: number | string | null };
 
 /**
@@ -50,48 +43,9 @@ export function seedCaption(playoffTeams: number): string {
   return `Chance of each regular-season seed. Seeds 1 to ${playoffTeams} make the playoffs${byes}.`;
 }
 
-/** Teams in the history with their names, mine first flagged. */
-export function historyTeams(
-  odds: readonly SeasonOddsRow[],
-  history: readonly OddsHistoryRow[],
-): { id: string; name: string; isMe: boolean }[] {
-  const names = new Map(odds.map((o) => [o.roster_id, o]));
-  const ids = [...new Set(history.map((r) => r.roster_id))];
-  return ids.map((id) => {
-    const row = names.get(id);
-    const fallback = history.find((r) => r.roster_id === id)?.team_name ?? String(id);
-    return { id: String(id), name: row?.team_name ?? fallback, isMe: row?.is_me ?? false };
-  });
-}
-
 /** Ranked list: best playoff odds first; ties keep API order. */
 export function rankOdds(rows: readonly SeasonOddsRow[]): SeasonOddsRow[] {
   return [...rows].sort((a, b) => (b.p_playoffs ?? -1) - (a.p_playoffs ?? -1));
-}
-
-/**
- * Vertical label positions with at least `minGap` between neighbours, kept inside [lo, hi].
- * Returns one y per input, in input order. When the area is too small for the gap, labels overlap
- * rather than leave it.
- */
-export function dodgeLabels(ys: readonly number[], minGap: number, lo: number, hi: number): number[] {
-  const items = ys.map((y, i) => ({ i, y: Math.min(hi, Math.max(lo, y)) })).sort((a, b) => a.y - b.y);
-  let floor = lo;
-  const down = items.map((it) => {
-    floor = Math.max(it.y, floor);
-    const y = floor;
-    floor += minGap;
-    return { i: it.i, y };
-  });
-  let ceiling = hi;
-  const up = down.reduceRight<{ i: number; y: number }[]>((acc, it) => {
-    const y = Math.max(lo, Math.min(it.y, ceiling));
-    ceiling = y - minGap;
-    return [{ i: it.i, y }, ...acc];
-  }, []);
-  const out = new Array<number>(ys.length).fill(lo);
-  for (const it of up) out[it.i] = it.y;
-  return out;
 }
 
 export function roundHeading(r: BracketRound): string {

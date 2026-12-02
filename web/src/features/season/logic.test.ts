@@ -1,5 +1,5 @@
 import type { WhatIfRow } from "@/features/season/league/types";
-import { weekMarks, myOddsByWeek, needSentence, needTable, rootFor } from "./logic";
+import { myOddsByWeek, needSentence, needTable, oddsByWeek, rootFor, wrapNote } from "./logic";
 import type { SeasonEventRow, WinNeedRow } from "./types";
 
 const need = (wins: number, p: number, runs = 5000, games = 4): WinNeedRow => ({
@@ -86,27 +86,49 @@ describe("rootFor", () => {
   });
 });
 
-describe("weekMarks", () => {
-  const ev = (kind: SeasonEventRow["kind"], run_at: string | null): SeasonEventRow => ({
+describe("oddsByWeek", () => {
+  const run = (run_at: string, week: number, mine: number) => [
+    { run_at, roster_id: 1, team_name: "A", p_playoffs: mine, p_title: 0, as_of_week: week },
+    { run_at, roster_id: 2, team_name: "B", p_playoffs: 0.9, p_title: 0, as_of_week: week },
+  ];
+  const ev = (kind: SeasonEventRow["kind"], run_at: string | null, label: string): SeasonEventRow => ({
     kind,
     when: "2026-10-25T00:00:00+00:00",
     run_at,
-    label: `${kind} label`,
+    label,
   });
-  it("groups events by the week of their run and leaves out those with no run", () => {
-    const marks = weekMarks(
-      [ev("trade", "r1"), ev("injury", "r1"), ev("big_week", "r2"), ev("trade", null)],
-      new Map([
-        ["r1", 7],
-        ["r2", 8],
-      ]),
-    );
-    expect(marks.get(7)).toEqual([
-      { short: "Trade", full: "trade label" },
-      { short: "Injury", full: "injury label" },
+  const history = [...run("r7", 7, 0.78), ...run("r8a", 8, 0.7), ...run("r8b", 8, 0.75), ...run("r9", 9, 0.44)];
+  it("gives my odds at the end of each week, one column per week in order", () => {
+    expect(oddsByWeek(history, 1, []).map((w) => [w.week, w.odds])).toEqual([
+      [7, 0.78],
+      [8, 0.75],
+      [9, 0.44],
     ]);
-    expect(marks.get(8)).toEqual([{ short: "Big week", full: "big_week label" }]);
-    expect([...marks.keys()]).toEqual([7, 8]);
+    expect(oddsByWeek(history, undefined, [])).toEqual([]);
+  });
+  it("writes each event under the week of its run, naming its kind once", () => {
+    const weeks = oddsByWeek(history, 1, [
+      ev("trade", "r7", "Trade: got Chase Brown, sent Matthew Golden"),
+      ev("injury", "r8a", "Rhamondre Stevenson listed Out"),
+      ev("big_week", "r8b", "Big week: 160 points"),
+      ev("trade", null, "Trade: before any run"),
+      ev("injury", "unknown-run", "Nobody listed Out"),
+    ]);
+    expect(weeks.map((w) => w.notes)).toEqual([
+      ["Trade: got Chase Brown, sent Matthew Golden"],
+      ["Injury: Rhamondre Stevenson listed Out", "Big week: 160 points"],
+      [],
+    ]);
+  });
+});
+
+describe("wrapNote", () => {
+  it("breaks a note into lines of at most the given length at spaces", () => {
+    expect(wrapNote("Trade: got Chase Brown, sent Matthew Golden", 18)).toEqual(["Trade: got Chase", "Brown, sent", "Matthew Golden"]);
+  });
+  it("keeps a word longer than a line whole", () => {
+    expect(wrapNote("Supercalifragilistic", 5)).toEqual(["Supercalifragilistic"]);
+    expect(wrapNote("", 5)).toEqual([]);
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_RUNS, barFraction, formatRecord, groupMatchups, isThin, scheduleOrder } from "./logic";
+import { LEAGUE_TABLES, MIN_RUNS, barFraction, formatRecord, groupMatchups, isThin, leagueTableOf, scheduleOrder } from "./logic";
 import type { PowerRankingRow, WhatIfRow } from "./types";
 
 const outcome = (winner_id: number, loser_id: number, o: Partial<WhatIfRow> = {}): WhatIfRow => ({
@@ -57,5 +57,13 @@ describe("scheduleOrder", () => {
   it("lists the toughest remaining schedule first and unranked teams last", () => {
     const row = (roster_id: number, sos_rank: number | null) => ({ roster_id, sos_rank }) as PowerRankingRow;
     expect(scheduleOrder([row(1, 3), row(2, null), row(3, 1)]).map((r) => r.roster_id)).toEqual([3, 1, 2]);
+  });
+});
+
+describe("leagueTableOf", () => {
+  it("reads each table's value and falls back to power rankings", () => {
+    expect(LEAGUE_TABLES.map((t) => leagueTableOf(t.value))).toEqual(["power", "schedule", "positional", "luck", "efficiency", "whatif"]);
+    expect(leagueTableOf(null)).toBe("power");
+    expect(leagueTableOf("nope")).toBe("power");
   });
 });

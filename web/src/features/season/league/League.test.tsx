@@ -2,7 +2,15 @@ import { render, screen, within } from "@testing-library/react";
 import { leaguePath } from "@/test/fakeApi";
 import userEvent from "@testing-library/user-event";
 import type { ApiState } from "@/api/envelope";
-import { LeagueView as League } from "./LeagueView";
+import { useState } from "react";
+import { LeagueTables } from "./LeagueTables";
+import type { LeagueTable } from "./logic";
+
+/** The page keeps the table in its URL; here a state stands in for it. */
+function League({ initial = "power" }: { initial?: LeagueTable }) {
+  const [table, setTable] = useState<LeagueTable>(initial);
+  return <LeagueTables table={table} onTable={setTable} />;
+}
 
 let responder: (path: string) => ApiState<unknown>;
 vi.mock("@/lib/league", () => ({
@@ -73,35 +81,42 @@ describe("League page", () => {
     render(<League />);
     expect(screen.getByRole("list", { name: /Power rankings/ })).toBeInTheDocument();
     expect(screen.getAllByText("Lisan (you)").length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByRole("tab", { name: "Luck and all-play" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Luck and all-play" }));
     expect(screen.getByText("+0.44 ▲")).toBeInTheDocument();
     expect(screen.getByText("-1.78 ▼")).toBeInTheDocument();
     expect(screen.getByText("4-2")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Lineup efficiency" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Lineup efficiency" }));
     expect(screen.getByText("86%")).toBeInTheDocument();
   });
-  it("puts the league tables under one League details section with tabs, power rankings first", async () => {
+  it("shows one table at a time behind a segmented control, power rankings first", async () => {
     respond();
     render(<League />);
-    expect(screen.getByRole("heading", { level: 2, name: "League details" })).toBeInTheDocument();
-    const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual([
-      "Power rankings",
-      "Schedule strength",
-      "Positional strength",
-      "Luck and all-play",
-      "Lineup efficiency",
-      "What if",
-    ]);
-    expect(screen.getByRole("tab", { name: "Power rankings" })).toHaveAttribute("aria-selected", "true");
+    const control = screen.getByRole("radiogroup", { name: "League table" });
+    expect(
+      within(control)
+        .getAllByRole("radio")
+        .map((t) => t.textContent),
+    ).toEqual(["Power rankings", "Schedule strength", "Positional strength", "Luck and all-play", "Lineup efficiency", "What if"]);
+    expect(screen.getByRole("radio", { name: "Power rankings" })).toBeChecked();
+    expect(screen.getByRole("heading", { level: 2, name: "Power rankings" })).toBeInTheDocument();
     expect(screen.queryByRole("table", { name: "Positional strength by team" })).toBeNull();
-    await userEvent.click(screen.getByRole("tab", { name: "Positional strength" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Positional strength" }));
     expect(screen.getByRole("table", { name: "Positional strength by team" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Power rankings" })).toBeNull();
+  });
+  it("moves between tables with the arrow keys", async () => {
+    respond();
+    render(<League />);
+    await userEvent.click(screen.getByRole("radio", { name: "Power rankings" }));
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "Schedule strength" })).toHaveFocus();
+    await userEvent.keyboard(" ");
+    expect(screen.getByRole("heading", { level: 2, name: "Remaining schedule strength" })).toBeInTheDocument();
   });
   it("shows the positional strength grid with its measure and weighting", async () => {
     respond();
     render(<League />);
-    await userEvent.click(screen.getByRole("tab", { name: "Positional strength" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Positional strength" }));
     expect(screen.getByRole("table", { name: "Positional strength by team" })).toBeInTheDocument();
     const section = screen.getByRole("region", { name: "Positional strength" });
     await userEvent.click(within(section).getByRole("button", { name: "How this is calculated" }));
@@ -110,7 +125,7 @@ describe("League page", () => {
   it("what-if shows deltas for a well-sampled outcome and hides a thin one with a note", async () => {
     respond();
     render(<League />);
-    await userEvent.click(screen.getByRole("tab", { name: "What if" }));
+    await userEvent.click(screen.getByRole("radio", { name: "What if" }));
     expect(screen.getByText("+11.9 ▲")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: "Rival wins" }));
     expect(screen.queryByText("+11.9 ▲")).toBeNull();
@@ -119,7 +134,7 @@ describe("League page", () => {
   it("what-if with no matchups says so", async () => {
     respond({ "what-if?week=7": ready([]) });
     render(<League />);
-    await userEvent.click(screen.getByRole("tab", { name: "What if" }));
+    await userEvent.click(screen.getByRole("radio", { name: "What if" }));
     expect(screen.getByText(/No matchups to test/)).toBeInTheDocument();
   });
   it("loading, running, no_data and error", () => {
@@ -140,15 +155,15 @@ describe("League page", () => {
     respond({ "power-rankings": ready([]) });
     render(<League />);
     expect(screen.getByText("Nothing to show yet.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Schedule strength" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Schedule strength" }));
     expect(screen.getByText("Nothing to show yet.")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Luck and all-play" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Luck and all-play" })).toBeInTheDocument();
   });
   it("a failing section reports its own error and leaves the rest", async () => {
     respond({ luck: { kind: "error", error: { message: "luck broke", code: null } } });
     render(<League />);
     expect(screen.getByRole("list", { name: /Power rankings/ })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Luck and all-play" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Luck and all-play" }));
     expect(screen.getByText(/luck broke/)).toBeInTheDocument();
   });
 });

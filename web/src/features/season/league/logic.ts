@@ -68,3 +68,17 @@ export function ordinal(n: number): string {
   const suffix = tens >= 11 && tens <= 13 ? "th" : (SUFFIXES[n % 10] ?? "th");
   return `${n}${suffix}`;
 }
+
+/** The six league tables, in the order of the control above them; the selected one lives in `?table=`. */
+export const LEAGUE_TABLES = [
+  { value: "power", label: "Power rankings" },
+  { value: "schedule", label: "Schedule strength" },
+  { value: "positional", label: "Positional strength" },
+  { value: "luck", label: "Luck and all-play" },
+  { value: "efficiency", label: "Lineup efficiency" },
+  { value: "whatif", label: "What if" },
+] as const;
+export type LeagueTable = (typeof LEAGUE_TABLES)[number]["value"];
+
+/** The `?table=` value as a table; anything else is the first, power rankings. */
+export const leagueTableOf = (raw: string | null): LeagueTable => LEAGUE_TABLES.find((t) => t.value === raw)?.value ?? "power";

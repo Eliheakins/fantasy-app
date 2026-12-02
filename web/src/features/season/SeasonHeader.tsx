@@ -4,14 +4,14 @@ import { useLeague, useLeagueApi } from "@/lib/league";
 import { useHeld } from "@/lib/useHeld";
 import { Explain, ExplainDelta, NOISE_PERCENT, formatPercent } from "@/viz";
 
-const TITLE_WAITING = "Season";
+const TITLE_WAITING = "League";
 const SIM_WHY =
   "Share of the stored simulated seasons in which your team earns this, from the latest saved run. Playoff odds, bye and title come from the same seasons.";
 const changeWhy = (week: number | undefined, prev: number | null | undefined) =>
   `Your playoff chance in the latest saved run${week === undefined ? "" : ` (as of week ${week})`} minus the previous saved run${prev == null ? "" : ` (as of week ${prev})`}. Percentage points.`;
 
 /** h1 = the playoff odds; the sentence adds the week's change, the bye and the title chance. */
-export function SeasonHeader({ eyebrow }: { eyebrow: string }) {
+export function SeasonHeader() {
   const who = useWho();
   const odds = useLeagueApi("/api/leagues/{league}/season-odds");
   const digest = useLeagueApi("/api/leagues/{league}/digest");
@@ -30,7 +30,6 @@ export function SeasonHeader({ eyebrow }: { eyebrow: string }) {
           to make the playoffs
         </>
       }
-      eyebrow={eyebrow}
       answer={
         <>
           {change != null && (
@@ -49,7 +48,7 @@ export function SeasonHeader({ eyebrow }: { eyebrow: string }) {
       }
     />
   ) : (
-    <PageHeader title={TITLE_WAITING} eyebrow={eyebrow} />
+    <PageHeader title={TITLE_WAITING} />
   );
   // a refetch must not unmount the numbers the reader has open
   return useHeld(header, !mine, String(league));

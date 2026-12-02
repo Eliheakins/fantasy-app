@@ -1,5 +1,5 @@
 import { type Matchup, groupMatchups, isThin } from "@/features/season/league/logic";
-import { weeklyHistory } from "@/features/season/outlook/logic";
+import { runWeeks, weeklyHistory } from "@/features/season/outlook/logic";
 import type { OddsHistoryRow } from "@/lib/outlookTypes";
 import type { WhatIfRow } from "@/features/season/league/types";
 import { formatPercent } from "@/viz";
@@ -48,19 +48,38 @@ export function rootFor(rows: readonly WhatIfRow[]): RootFor[] {
     .slice(0, ROOT_FOR_LIMIT);
 }
 
-export const KIND_LABEL = { trade: "Trade", injury: "Injury", big_week: "Big week" } as const;
+const KIND_LABEL = { trade: "Trade", injury: "Injury", big_week: "Big week" } as const;
 
-/** Events on the weekly odds chart, keyed by the week of the run they fall in; events with no run are left out. */
-export function weekMarks(
+/** An event as a note under its week: its label, led by its kind unless the label already starts with it. */
+const eventNote = (e: SeasonEventRow): string => (e.label.startsWith(KIND_LABEL[e.kind]) ? e.label : `${KIND_LABEL[e.kind]}: ${e.label}`);
+
+export type WeekOdds = { week: number; odds: number; notes: string[] };
+
+/** My playoff odds at the end of each week's run, with my season events (trades, injuries, big weeks) noted under the
+ * week of the run they fall in. Events before the first run, or in a week without my odds, are left out. */
+export function oddsByWeek(
+  history: readonly OddsHistoryRow[],
+  myRosterId: number | undefined,
   events: readonly SeasonEventRow[],
-  weeks: ReadonlyMap<string, number>,
-): Map<number, { short: string; full: string }[]> {
-  const out = new Map<number, { short: string; full: string }[]>();
+): WeekOdds[] {
+  const weeks = runWeeks(history);
+  const notes = new Map<number, string[]>();
   for (const e of events) {
     const week = e.run_at === null ? undefined : weeks.get(e.run_at);
-    if (week !== undefined) out.set(week, [...(out.get(week) ?? []), { short: KIND_LABEL[e.kind], full: e.label }]);
+    if (week !== undefined) notes.set(week, [...(notes.get(week) ?? []), eventNote(e)]);
   }
-  return out;
+  return [...myOddsByWeek(history, myRosterId)].map(([week, odds]) => ({ week, odds, notes: notes.get(week) ?? [] }));
+}
+
+/** A note broken at spaces into lines of at most `max` characters, for the lines under a chart column. */
+export function wrapNote(text: string, max: number): string[] {
+  return text
+    .split(" ")
+    .filter(Boolean)
+    .reduce<string[]>((lines, word) => {
+      const last = lines.at(-1);
+      return last !== undefined && last.length + 1 + word.length <= max ? [...lines.slice(0, -1), `${last} ${word}`] : [...lines, word];
+    }, []);
 }
 
 /** My playoff odds at each week's point on the chart (the last saved run of the week), keyed by week. */

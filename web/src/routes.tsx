@@ -19,6 +19,9 @@ const Admin = lazy(() => import("@/pages/Admin"));
 const Ask = lazy(() => import("@/pages/Ask"));
 const Explore = lazy(() => import("@/pages/Explore"));
 const Home = lazy(() => import("@/pages/Home"));
+const League = lazy(() => import("@/pages/League"));
+const LeagueOdds = lazy(() => import("@/pages/LeagueOdds"));
+const LeagueTables = lazy(() => import("@/pages/LeagueTables"));
 const MovesOverview = lazy(() => import("@/pages/MovesOverview"));
 const MyTeam = lazy(() => import("@/pages/MyTeam"));
 const Player = lazy(() => import("@/pages/Player"));
@@ -27,7 +30,6 @@ const Roster = lazy(() => import("@/pages/Roster"));
 const Streaming = lazy(() => import("@/pages/Streaming"));
 const Scorecard = lazy(() => import("@/pages/Scorecard"));
 const Scores = lazy(() => import("@/pages/Scores"));
-const Season = lazy(() => import("@/pages/Season"));
 const SinceLastLook = lazy(() => import("@/pages/SinceLastLook"));
 const Trades = lazy(() => import("@/pages/Trades"));
 const TeamLineup = lazy(() => import("@/pages/TeamLineup"));
@@ -53,9 +55,9 @@ const PAGES: Record<PagePath, ReactNode> = {
   "/moves/waivers": <Waivers />,
   "/moves/streaming": <Streaming />,
   "/moves/trades": <Trades />,
-  "/league": <Season />,
-  "/league/odds": <Season />,
-  "/league/tables": <Season />,
+  "/league": <League />,
+  "/league/odds": <LeagueOdds />,
+  "/league/tables": <LeagueTables />,
   "/players/find": <Explore />,
   "/players/compare": <PlayersCompare />,
 };

@@ -23,7 +23,7 @@ function Line({ wins, games, row }: ReturnType<typeof needTable>[number]) {
         <>
           <span className="inline-flex items-center gap-2 whitespace-nowrap">
             <svg aria-hidden="true" width={BAR_WIDTH} height={BAR_HEIGHT} className="shrink-0">
-              <rect width={BAR_WIDTH} height={BAR_HEIGHT} rx={2} className="fill-panel-line" />
+              <rect width={BAR_WIDTH} height={BAR_HEIGHT} rx={2} className="fill-surface" />
               <rect width={row.p_playoffs * BAR_WIDTH} height={BAR_HEIGHT} rx={2} className="fill-focus" />
             </svg>
             <span className="w-12 text-right font-semibold tabular-nums">
@@ -39,14 +39,12 @@ function Line({ wins, games, row }: ReturnType<typeof needTable>[number]) {
   );
 }
 
-/** The page's one tinted panel: playoff odds by how many of the next four games are won. */
+/** Playoff odds by how many of the next four games are won: one half of the League overview's key panel. */
 export function WhatYouNeed() {
   const state = useLeagueApi("/api/leagues/{league}/win-needs");
   return (
-    <section aria-labelledby="what-you-need" className="mb-8 key-panel">
-      <h2 id="what-you-need" className="text-section font-semibold">
-        What you need
-      </h2>
+    <div>
+      <h2 className="text-section font-semibold">What you need</h2>
       <ApiBoundary state={state}>
         {(rows) => {
           const sentence = needSentence(rows);
@@ -67,6 +65,6 @@ export function WhatYouNeed() {
           );
         }}
       </ApiBoundary>
-    </section>
+    </div>
   );
 }

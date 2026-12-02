@@ -1,16 +1,4 @@
-import {
-  canShowHistory,
-  dodgeLabels,
-  rankOdds,
-  historyTeams,
-  weeklyHistory,
-  seedFill,
-  byeSeeds,
-  seedCaption,
-  matchText,
-  roundHeading,
-  myBracketStatus,
-} from "./logic";
+import { rankOdds, weeklyHistory, seedFill, byeSeeds, seedCaption, matchText, roundHeading, myBracketStatus } from "./logic";
 import type { BracketMatch, BracketRound, OddsHistoryRow, SeasonOddsRow } from "@/lib/outlookTypes";
 
 const odds: SeasonOddsRow[] = [
@@ -32,13 +20,7 @@ it("ranks by playoff odds without mutating", () => {
   expect(rows[0]!.roster_id).toBe(2);
 });
 
-describe("odds history logic", () => {
-  it("needs two distinct weeks", () => {
-    const one = [h("a", 1, 0.5), h("a", 2, 0.4)];
-    expect(canShowHistory(odds, one)).toBe(false);
-    expect(canShowHistory(odds, [...one, h("a2", 1, 0.6, 7)])).toBe(false);
-    expect(canShowHistory(odds, [...one, h("b", 1, 0.6)])).toBe(true);
-  });
+describe("odds history and seed logic", () => {
   it("keeps the last snapshot of each week, by week, and skips runs without a week", () => {
     const rows = [
       h("2026-10-21", 1, 0.5, 7),
@@ -67,38 +49,6 @@ describe("odds history logic", () => {
       "var(--lf-chart-other)",
       "var(--lf-chart-other)",
     ]);
-  });
-  it("needs my team", () => {
-    const rivals = odds.map((o) => ({ ...o, is_me: false }));
-    expect(canShowHistory(rivals, [h("a", 1, 1), h("b", 1, 1)])).toBe(false);
-  });
-  it("names teams and flags mine", () => {
-    expect(historyTeams(odds, [h("a", 1, 1), h("a", 2, 1)])).toEqual([
-      { id: "1", name: "Me", isMe: true },
-      { id: "2", name: "Them", isMe: false },
-    ]);
-  });
-});
-
-describe("dodgeLabels", () => {
-  it("leaves well-spaced labels where they are, in input order", () => {
-    expect(dodgeLabels([100, 20, 60], 12, 0, 200)).toEqual([100, 20, 60]);
-  });
-  it("pushes bunched labels apart by the minimum gap", () => {
-    const out = dodgeLabels([50, 52, 51], 12, 0, 200);
-    const [a, b, c] = [...out].sort((x, y) => x - y);
-    expect(b! - a!).toBeGreaterThanOrEqual(12);
-    expect(c! - b!).toBeGreaterThanOrEqual(12);
-    expect(out[0]!).toBeLessThan(out[2]!);
-    expect(out[2]!).toBeLessThan(out[1]!);
-  });
-  it("clamps to the plot area, pushing a stack at the bottom up", () => {
-    expect(dodgeLabels([199, 200, 198], 12, 0, 200)).toEqual([188, 200, 176]);
-    expect(dodgeLabels([0, 1], 12, 0, 200)).toEqual([0, 12]);
-  });
-  it("handles empty input and a plot too small for the gap", () => {
-    expect(dodgeLabels([], 12, 0, 200)).toEqual([]);
-    expect(dodgeLabels([5, 6, 7], 12, 0, 10).every((y) => y >= 0 && y <= 10)).toBe(true);
   });
 });
 
