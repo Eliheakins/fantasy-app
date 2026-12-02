@@ -19,6 +19,9 @@ const MONDAY_ZERO_TO_STRIP = DAYS_IN_WEEK - 1; // Sleeper counts Monday as 0; th
 /** A league's display name: its trimmed name, or its key when the name is blank. */
 export const leagueName = (l: { league_key: string; name?: string | null }): string => l.name?.trim() || l.league_key;
 
+/** What a both-leagues view says before any league is added. */
+export const NO_LEAGUES_TEXT = "No leagues yet. Add one under My leagues.";
+
 /** The strip day (Tuesday first) of a Sleeper waiver day, which counts Monday as 0. */
 const stripDay = (days: readonly string[], dayOfWeek: number): string | undefined =>
   days[(dayOfWeek + MONDAY_ZERO_TO_STRIP) % DAYS_IN_WEEK];

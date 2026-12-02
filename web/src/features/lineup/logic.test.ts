@@ -6,6 +6,8 @@ import {
   collapsedNote,
   headline,
   injuryLabel,
+  noProjectionsText,
+  oddsErrorText,
   rowsFor,
   splitLineup,
 } from "./logic";
@@ -81,5 +83,12 @@ describe("lineup display helpers", () => {
     expect(pointsSoFar({ actual: 0, locked: true })).toBe("0.0");
     expect(hasRange({ p10: 0, p90: 0 })).toBe(false);
     expect(hasRange({ p10: 4, p90: 18 })).toBe(true);
+  });
+});
+
+describe("lineup sentences", () => {
+  test("names the week without projections and the failed win chances", () => {
+    expect(noProjectionsText(3)).toBe("No projections for week 3: either a past week or your players are on bye.");
+    expect(oddsErrorText("sim broke")).toBe("Win chances did not load: sim broke");
   });
 });

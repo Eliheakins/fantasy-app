@@ -3,7 +3,7 @@ import type { ScoreboardRow } from "@/lib/scoreboard";
 import { Explain, ExplainDelta, NOISE_PERCENT, formatNumber, formatPercent } from "@/viz";
 import { OPTION_OF, RECOMMENDED_OBJECTIVE, startAnswer, weekOverText } from "./calls";
 import { SLEEPER_WIN_WHY, winChanceWhy } from "./explain";
-import { type LineupRow, type WinProbability, headline, rowsFor, sleeperKnown } from "./logic";
+import { type LineupRow, type WinProbability, headline, noProjectionsText, rowsFor, sleeperKnown } from "./logic";
 
 type Option = WinProbability["options"][number];
 
@@ -56,17 +56,23 @@ export function lineupHeadline(
   odds: WinProbability | null,
   week: number,
   board: readonly ScoreboardRow[] | null,
+  /** Stands in for the chance to win while the simulation runs or after it failed. */
+  oddsNote: ReactNode = null,
 ): LineupHeadline {
   const over = weekOverText(week, board);
   if (over) return { title: over, answer: "Every game is final, so there is nothing left to set." };
-  if (base.length === 0)
-    return { title: "Your lineup", answer: `No projections for week ${week}: either a past week or your players are on bye.` };
+  if (base.length === 0) return { title: "Your lineup", answer: noProjectionsText(week) };
   const rows = rowsFor(base, odds, RECOMMENDED_OBJECTIVE);
   const h = headline(rows, odds?.summaries[RECOMMENDED_OBJECTIVE]);
   const option = odds?.options.find((o) => o.option === OPTION_OF[RECOMMENDED_OBJECTIVE]);
   const sleeperWin = odds?.options.find((o) => o.option === "sleeper_now")?.win_prob ?? null;
   return {
     title: startAnswer(rows, sleeperKnown(rows)),
-    answer: <Answer shown={option?.expected_points ?? h.shown} skillOnly={!option} win={h.win} sleeperWin={sleeperWin} option={option} />,
+    answer: (
+      <>
+        <Answer shown={option?.expected_points ?? h.shown} skillOnly={!option} win={h.win} sleeperWin={sleeperWin} option={option} />
+        {oddsNote}
+      </>
+    ),
   };
 }

@@ -62,25 +62,29 @@ const digest = (waivers: unknown[]) =>
   });
 let routes: Record<string, object>;
 let urls: string[] = [];
+const OLD_VISIT = "2026-11-01T10:00:00.000Z";
+const statusChangesSince = (at: string) => `/api/leagues/a/status-changes?since=${encodeURIComponent(at)}`;
+const fail = (message: string) => ({ status: "error", data: null, error: { code: "server", message }, started_at: null });
+const team = (roster_id: number, team_name: string, is_me: boolean) => ({ roster_id, team_name, is_me, record: "1-0" });
 
 beforeEach(() => {
   urls = [];
   routes = {
     "/api/leagues": ok(leagues),
     "/api/leagues/a/digest": digest([idea]),
-    "/api/leagues/a/actions": ok([{ kind: "Lineup", text: "Start A over B (+3.0 points)", delta_points: 3 }]),
+    "/api/leagues/a/actions?stored_adds=true": ok([{ kind: "Lineup", text: "Start A over B (+3.0 points)", delta_points: 3 }]),
     "/api/leagues/a/odds-history": ok([
       { run_at: "2026-10-30T10:00:00", roster_id: 1, p_playoffs: 0.5, p_title: 0.1 },
       { run_at: "2026-11-03T10:00:00", roster_id: 1, p_playoffs: 0.58, p_title: 0.1 },
     ]),
-    "/api/leagues/a/status-changes": ok([{ sleeper_id: "s1", full_name: "James Cook III", before: null, after: "Out" }]),
+    [statusChangesSince(OLD_VISIT)]: ok([{ sleeper_id: "s1", full_name: "James Cook III", before: null, after: "Out" }]),
   };
   window.localStorage.clear();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-11-04T15:00:00Z"));
   stubApi(({ url }) => {
     urls.push(url);
-    const body = routes[url.split("?")[0] ?? ""];
+    const body = routes[url];
     return body === undefined ? undefined : { body };
   });
 });
@@ -116,7 +120,7 @@ describe("Since you last looked", () => {
   });
 
   it("shows odds change, status change and a new add since the stored visit, before overwriting it", async () => {
-    window.localStorage.setItem("fantasy.lastVisit.a", JSON.stringify({ at: "2026-11-01T10:00:00.000Z", adds: ["Old"] }));
+    window.localStorage.setItem("fantasy.lastVisit.a", JSON.stringify({ at: OLD_VISIT, adds: ["Old"] }));
     renderSince();
     expect(await screen.findByText(/James Cook III: healthy to Out/)).toBeInTheDocument();
     expect(screen.getByText(/Since you last looked \(/)).toBeInTheDocument();
@@ -140,6 +144,7 @@ describe("Since you last looked", () => {
 
   it("keeps the stored visit when the page is reloaded within half an hour", async () => {
     const recent = { at: "2026-11-04T14:50:00.000Z", adds: ["Old"] };
+    routes[statusChangesSince(recent.at)] = ok([]);
     window.localStorage.setItem("fantasy.lastVisit.a", JSON.stringify(recent));
     renderSince();
     expect(await screen.findByText(/New on your waiver list: Coleman/)).toBeInTheDocument();
@@ -149,10 +154,40 @@ describe("Since you last looked", () => {
   it("compares the whole add list, not only the part that is stored", async () => {
     const many = Array.from({ length: 8 }, (_, i) => ({ ...idea, rank: i, get: `Add${i}` }));
     routes["/api/leagues/a/digest"] = digest(many);
-    window.localStorage.setItem("fantasy.lastVisit.a", JSON.stringify({ at: "2026-11-01T10:00:00.000Z", adds: many.map((m) => m.get) }));
+    window.localStorage.setItem("fantasy.lastVisit.a", JSON.stringify({ at: OLD_VISIT, adds: many.map((m) => m.get) }));
     renderSince();
     expect(await screen.findByText(/James Cook III/)).toBeInTheDocument();
     expect(screen.queryByText(/New on your waiver list/)).not.toBeInTheDocument();
     await waitFor(() => expect(visitAt("a").adds).toHaveLength(8));
+  });
+
+  it.each([
+    ["/api/leagues/a/odds-history", "the season odds history"],
+    [statusChangesSince(OLD_VISIT), "the player status changes"],
+  ])("names what failed and keeps the stored visit when %s errors", async (url, what) => {
+    routes[url] = fail("boom");
+    const stored = { at: OLD_VISIT, adds: ["Old"] };
+    window.localStorage.setItem("fantasy.lastVisit.a", JSON.stringify(stored));
+    renderSince();
+    expect(await screen.findByText(new RegExp(`${what} did not load`))).toBeInTheDocument();
+    expect(screen.queryByText(/No changes since then/)).not.toBeInTheDocument();
+    await screen.findByText("Start A over B");
+    expect(visitAt("a")).toEqual(stored);
+  });
+});
+
+describe("Since last look for another team", () => {
+  it("shows the viewed team's digest without your since-last-look line, and keeps your stored visit", async () => {
+    routes["/api/leagues/a/teams"] = ok([team(1, "Lisan", true), team(2, "Rival", false)]);
+    routes["/api/leagues/a/digest?team=2"] = routes["/api/leagues/a/digest"]!;
+    routes["/api/leagues/a/actions?stored_adds=true&team=2"] = routes["/api/leagues/a/actions?stored_adds=true"]!;
+    const stored = { at: OLD_VISIT, adds: ["Old"] };
+    window.localStorage.setItem("fantasy.lastVisit.a", JSON.stringify(stored));
+    renderWithProviders(<SinceLastLook />, { route: "/team/since?league=a&team=2", league: true, team: true });
+    const strip = await screen.findByRole("region", { name: "Last week in numbers" });
+    expect(await within(strip).findByText("Start A over B")).toBeInTheDocument();
+    expect(within(strip).queryByText(/Since you last looked|First visit/)).not.toBeInTheDocument();
+    expect(urls.some((u) => /odds-history|status-changes/.test(u))).toBe(false);
+    expect(visitAt("a")).toEqual(stored);
   });
 });

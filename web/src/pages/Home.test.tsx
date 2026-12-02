@@ -59,8 +59,8 @@ beforeEach(() => {
   routes = {
     "/api/leagues": ok(leagues),
     "/api/week-calendar": ok(calendar),
-    "/api/leagues/a/actions": ok([]),
-    "/api/leagues/b/actions": ok([{ kind: "Lineup", text: "Start A over B (+4.1 points)", delta_points: 4.1 }]),
+    "/api/leagues/a/actions?stored_adds=true": ok([]),
+    "/api/leagues/b/actions?stored_adds=true": ok([{ kind: "Lineup", text: "Start A over B (+4.1 points)", delta_points: 4.1 }]),
     "/api/leagues/a/digest": ok({ waivers: [idea], ideas: {} }),
     "/api/leagues/b/digest": ok({ waivers: [], ideas: {} }),
     "/api/leagues/a/holes": ok([]),
@@ -79,10 +79,9 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-11-04T15:00:00Z")); // Wednesday morning in New York
   stubApi(({ url }) => {
     urls.push(url);
-    const path = url.split("?")[0] ?? "";
-    if (path === "/api/status") return { body: status(live) };
-    if (broken && path === "/api/leagues/a/game-day") return new Response("nope", { status: 500 });
-    const body = routes[path];
+    if (url === "/api/status") return { body: status(live) };
+    if (broken && url === "/api/leagues/a/game-day") return new Response("nope", { status: 500 });
+    const body = routes[url];
     return body === undefined ? undefined : { body };
   });
 });
@@ -117,8 +116,24 @@ describe("Home page", () => {
     expect(within(alpha).getByText("vs Seals")).toBeInTheDocument();
     expect(within(alpha).getByText("6.3%")).toBeInTheDocument();
     expect(within(alpha).getByText("6.5")).toBeInTheDocument();
-    expect(within(alpha).getByRole("link", { name: "Open Alpha ›" })).toHaveAttribute("href", "/team?league=a");
-    expect(await within(summary("Beta")).findByText("92%")).toBeInTheDocument();
+    const open = within(alpha).getByRole("link", { name: "Open Alpha" });
+    expect(open).toHaveAttribute("href", "/team?league=a");
+    expect(open.className).toContain("min-h-[44px]");
+    const beta = summary("Beta");
+    expect(await within(beta).findByText("92%")).toBeInTheDocument();
+    expect(within(beta).getByText("No matchup this week.")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["did not load", fail("server", "boom"), "The score did not load: boom", "alert"],
+    ["is running", { status: "running", data: null, error: null, started_at: null }, "The score is still being worked out.", "status"],
+    ["has no data", fail("no_data", "No scoreboard yet."), "No scoreboard yet.", null],
+  ])("says so in the summary when the scoreboard %s", async (_, body, text, role) => {
+    routes["/api/leagues/a/scoreboard"] = body;
+    renderHome();
+    await screen.findByRole("heading", { level: 2, name: "Alpha" });
+    const line = await within(summary("Alpha")).findByText(text);
+    if (role) expect(line).toHaveAttribute("role", role);
   });
 });
 
@@ -171,6 +186,32 @@ describe("to-dos for both leagues", () => {
   });
 });
 
+describe("the week strip", () => {
+  const week = () => screen.getByRole("heading", { level: 2, name: "The week" }).closest("section")!;
+
+  it("says why there are no days while the calendar runs, has no data or fails", async () => {
+    routes["/api/week-calendar"] = { status: "running", data: null, error: null, started_at: null };
+    const first = renderHome();
+    await screen.findByText("Add Coleman, drop Bernard");
+    expect(await within(week()).findByText(/^Working/)).toBeInTheDocument();
+    first.unmount();
+    routes["/api/week-calendar"] = fail("no_data", "No calendar yet.");
+    const second = renderHome();
+    expect(await within(await screen.findByRole("region", { name: "The week" })).findByText("No calendar yet.")).toBeInTheDocument();
+    second.unmount();
+    routes["/api/week-calendar"] = fail("server", "boom");
+    renderHome();
+    expect(await screen.findByText(/The week calendar did not load, so deadlines are not shown: boom/)).toHaveAttribute("role", "alert");
+  });
+
+  it("shows the leagues it could not place on a day without opening the method note", async () => {
+    routes["/api/week-calendar"] = ok({ ...calendar, waivers: [calendar.waivers[0], { ...calendar.waivers[1], daily: true }] });
+    renderHome();
+    expect(await screen.findByText(/Not available: Beta: daily waivers, no single clear day/)).toBeInTheDocument();
+    expect(within(week()).getByRole("button", { name: "How this is calculated" })).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
 describe("live numbers in the league summaries", () => {
   it("shows the chance to win and both sides while a game is on, with no separate game-day panel", async () => {
     live = true;
@@ -213,7 +254,7 @@ describe("live numbers in the league summaries", () => {
     routes["/api/leagues/a/game-day"] = fail("server", "x");
     routes["/api/leagues/b/game-day"] = fail("no_data", "No game-day numbers yet.");
     const { unmount } = renderHome();
-    expect(await screen.findByText("Alpha: game-day numbers did not load.")).toHaveAttribute("role", "alert");
+    expect(await screen.findByText("Alpha: game-day numbers did not load: x")).toHaveAttribute("role", "alert");
     expect(await screen.findByText("No game-day numbers yet.")).toBeInTheDocument();
     expect(screen.queryByText("Beta: loading…")).not.toBeInTheDocument();
     unmount();

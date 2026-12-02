@@ -3,7 +3,7 @@ import type { League } from "@/api/types";
 import type { DigestData } from "@/lib/digestTypes";
 import { ExplainDelta, NOISE_PERCENT } from "@/viz";
 import type { components } from "@/api/schema";
-import { isPending } from "@/api/envelope";
+import { type ApiState, isPending } from "@/api/envelope";
 import { useLeagueQuery } from "@/lib/league";
 import { type OddsRun, type Visit, asMs, newAdds, oddsSince, readVisit, writeVisit } from "./visit";
 
@@ -78,6 +78,10 @@ function Changes({ visit, league, history, changes, digest }: ChangesProps) {
   );
 }
 
+/** The names of the parts whose request failed. */
+const failedParts = (...parts: [ApiState<unknown>, string][]): string[] =>
+  parts.filter(([s]) => s.kind === "error").map(([, name]) => name);
+
 /** One league: "Since you last looked (time): …", read from this browser's stored visit, which is then moved to now. */
 export function SinceLine({ league }: { league: League }) {
   const key = league.league_key;
@@ -86,7 +90,9 @@ export function SinceLine({ league }: { league: League }) {
   const changes = useLeagueQuery(key, visit ? "/api/leagues/{league}/status-changes" : null, visit ? { since: visit.at } : undefined);
   const digest = useLeagueQuery(key, "/api/leagues/{league}/digest");
   const written = useRef(false);
-  const ready = !isPending(digest) && (visit === null || (!isPending(history) && !isPending(changes)));
+  // a part that did not load is not "no changes": name it, and keep the stored visit for next time
+  const failed = visit === null ? [] : failedParts([history, "the season odds history"], [changes, "the player status changes"]);
+  const ready = failed.length === 0 && !isPending(digest) && (visit === null || (!isPending(history) && !isPending(changes)));
   const adds = digest.kind === "ready" ? digest.data.waivers.map((w) => w.get) : (visit?.adds ?? []);
   useEffect(() => {
     if (!ready || written.current) return;
@@ -95,6 +101,12 @@ export function SinceLine({ league }: { league: League }) {
     writeVisit(key, { at: new Date().toISOString(), adds });
   }); // after the comparison was computed from `visit`, never before
   if (visit === null) return <span>First visit: we'll show changes from next time.</span>;
+  if (failed.length > 0)
+    return (
+      <span role="alert" className="text-warning">
+        Since you last looked ({when(visit.at)}): {failed.join(" and ")} did not load, so changes are not shown.
+      </span>
+    );
   return (
     <span>
       Since you last looked ({when(visit.at)}):{" "}

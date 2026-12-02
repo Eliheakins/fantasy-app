@@ -1,3 +1,5 @@
+import type { ApiState } from "@/api/envelope";
+import { ApiBoundary } from "@/components/ApiBoundary";
 import { Section } from "@/components/Section";
 import { cn } from "@/lib/utils";
 import { type StripDay, type WeekCalendar, buildStrip, stripNotes, unplacedWaivers } from "./weekLogic";
@@ -27,31 +29,40 @@ function Day({ d }: { d: StripDay }) {
   );
 }
 
-type Props = { calendar: WeekCalendar | null; failed: boolean; now: Date };
+function Days({ calendar, now }: { calendar: WeekCalendar; now: Date }) {
+  const unplaced = unplacedWaivers(calendar);
+  return (
+    <>
+      <div tabIndex={0} role="region" aria-label="Days of the week" className="-mr-[var(--page-pad)] relative overflow-x-auto md:mr-0">
+        <ol className="grid grid-cols-[repeat(7,104px)] md:grid-cols-7">
+          {buildStrip(now, calendar).map((d) => (
+            <Day key={d.day} d={d} />
+          ))}
+        </ol>
+      </div>
+      {unplaced.length > 0 && <p className="measure mt-2 text-caption text-muted">Not available: {unplaced.join("; ")}.</p>}
+      {stripNotes(now, calendar).map((n) => (
+        <p key={n} role="status" className="measure mt-2 text-caption text-warning">
+          {n}
+        </p>
+      ))}
+    </>
+  );
+}
+
+type Props = { state: ApiState<WeekCalendar>; now: Date };
 
 /** "The week", Tuesday to Monday: today tinted, waiver clears, the injury report and kickoffs. Scrolls sideways on phones;
- * the notes on times sit under "How this is calculated". */
-export function WeekStrip({ calendar, failed, now }: Props) {
-  const unplaced = calendar ? unplacedWaivers(calendar) : [];
-  const method = unplaced.length > 0 ? `${METHOD} Not available: ${unplaced.join("; ")}.` : METHOD;
+ * the notes on times sit under "How this is calculated", the waivers it cannot place on a day under the strip. */
+export function WeekStrip({ state, now }: Props) {
   return (
-    <Section title="The week" howCalculated={method}>
-      {failed && <p className="text-caption text-muted">The week calendar did not load, so deadlines are not shown.</p>}
-      {calendar && (
-        <>
-          <div tabIndex={0} role="region" aria-label="Days of the week" className="-mr-[var(--page-pad)] relative overflow-x-auto md:mr-0">
-            <ol className="grid grid-cols-[repeat(7,104px)] md:grid-cols-7">
-              {buildStrip(now, calendar).map((d) => (
-                <Day key={d.day} d={d} />
-              ))}
-            </ol>
-          </div>
-          {stripNotes(now, calendar).map((n) => (
-            <p key={n} role="status" className="measure mt-2 text-caption text-warning">
-              {n}
-            </p>
-          ))}
-        </>
+    <Section title="The week" howCalculated={METHOD}>
+      {state.kind === "error" ? (
+        <p role="alert" className="text-caption text-warning">
+          The week calendar did not load, so deadlines are not shown: {state.error.message}
+        </p>
+      ) : (
+        <ApiBoundary state={state}>{(calendar) => <Days calendar={calendar} now={now} />}</ApiBoundary>
       )}
     </Section>
   );

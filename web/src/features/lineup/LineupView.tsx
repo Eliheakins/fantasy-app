@@ -14,6 +14,7 @@ import {
   type WinProbability,
   headline,
   lineupsDiffer,
+  noProjectionsText,
   rowsFor,
   sleeperKnown,
   splitLineup,
@@ -26,15 +27,17 @@ type Props = {
   board?: ScoreboardRow[] | null;
   /** Win probabilities are still running: a status line says so. */
   simulating?: boolean;
+  /** Why the win probabilities did not load, or null: an alert line says so. */
+  oddsError?: string | null;
 };
 
 /** My team › Lineup: the lineup's numbers, the close calls and Start and Bench side by side; while games are left, the
  * other ways to pick. */
-export function LineupView({ base, odds, week, board = null, simulating = false }: Props) {
+export function LineupView({ base, odds, week, board = null, simulating = false, oddsError = null }: Props) {
   // a manual pick belongs to the label it was made under: when the label flips, the default returns
   const [picked, setPicked] = useState<{ key: ObjectiveKey; under: ObjectiveKey } | null>(null);
   if (base.length === 0) {
-    return <p className="py-6 text-body text-muted">No projections for week {week}: either a past week or your players are on bye.</p>;
+    return <p className="py-6 text-body text-muted">{noProjectionsText(week)}</p>;
   }
   const hasOdds = odds !== null && odds.options.length > 0;
   const chosen = hasOdds && lineupsDiffer(odds.comparison) && picked?.under === RECOMMENDED_OBJECTIVE ? picked.key : null;
@@ -52,6 +55,7 @@ export function LineupView({ base, odds, week, board = null, simulating = false 
     <div>
       <LineupStats
         simulating={simulating && !final}
+        oddsError={final ? null : oddsError}
         final={final}
         option={odds?.options.find((o) => o.option === OPTION_OF[objective])}
         win={hasOdds ? h.win : null}

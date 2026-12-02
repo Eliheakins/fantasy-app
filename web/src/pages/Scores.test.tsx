@@ -57,6 +57,42 @@ describe("Scores page", () => {
     expect(within(beta).getByText("Bears").closest("div.flex")!.className).toContain("text-muted");
   });
 
+  it("says so when there are no leagues", async () => {
+    routes["/api/leagues"] = ok([]);
+    renderScores();
+    expect(await screen.findByText("No leagues yet. Add one under My leagues.")).toBeInTheDocument();
+  });
+
+  it("does not call every game final while a board did not load", async () => {
+    routes["/api/leagues/b/scoreboard"] = ok([final({ team_name: "Potty", is_me: true, points: 90 }, { team_name: "Bears", points: 80 })]);
+    routes["/api/leagues/a/scoreboard"] = { status: "error", data: null, error: { code: "server", message: "boom" }, started_at: null };
+    renderScores();
+    expect(await screen.findByText("The scores did not load: boom")).toBeInTheDocument();
+    expect(screen.queryByText(/Every game is final/)).not.toBeInTheDocument();
+  });
+
+  it("keeps focus on the refresh button while it works, then announces the result", async () => {
+    let finish: (r: Response) => void = () => {};
+    const calls = stubApi((call) => {
+      if (call.method === "POST" && call.url === "/api/live/refresh") return new Promise<Response>((r) => (finish = r));
+      const body = routes[call.url];
+      return body === undefined ? undefined : { body };
+    });
+    renderScores();
+    const button = screen.getByRole("button", { name: "Refresh scores" });
+    const status = button.parentElement!.querySelector('[role="status"]'); // mounted before anything is announced
+    expect(status?.textContent).toBe("");
+    await userEvent.click(button);
+    expect(await screen.findByRole("button", { name: "Refreshing…" })).toHaveAttribute("aria-disabled", "true");
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveFocus();
+    await userEvent.click(button); // a second press while busy sends nothing
+    finish(Response.json(okReply({ player_rows: 1 }).body));
+    await waitFor(() => expect(status).toHaveTextContent("Scores refreshed."));
+    expect(button).toHaveFocus();
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
+  });
+
   it("refreshes the live scores on request", async () => {
     const calls = stubApi((call) => {
       if (call.method === "POST" && call.url === "/api/live/refresh") return okReply({ player_rows: 1 });

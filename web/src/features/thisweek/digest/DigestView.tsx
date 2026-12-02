@@ -45,14 +45,15 @@ function NextAction() {
 }
 
 function Body({ data, league }: { data: DigestData; league: League | null }) {
-  const { viewed } = useTeam();
+  const { team, viewed } = useTeam();
   const lastWeek = data.last_week?.week;
   return (
     <div>
       <section aria-label="Last week in numbers" className="page-part">
         <LastWeekStrip data={data} />
         <div className="measure mt-4 space-y-1 text-[13px] leading-[18px] text-label">
-          {league && (
+          {/* the stored visit and the odds it compares are your own team's: another team's view shows neither */}
+          {league && team === null && (
             <p>
               <SinceLine league={league} />
             </p>

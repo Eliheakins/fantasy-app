@@ -39,7 +39,7 @@ function Bars({ bars }: { bars: MatchupBars | null }) {
   return (
     <ul className="space-y-2.5">
       {bars.bars.map((b) => (
-        <Bar key={b.name} bar={b} status={bars.status} />
+        <Bar key={b.mine ? "mine" : "opponent"} bar={b} status={bars.status} />
       ))}
     </ul>
   );

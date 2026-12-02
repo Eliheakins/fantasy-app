@@ -2,6 +2,7 @@ import type { components } from "@/api/schema";
 import type { League } from "@/api/types";
 import { type ScoreboardRow, isMine, orderedSides } from "@/lib/scoreboard";
 import { confidenceFromShare, formatNumber, formatPercent } from "@/viz";
+import { type Outcome, finalOutcome, shownPoints } from "../scoreRules";
 
 type Schemas = components["schemas"];
 export type SeasonOdds = Schemas["SeasonOddsRow"];
@@ -27,13 +28,15 @@ export function myOdds(rows: readonly SeasonOdds[]): SeasonOdds | null {
   return rows.find((r) => r.is_me) ?? null;
 }
 
+export type OddsKey = "playoffs" | "bye" | "title" | "wins";
+
 /** The four season odds every summary shows, in order; dashes when my row is missing. */
-export function oddsStats(mine: SeasonOdds | null): { label: string; value: string }[] {
+export function oddsStats(mine: SeasonOdds | null): { key: OddsKey; label: string; value: string }[] {
   return [
-    { label: "Make playoffs", value: oddsPercent(mine?.p_playoffs) },
-    { label: "First-round bye", value: oddsPercent(mine?.p_bye) },
-    { label: "Win the title", value: oddsPercent(mine?.p_title) },
-    { label: "Expected wins", value: mine?.exp_wins == null ? "–" : formatNumber(mine.exp_wins) },
+    { key: "playoffs", label: "Make playoffs", value: oddsPercent(mine?.p_playoffs) },
+    { key: "bye", label: "First-round bye", value: oddsPercent(mine?.p_bye) },
+    { key: "title", label: "Win the title", value: oddsPercent(mine?.p_title) },
+    { key: "wins", label: "Expected wins", value: mine?.exp_wins == null ? "–" : formatNumber(mine.exp_wins) },
   ];
 }
 
@@ -46,14 +49,21 @@ export type MatchupScore = {
   outcome: "Won" | "Lost" | "Tied" | null;
 };
 
+const OUTCOME_LABEL: Record<Outcome, NonNullable<MatchupScore["outcome"]>> = { won: "Won", lost: "Lost", tied: "Tied" };
+
 /** My matchup's score: final or live points, the projections before kickoff; null when I have no matchup this week. */
 export function myMatchupScore(rows: readonly ScoreboardRow[]): MatchupScore | null {
   const row = rows.find(isMine);
   if (!row) return null;
   const [me, them] = orderedSides(row);
-  const value = (s: typeof me): number => (row.status === "Not started" ? s.projected : s.points);
-  const outcome = row.status !== "Final" ? null : me.points > them.points ? "Won" : me.points < them.points ? "Lost" : "Tied";
-  return { status: row.status, me: value(me), them: value(them), opponent: them.team_name, outcome };
+  const outcome = finalOutcome(row.status, me, them);
+  return {
+    status: row.status,
+    me: shownPoints(me, row.status),
+    them: shownPoints(them, row.status),
+    opponent: them.team_name,
+    outcome: outcome && OUTCOME_LABEL[outcome],
+  };
 }
 
 const POINTS_IN_TEXT = /([+-]\d+(?:\.\d+)?) points/;

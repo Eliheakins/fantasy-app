@@ -1,4 +1,5 @@
-import { type ScoreboardRow, isMine, orderedSides } from "@/lib/scoreboard";
+import { shownPoints } from "@/features/thisweek/scoreRules";
+import { type ScoreboardRow, type ScoreboardSide, isMine, orderedSides } from "@/lib/scoreboard";
 
 export type MatchupBar = {
   name: string;
@@ -13,18 +14,22 @@ export type MatchupBar = {
   restFraction: number;
 };
 
-export type MatchupBars = { status: ScoreboardRow["status"]; bars: MatchupBar[] };
+/** My bar, then the opponent's. */
+export type MatchupBars = { status: ScoreboardRow["status"]; bars: [MatchupBar, MatchupBar] };
 
 /** My matchup as one horizontal bar per team on one scale (the larger team total fills the track); null without a matchup. */
 export function matchupBars(rows: readonly ScoreboardRow[]): MatchupBars | null {
   const row = rows.find(isMine);
   if (!row) return null;
-  const parts = orderedSides(row).map((s) => {
+  const part = (s: ScoreboardSide) => {
     const scored = row.status === "Not started" ? 0 : s.points;
     const rest = row.status === "Final" ? 0 : Math.max(s.projected - scored, 0);
-    return { name: s.team_name, mine: s.is_me, scored, rest, value: row.status === "Not started" ? s.projected : s.points };
-  });
-  const max = Math.max(...parts.map((p) => p.scored + p.rest));
+    return { name: s.team_name, mine: s.is_me, scored, rest, value: shownPoints(s, row.status) };
+  };
+  const [mySide, theirSide] = orderedSides(row);
+  const [me, them] = [part(mySide), part(theirSide)];
+  const max = Math.max(me.scored + me.rest, them.scored + them.rest);
   const share = (n: number): number => (max > 0 ? n / max : 0);
-  return { status: row.status, bars: parts.map((p) => ({ ...p, scoredFraction: share(p.scored), restFraction: share(p.rest) })) };
+  const bar = (p: ReturnType<typeof part>): MatchupBar => ({ ...p, scoredFraction: share(p.scored), restFraction: share(p.rest) });
+  return { status: row.status, bars: [bar(me), bar(them)] };
 }

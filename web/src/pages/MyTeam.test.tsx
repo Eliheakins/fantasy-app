@@ -116,6 +116,27 @@ describe("My team overview", () => {
     expect(screen.getByText("Final score.")).toBeInTheDocument();
   });
 
+  test("says the win chance is still being simulated instead of dropping it", () => {
+    show();
+    expect(screen.getByText("Win chances are still being simulated…")).toHaveAttribute("role", "status");
+  });
+
+  test("says the win chance did not load when the simulation fails", () => {
+    routes["win-probability?week=1"] = { kind: "error", error: { message: "sim broke", code: null } };
+    show();
+    expect(screen.getByRole("alert")).toHaveTextContent("Win chances did not load: sim broke");
+  });
+
+  test("draws both bars when the two teams share a name", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    routes["scoreboard?week=1"] = ready([
+      matchup({ team_name: "Same", is_me: true, points: 40, projected: 110 }, { team_name: "Same", points: 60, projected: 120 }),
+    ]);
+    show();
+    expect(within(screen.getByRole("region", { name: "This week" })).getAllByRole("img")).toHaveLength(2);
+    expect(errors.mock.calls.flat().join(" ")).not.toMatch(/same key/);
+  });
+
   test("says what the lineup state is while there is no lineup", () => {
     routes["lineup?week=1"] = { kind: "no_data", message: "No lineup yet." };
     show();

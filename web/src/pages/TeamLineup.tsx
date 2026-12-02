@@ -24,6 +24,7 @@ export default function TeamLineup() {
             week={week}
             board={readyOr(board)}
             simulating={odds.kind === "running"}
+            oddsError={odds.kind === "error" ? odds.error.message : null}
           />
         )}
       </ApiBoundary>

@@ -1,6 +1,7 @@
 import type { components } from "@/api/schema";
 import { confidenceFromShare, formatNumber, formatPercent } from "@/viz";
 import { isMine, orderedSides, type ScoreboardRow } from "@/lib/scoreboard";
+import { type Outcome, finalOutcome } from "@/features/thisweek/scoreRules";
 import { type LineupRow, type ObjectiveKey, type WinProbability, slotLabel } from "./logic";
 
 export type SlotCall = components["schemas"]["SlotCall"];
@@ -69,15 +70,15 @@ export function startAnswer(rows: readonly LineupRow[], sleeperKnown: boolean): 
   return `Start ${starts.map((r) => `${r.full_name} at ${slotLabel(r.slot)}`).join(", ")}`;
 }
 
-export type WeekResult = { me: number; them: number; outcome: "won" | "lost" | "tied" };
+export type WeekResult = { me: number; them: number; outcome: Outcome };
 
 /** My final score, the opponent's and the outcome once my matchup is final; null while any game is left. */
 export function weekResult(board: readonly ScoreboardRow[] | null): WeekResult | null {
   const row = board?.find(isMine);
-  if (!row || row.status !== "Final") return null;
+  if (!row) return null;
   const [me, them] = orderedSides(row);
-  const outcome = me.points > them.points ? "won" : me.points < them.points ? "lost" : "tied";
-  return { me: me.points, them: them.points, outcome };
+  const outcome = finalOutcome(row.status, me, them);
+  return outcome && { me: me.points, them: them.points, outcome };
 }
 
 /** "Week 8 is over: won 127.9 to 107.5" once my matchup is final; null while any game is left. */

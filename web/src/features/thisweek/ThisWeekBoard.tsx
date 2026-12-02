@@ -9,7 +9,7 @@ const ORDER =
 
 /** Home under the leagues: the to-dos of both leagues (Copy summary on the heading row), then the week's days. */
 export function ThisWeekBoard() {
-  const { pending, todos, failed, calendar, calendarFailed, leaguesError, now } = useTodos();
+  const { pending, todos, failed, calendarState, leaguesError, now } = useTodos();
   return (
     <>
       <Section title="To do, both leagues" action={<CopySummaryButton todos={todos} pending={pending} />} howCalculated={ORDER}>
@@ -30,7 +30,7 @@ export function ThisWeekBoard() {
           </p>
         )}
       </Section>
-      <WeekStrip calendar={calendar} failed={calendarFailed} now={now} />
+      <WeekStrip state={calendarState} now={now} />
     </>
   );
 }

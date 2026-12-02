@@ -1,13 +1,16 @@
 import { useId } from "react";
 import { Link } from "react-router";
+import type { ApiState } from "@/api/envelope";
 import type { League } from "@/api/types";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { StatStrip } from "@/components/StatStrip";
-import { chipClass } from "@/components/ui/styles";
+import { chipClass, linkButtonClass } from "@/components/ui/styles";
 import { useAllLeagues, useLeague, useLeagueQuery } from "@/lib/league";
+import type { ScoreboardRow } from "@/lib/scoreboard";
+import { cn } from "@/lib/utils";
 import { formatNumber } from "@/viz";
 import { LeagueGameDay, useLiveStatus } from "../GameDay";
-import { leagueName } from "../weekLogic";
+import { NO_LEAGUES_TEXT, leagueName } from "../weekLogic";
 import { type MatchupScore, myMatchupScore, myOdds, oddsStats, teamLine } from "./logic";
 
 /** "Final · Lost 119.8–188.1 · vs Seals"; "Live · 30.0–22.0 so far"; "Not started · proj 118.0–104.0". */
@@ -29,6 +32,38 @@ function Score({ score }: { score: MatchupScore }) {
   );
 }
 
+const lineClass = "text-caption text-muted md:text-right";
+
+/** The score, or a short line for every state that has none, so the corner never sits empty. */
+function ScoreSlot({ board }: { board: ApiState<ScoreboardRow[]> }) {
+  switch (board.kind) {
+    case "loading":
+      return (
+        <p role="status" className={lineClass}>
+          Loading the score…
+        </p>
+      );
+    case "running":
+      return (
+        <p role="status" className={lineClass}>
+          The score is still being worked out.
+        </p>
+      );
+    case "no_data":
+      return <p className={lineClass}>{board.message}</p>;
+    case "error":
+      return (
+        <p role="alert" className={cn(lineClass, "text-warning")}>
+          The score did not load: {board.error.message}
+        </p>
+      );
+    case "ready": {
+      const score = myMatchupScore(board.data);
+      return score ? <Score score={score} /> : <p className={lineClass}>No matchup this week.</p>;
+    }
+  }
+}
+
 type Props = { league: League; live: boolean; intervalMs: number };
 
 /** One league at a glance: team and record, this week's score, the live numbers while a game is on, and the season odds. */
@@ -39,7 +74,6 @@ function LeagueSummary({ league, live, intervalMs }: Props) {
   const odds = useLeagueQuery(key, "/api/leagues/{league}/season-odds");
   const { setLeague } = useLeague();
   const name = leagueName(league);
-  const score = board.kind === "ready" ? myMatchupScore(board.data) : null;
   return (
     <article
       aria-labelledby={id}
@@ -52,16 +86,16 @@ function LeagueSummary({ league, live, intervalMs }: Props) {
           </h2>
           <p className="text-caption text-muted">{teamLine(league)}</p>
         </div>
-        {score && <Score score={score} />}
+        <ScoreSlot board={board} />
       </div>
       {live && <LeagueGameDay league={league} intervalMs={intervalMs} />}
       <ApiBoundary state={odds}>{(rows) => <StatStrip items={oddsStats(myOdds(rows))} />}</ApiBoundary>
       <Link
         to={{ pathname: "/team", search: `?league=${encodeURIComponent(key)}` }}
         onClick={() => setLeague(key)}
-        className="self-start text-[13px] text-focus underline underline-offset-2 hover:text-forest"
+        className={cn(linkButtonClass, "self-start text-[13px] text-focus underline-offset-2 hover:text-forest")}
       >
-        Open {name} ›
+        Open {name} <span aria-hidden>›</span>
       </Link>
     </article>
   );
@@ -76,7 +110,7 @@ export function LeagueSummaries() {
       <ApiBoundary state={leagues}>
         {(list) =>
           list.length === 0 ? (
-            <p className="text-body text-muted">No leagues yet. Add one under My leagues.</p>
+            <p className="text-body text-muted">{NO_LEAGUES_TEXT}</p>
           ) : (
             <div className="grid md:auto-cols-fr md:grid-flow-col">
               {list.map((l) => (

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import type { components } from "@/api/schema";
 import type { League } from "@/api/types";
@@ -5,8 +6,10 @@ import { useEnvelopePolling, useEnvelopeQuery } from "@/api/useEnvelope";
 import { possessive } from "@/lib/text";
 import { Explain, formatNumber, formatPercent } from "@/viz";
 import { isDecided, neededLine, players } from "./gameDayText";
-import { WinChanceLine } from "./WinChanceLine";
 import { leagueName } from "./weekLogic";
+
+// recharts loads only once a game is live, so Home does not ship it on every visit
+const WinChanceLine = lazy(() => import("./WinChanceLine").then((m) => ({ default: m.WinChanceLine })));
 
 type GameDayData = components["schemas"]["GameDayData"];
 const MS_PER_MINUTE = 60_000;
@@ -34,7 +37,7 @@ export function LeagueGameDay({ league, intervalMs }: { league: League; interval
   if (state.kind === "error")
     return (
       <p role="alert" className="text-body text-warning">
-        {name}: game-day numbers did not load.
+        {name}: game-day numbers did not load: {state.error.message}
       </p>
     );
   if (state.kind === "loading")
@@ -74,7 +77,9 @@ function LeagueNumbers({ name, data, stale }: { name: string; data: GameDayData;
         <li>{neededLine(c)}</li>
       </ul>
       <div className="mt-2">
-        <WinChanceLine history={history} now={as_of ? { at: as_of, win_prob: c.win_prob } : null} />
+        <Suspense fallback={null}>
+          <WinChanceLine history={history} now={as_of ? { at: as_of, win_prob: c.win_prob } : null} />
+        </Suspense>
       </div>
     </div>
   );

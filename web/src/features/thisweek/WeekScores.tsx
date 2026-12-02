@@ -18,16 +18,25 @@ import { Section } from "@/components/Section";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAllLeagues, useEachLeague, useRefreshScores } from "@/lib/league";
+import { winnerId } from "./scoreRules";
 import { leagueName } from "./weekLogic";
 
 /** Pulls live points from Sleeper now, then refetches every score; the live refresh does the same on its own timer. */
 export function RefreshScores() {
   const refresh = useRefreshScores();
+  // aria-disabled rather than disabled, so focus stays on the button while it works
+  const onClick = () => {
+    if (!refresh.isPending) refresh.mutate({});
+  };
   return (
     <div className="flex flex-col items-start gap-1">
-      <Button variant="outline" size="sm" onClick={() => refresh.mutate({})} disabled={refresh.isPending}>
+      <Button variant="outline" size="sm" onClick={onClick} aria-disabled={refresh.isPending}>
         {refresh.isPending ? "Refreshing…" : "Refresh scores"}
       </Button>
+      {/* always mounted, so a screen reader hears the result when it appears */}
+      <p role="status" className="text-caption text-muted">
+        {refresh.isSuccess ? "Scores refreshed." : ""}
+      </p>
       {refresh.isError && (
         <p role="alert" className="text-caption text-warning">
           The scores did not refresh: {refresh.error.message}
@@ -35,12 +44,6 @@ export function RefreshScores() {
       )}
     </div>
   );
-}
-
-/** The side that won a final, or null while the matchup is open or tied. */
-function winnerId(row: ScoreboardRow): number | null {
-  if (row.status !== "Final" || row.a.points === row.b.points) return null;
-  return (row.a.points > row.b.points ? row.a : row.b).roster_id;
 }
 
 function spoken(side: ScoreboardSide, status: ScoreboardRow["status"]): string {
@@ -168,7 +171,8 @@ export function useWeekScores(): WeekScoresState {
     boards,
     week: rows[0]?.week ?? null,
     live: rows.some((r) => r.status === "Live"),
-    allFinal: rows.length > 0 && rows.every((r) => r.status === "Final"),
+    // only when every board is in: a board that did not load may hold a game still on
+    allFinal: boards.every((b) => b.kind === "ready") && rows.length > 0 && rows.every((r) => r.status === "Final"),
     kickoff: calendar.kind === "ready" ? firstKickoff(calendar.data.kickoffs) : null,
   };
 }

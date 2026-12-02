@@ -1,4 +1,4 @@
-import { isPending } from "@/api/envelope";
+import { type ApiState, isPending } from "@/api/envelope";
 import { useEnvelopeQuery } from "@/api/useEnvelope";
 import { useAllLeagues, useEachLeague } from "@/lib/league";
 import { phaseOf } from "@/features/effects/phase";
@@ -14,8 +14,8 @@ export type TodosState = {
   todos: Todo[];
   /** Names of leagues whose actions, digest or holes did not load. */
   failed: string[];
-  calendar: WeekCalendar | null;
-  calendarFailed: boolean;
+  /** The week calendar, in any state, for the week strip to say why it has no days. */
+  calendarState: ApiState<WeekCalendar>;
   /** Message when the league list itself did not load: then there are no to-dos to show. */
   leaguesError: string | null;
   now: Date;
@@ -54,5 +54,5 @@ export function useTodos(): TodosState {
   });
   const pending = isPending(leagues) || actions.some(isPending) || digests.some(isPending) || holes.some(isPending);
   const leaguesError = leagues.kind === "error" ? leagues.error.message : leagues.kind === "no_data" ? leagues.message : null;
-  return { pending, todos: orderByDeadline(all), failed, calendar, calendarFailed: calendarState.kind === "error", leaguesError, now };
+  return { pending, todos: orderByDeadline(all), failed, calendarState, leaguesError, now };
 }

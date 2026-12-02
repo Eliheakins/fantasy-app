@@ -1,4 +1,4 @@
-import { RadioGroup } from "@/components/RadioGroup";
+import { RadioGroup, pillOptionClass } from "@/components/RadioGroup";
 import { Section } from "@/components/Section";
 import { Comparison } from "./Comparison";
 import { RECOMMENDED_OBJECTIVE } from "./calls";
@@ -32,9 +32,7 @@ export function OtherWays({ odds, objective, chosen, onPick }: Props) {
           value={objective}
           onChange={onPick}
           className="mt-3 flex flex-wrap gap-2"
-          optionClassName={(on) =>
-            `rounded-full border px-3 text-body ${on ? "border-forest bg-forest font-medium text-white" : "border-panel-line bg-surface text-forest hover:border-forest"}`
-          }
+          optionClassName={pillOptionClass}
         />
       )}
       {odds.swap?.differs && odds.swap.text && (

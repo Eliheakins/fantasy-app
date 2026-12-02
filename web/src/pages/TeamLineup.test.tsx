@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { leaguePath, onlyRoutes } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import { MemoryRouter } from "react-router";
@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { ApiState } from "@/api/envelope";
 
 let lineupState: ApiState<unknown>;
+let oddsState: ApiState<unknown>;
 const currentLeague = "x";
 let requested: string[] = [];
 vi.mock("@/lib/league", () => ({
@@ -17,80 +18,83 @@ vi.mock("@/lib/league", () => ({
     // week 5 from ?week=5, else week 1 (the league list never loads here, so there is no current week)
     const week = (w: number) => ({
       [`lineup?week=${w}`]: lineupState,
-      [`win-probability?week=${w}`]: loading,
+      [`win-probability?week=${w}`]: oddsState,
       [`scoreboard?week=${w}`]: loading,
     });
-    return onlyRoutes({ ...week(1), ...week(5), "lineup-grid": lineupState })(path);
+    return onlyRoutes({ ...week(1), ...week(5) })(path);
   },
 }));
 import TeamLineup from "./TeamLineup";
-import WeeksAhead from "./WeeksAhead";
 
-const show = (ui: React.ReactElement, entry = "/team/lineup") => render(<MemoryRouter initialEntries={[entry]}>{ui}</MemoryRouter>);
+const show = (entry = "/team/lineup") =>
+  render(
+    <MemoryRouter initialEntries={[entry]}>
+      <TeamLineup />
+    </MemoryRouter>,
+  );
 const row = { slot: "RB", gsis_id: "a", full_name: "A", position: "RB", projection: 10, p10: 4, p90: 18, starting_now: true };
+const twoPlayers: ApiState<unknown> = {
+  kind: "ready",
+  data: [
+    { ...row, recommended: true },
+    { ...row, gsis_id: "b", recommended: false },
+  ],
+};
+const numbers = () => screen.getByRole("region", { name: "Your lineup in numbers" });
 
 describe("Lineup page", () => {
   beforeEach(() => {
     requested = [];
+    oddsState = { kind: "loading" };
   });
   test("opens on its first section under a visually hidden h1, with the sections in order", () => {
-    lineupState = {
-      kind: "ready",
-      data: [
-        { ...row, recommended: true },
-        { ...row, gsis_id: "b", recommended: false },
-      ],
-    };
-    const { container } = show(<TeamLineup />);
+    lineupState = twoPlayers;
+    const { container } = show();
     expect(screen.getByRole("heading", { level: 1, name: "Lineup" }).className).toBe("sr-only");
     expectPageShape(container, ["Start", "Bench"]);
-    expect(screen.getByRole("region", { name: "Your lineup in numbers" })).toBeInTheDocument();
+    expect(numbers()).toBeInTheDocument();
+  });
+  test("keeps its simulation status line mounted, and fills it while win chances run", () => {
+    lineupState = twoPlayers;
+    const { unmount } = show();
+    expect(within(numbers()).getByRole("status").textContent).toBe("");
+    unmount();
+    oddsState = { kind: "running", startedAt: null };
+    show();
+    expect(within(numbers()).getByRole("status")).toHaveTextContent(/still being simulated/);
+  });
+  test("says the win chances did not load when the simulation fails", () => {
+    lineupState = twoPlayers;
+    oddsState = { kind: "error", error: { message: "sim broke", code: null } };
+    show();
+    expect(within(numbers()).getByRole("alert")).toHaveTextContent("Win chances did not load: sim broke");
   });
   test("loading", () => {
     lineupState = { kind: "loading" };
-    show(<TeamLineup />);
+    show();
     expect(screen.getByText("Loading…")).toBeTruthy();
   });
   test("running", () => {
     lineupState = { kind: "running", startedAt: null };
-    show(<TeamLineup />);
+    show();
     expect(screen.getByText(/^Working/)).toBeTruthy();
   });
   test("no data", () => {
     lineupState = { kind: "no_data", message: "none" };
-    show(<TeamLineup />);
+    show();
     expect(screen.getByText("none")).toBeTruthy();
   });
   test("ok but empty", () => {
     lineupState = { kind: "ready", data: [] };
-    show(<TeamLineup />);
+    show();
     expect(screen.getByText(/No projections/)).toBeTruthy();
   });
   test("the week comes from ?week=, else the first week when the league has no current week", () => {
     lineupState = { kind: "ready", data: [] };
-    const { unmount } = show(<TeamLineup />, "/team/lineup?week=5");
+    const { unmount } = show("/team/lineup?week=5");
     expect(requested).toContain("x/lineup?week=5");
     unmount();
-    show(<TeamLineup />);
+    show();
     expect(requested).toContain("x/win-probability?week=1");
-  });
-});
-
-describe("Weeks ahead page", () => {
-  beforeEach(() => {
-    requested = [];
-  });
-  test("asks for the lineup grid only (no simulation) and shows it in its one section", () => {
-    lineupState = { kind: "ready", data: { weeks: [3], playoff_weeks: [], rows: [] } };
-    const { container } = show(<WeeksAhead />, "/team/weeks");
-    expect(requested).toEqual(["x/lineup-grid"]);
-    expect(screen.getByRole("heading", { level: 1, name: "Weeks ahead" }).className).toBe("sr-only");
-    expectPageShape(container, ["Weeks ahead"]);
-    expect(screen.getByRole("table", { name: /weeks ahead/i })).toBeInTheDocument();
-  });
-  test("shows the grid's envelope states", () => {
-    lineupState = { kind: "no_data", message: "No grid yet." };
-    show(<WeeksAhead />, "/team/weeks");
-    expect(screen.getByText("No grid yet.")).toBeInTheDocument();
   });
 });

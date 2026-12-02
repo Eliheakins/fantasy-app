@@ -46,6 +46,7 @@ describe("home logic", () => {
       "Expected wins 9.4",
     ]);
     expect(oddsStats(null).map((s) => s.value)).toEqual(["–", "–", "–", "–"]);
+    expect(oddsStats(null).map((s) => s.key)).toEqual(["playoffs", "bye", "title", "wins"]);
   });
   it("strips the confidence word and the point gain from an action sentence", () => {
     expect(actionSentence("Lean: start A over B (98.6% vs 98.3% to win)")).toBe("start A over B (98.6% vs 98.3% to win)");

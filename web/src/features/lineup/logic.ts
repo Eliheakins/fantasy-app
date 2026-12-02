@@ -114,6 +114,13 @@ export const NO_SWAP_TEXT =
   "of a team score that spreads about 30 points, so trading expected points for " +
   "upside rarely pays.";
 
+/** What the lineup says when the week has no projected players. */
+export const noProjectionsText = (week: number): string =>
+  `No projections for week ${week}: either a past week or your players are on bye.`;
+
+/** The line that stands in for the chance to win when the win-probability simulation failed. */
+export const oddsErrorText = (message: string): string => `Win chances did not load: ${message}`;
+
 const SLOT_LABELS: Record<string, string> = { SUPER_FLEX: "Superflex", FLEX: "Flex", BN: "Bench" };
 const FLEX_SLOTS = new Set(["SUPER_FLEX", "FLEX", "BN"]);
 
