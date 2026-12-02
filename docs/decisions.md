@@ -1512,3 +1512,16 @@ A whole-repo review (quality, language and security reviewers per slice, plus re
 - **A finished week is not stated twice.** Once the matchup is final the Lineup h1 gives the score, so the panel drops the You, Opponent and Result tiles (and `resultText`) and keeps the comparison with Sleeper, headed "Your lineup vs Sleeper's". Injury notes are hidden in a final week. The "still being simulated" status line moved under the h1.
 - **Moves names the best move as soon as half the list is in.** The h1 shows the top move from whichever half loaded first instead of holding "Looking for your best move…" until the free agent simulation finishes; `useHeld` still holds the title during a later refetch.
 - **Reflow, targets, type.** Season's "Who to root for" caption wraps (it scrolled the page sideways by 63 px at 320). The Find players compare checkbox sits in a 44 px label. Select values end in an ellipsis (`truncate`; `line-clamp` with `flex` cut names mid-word). Tabs and the page answer use `text-heading` (16 px) instead of 15 and 17 px, and `CollapsibleCode` uses `text-caption`; chart labels keep 11 px. `Explain` was already a 44 px target through its padded `::after`, so it is unchanged. Added `web/public/favicon.svg`.
+
+## 2026-12-02: Navigation and page redesign
+
+Designed over 14 mockup rounds; the spec is `docs/spec/navigation.md`, which replaces the "Current IA and look" section of `docs/spec/dashboard.md`.
+
+- **Tabs regrouped by what you act on:** Home (both leagues), My team, Adds & trades, League, Players. Reason: the old pages were 3,500 to 6,000 px long and hid waivers, streaming and the league cards in closed "Details" sections. Rejected: keeping This week, Lineup, Moves, Season and Players with sub-tabs; one tab per league; the name "Market".
+- **Every tab opens on an Overview sub-tab; the rest are sub-tabs, with no disclosures.**
+- **Leagues are a visible switch beside the tabs, not a dropdown; switching keeps the page.** Rejected: a row of league tabs above the main tabs.
+- **Desktop header is 88 px:** a 40 px row (league switch, team, week, Ask, notice chip) and a 48 px row (tabs, divider, sub-tab chips). The team name, "Updated" line and amber notice bar leave the header. Rejected: sub-tabs as a third band row (152 px), an underlined row on the page, a left column, three slim rows.
+- **Phone navigation is one 52 px bar** (tab name opens a list of all pages, league chip opens league, team, week and notices, Ask icon); sub-tabs sit at the top of each page; the bottom tab bar goes. Reason: two navigation areas and too much chrome. Rejected: tabs at the bottom with controls on top, everything at the bottom, a menu button only.
+- **Open sections instead of cards:** one green key panel per page for the thing to act on, pairs only when matched, stat strips for key numbers. Rejected: a card per section, one white sheet per page, cards only for pairs.
+- **Content moves:** Since last look goes under My team (it is per league); the schedule joins League > Overview; League > Odds shows only your odds by week (every team stays in the Season odds table); This week on My team drops the range bars; the roster table drops "Usage worth"; Stash gains All, Free agents and Yours filters.
+- **Mockups are not committed:** they embed league data from Sleeper, and third-party data is never committed.
