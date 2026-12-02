@@ -39,7 +39,7 @@ export function WeekStrip({ calendar, failed, now }: Props) {
       {failed && <p className="text-caption text-muted">The week calendar did not load, so deadlines are not shown.</p>}
       {calendar && (
         <>
-          <div tabIndex={0} role="region" aria-label="Days of the week" className="-mr-[var(--page-pad)] overflow-x-auto md:mr-0">
+          <div tabIndex={0} role="region" aria-label="Days of the week" className="-mr-[var(--page-pad)] relative overflow-x-auto md:mr-0">
             <ol className="grid grid-cols-[repeat(7,104px)] md:grid-cols-7">
               {buildStrip(now, calendar).map((d) => (
                 <Day key={d.day} d={d} />

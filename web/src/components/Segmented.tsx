@@ -25,7 +25,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
         if (hit) onChange(hit.value);
       }}
       className={cn(
-        "inline-flex max-w-full justify-start gap-0 overflow-x-auto rounded-full border border-panel-line bg-surface p-0.5 [scrollbar-width:none]",
+        "inline-flex max-w-full justify-start gap-0 relative overflow-x-auto rounded-full border border-panel-line bg-surface p-0.5 [scrollbar-width:none]",
         className,
       )}
     >

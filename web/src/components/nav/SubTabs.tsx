@@ -37,8 +37,8 @@ export function SubTabs({ variant, className }: Props) {
       aria-label={`${tab.label} pages`}
       className={cn(
         band
-          ? "flex items-center gap-5 overflow-x-auto pr-1 [scrollbar-width:none]"
-          : "overflow-x-auto border-b border-rule [scrollbar-width:none]",
+          ? "flex items-center gap-5 relative overflow-x-auto pr-1 [scrollbar-width:none]"
+          : "relative overflow-x-auto border-b border-rule [scrollbar-width:none]",
         className,
       )}
     >

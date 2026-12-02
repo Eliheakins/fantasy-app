@@ -50,7 +50,7 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
   const byWeek = new Map(grid.weeks.map((w) => [w, grid.rows.filter((r) => r.week === w)]));
   const slots = grid.rows.filter((r) => r.week === current).map((r) => r.slot);
   return (
-    <div className="-mr-[var(--page-pad)] overflow-x-auto md:mr-0" tabIndex={0} role="region" aria-label="Weeks ahead lineup">
+    <div className="-mr-[var(--page-pad)] relative overflow-x-auto md:mr-0" tabIndex={0} role="region" aria-label="Weeks ahead lineup">
       <table className="w-full border-collapse text-left text-body">
         <caption className="sr-only">
           Weeks ahead: your best lineup for each remaining week, through the last playoff week. Points are expected points.

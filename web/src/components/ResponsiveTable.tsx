@@ -34,7 +34,7 @@ function TableForm<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<T>
   const align = (c: Column<T>, ci: number) => c.numeric && ci !== head && "text-right tabular-nums whitespace-nowrap";
   // The scroller reaches into the margin by my row's bleed (bar included) and pads it back, so the bar is not clipped.
   return (
-    <div className="-mx-3 overflow-x-auto px-3 md:-mx-4 md:px-4" tabIndex={0} role="region" aria-label={caption}>
+    <div className="-mx-3 relative overflow-x-auto px-3 md:-mx-4 md:px-4" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full text-body">
         <caption className="sr-only">{caption}</caption>
         <thead>

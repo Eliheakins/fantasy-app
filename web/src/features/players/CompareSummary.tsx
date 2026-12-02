@@ -63,7 +63,7 @@ export function CompareSummary({
     <Section title="Side by side" level={2}>
       {verdict && <p className="mb-3 text-heading font-semibold">{verdict}</p>}
       {totals.isError && <Callout variant="warn">Season totals did not load: {totals.error.message}</Callout>}
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-body">
           <thead>
             <tr className="border-b border-line text-muted">

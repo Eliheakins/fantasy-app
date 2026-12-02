@@ -57,7 +57,7 @@ export function PlayerGameLog({ gsisId, position, season, here: { search } }: Pr
           <p className="text-body text-muted">No games this season.</p>
         )
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full max-w-2xl border-collapse text-body">
             <thead>
               <tr className="border-b border-line text-muted">
