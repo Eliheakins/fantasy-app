@@ -102,3 +102,8 @@ export function worthActing(a: ActionRow, share: number | null): boolean {
   const gain = actionGain(a);
   return gain === null || edge !== null || Math.abs(gain) >= MIN_ACTION_POINTS;
 }
+
+/** The first action worth making (the API orders them), or null when nothing clears the noise. */
+export function topAction(actions: readonly ActionRow[], odds: WinProbability | null): ActionRow | null {
+  return actions.find((a) => worthActing(a, actionShare(a, odds))) ?? null;
+}

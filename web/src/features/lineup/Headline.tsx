@@ -1,0 +1,72 @@
+import type { ReactNode } from "react";
+import type { ScoreboardRow } from "@/lib/scoreboard";
+import { Explain, ExplainDelta, NOISE_PERCENT, formatNumber, formatPercent } from "@/viz";
+import { OPTION_OF, RECOMMENDED_OBJECTIVE, startAnswer, weekOverText } from "./calls";
+import { SLEEPER_WIN_WHY, winChanceWhy } from "./explain";
+import { type LineupRow, type WinProbability, headline, rowsFor, sleeperKnown } from "./logic";
+
+type Option = WinProbability["options"][number];
+
+/** `shown` is the team total with K and DEF; without the simulation it is the skill slots only. */
+function Answer({
+  shown,
+  skillOnly,
+  win,
+  sleeperWin,
+  option,
+}: {
+  shown: number;
+  skillOnly: boolean;
+  win: number | null;
+  sleeperWin: number | null;
+  option: Option | undefined;
+}) {
+  const change = win !== null && sleeperWin !== null ? (win - sleeperWin) * 100 : null;
+  return (
+    <>
+      This lineup projects <strong className="font-semibold">{formatNumber(shown)} points</strong>
+      {skillOnly && " from the skill slots"}
+      {win !== null && (
+        <>
+          {" "}
+          and has a{" "}
+          <Explain why={winChanceWhy(option)}>
+            <strong className="font-semibold">{formatPercent(win)}</strong>
+          </Explain>{" "}
+          chance to win
+        </>
+      )}
+      {change !== null && (
+        <>
+          {" "}
+          (<ExplainDelta points={change} noise={NOISE_PERCENT} why={SLEEPER_WIN_WHY} /> points against what is set in Sleeper now)
+        </>
+      )}
+      .
+    </>
+  );
+}
+
+export type LineupHeadline = { title: string; answer: ReactNode };
+
+/** My team's answer: who to start (or the week's result once it is final), with the projection and the chance to win
+ * under it. Always the recommended objective. */
+export function lineupHeadline(
+  base: readonly LineupRow[],
+  odds: WinProbability | null,
+  week: number,
+  board: readonly ScoreboardRow[] | null,
+): LineupHeadline {
+  const over = weekOverText(week, board);
+  if (over) return { title: over, answer: "Every game is final, so there is nothing left to set." };
+  if (base.length === 0)
+    return { title: "Your lineup", answer: `No projections for week ${week}: either a past week or your players are on bye.` };
+  const rows = rowsFor(base, odds, RECOMMENDED_OBJECTIVE);
+  const h = headline(rows, odds?.summaries[RECOMMENDED_OBJECTIVE]);
+  const option = odds?.options.find((o) => o.option === OPTION_OF[RECOMMENDED_OBJECTIVE]);
+  const sleeperWin = odds?.options.find((o) => o.option === "sleeper_now")?.win_prob ?? null;
+  return {
+    title: startAnswer(rows, sleeperKnown(rows)),
+    answer: <Answer shown={option?.expected_points ?? h.shown} skillOnly={!option} win={h.win} sleeperWin={sleeperWin} option={option} />,
+  };
+}

@@ -1,11 +1,12 @@
+import { Section } from "@/components/Section";
 import { Confidence, Explain, formatPercent } from "@/viz";
 import { slotShareWhy } from "./explain";
 import { type SlotCall, REASON_OF, callText, scratchFallbacks, splitCalls, winnerShare } from "./calls";
 import { type LineupRow, type ObjectiveKey, slotLabel } from "./logic";
 
-const LIST_ITEM = "flex min-h-[44px] flex-wrap items-center gap-x-3 border-b border-line py-2 last:border-b-0";
+const LIST_ITEM = "flex min-h-[44px] flex-wrap items-center gap-x-3 border-b border-track py-2 last:border-b-0";
 
-/** The slots that are genuinely close, then what to do if a starter is scratched. */
+/** The slots that are genuinely close, then the clear ones in one muted list, then what to do if a starter is scratched. */
 export function CloseCalls({
   calls,
   rows,
@@ -23,13 +24,10 @@ export function CloseCalls({
   const open = close.length + clear.length;
   if (open === 0 && fallbacks.length === 0) return null;
   return (
-    <section aria-labelledby="close-calls" className="mt-10">
-      <h2 id="close-calls" className="text-section font-semibold">
-        Close calls
-      </h2>
-      {open > 0 && close.length === 0 && <p className="mt-2 text-body">No slot is close.</p>}
+    <Section title="Close calls">
+      {open > 0 && close.length === 0 && <p className="text-body">No slot is close.</p>}
       {close.length > 0 && (
-        <ul className="mt-2">
+        <ul>
           {close.map((c) => (
             <li key={`${c.slot}|${c.starter}`} className={LIST_ITEM}>
               <span>{callText(c, names, reason)}</span>
@@ -46,18 +44,16 @@ export function CloseCalls({
         </ul>
       )}
       {clear.length > 0 && (
-        <details className="mt-1 text-body">
-          <summary className="flex min-h-[44px] cursor-pointer items-center text-forest">
+        <div className="mt-2 text-caption text-muted">
+          <p>
             {clear.length} {clear.length === 1 ? "slot is" : "slots are"} clear
-          </summary>
+          </p>
           <ul>
             {clear.map((c) => (
-              <li key={`${c.slot}|${c.starter}`} className="py-1 text-caption text-muted">
-                {callText(c, names)}
-              </li>
+              <li key={`${c.slot}|${c.starter}`}>{callText(c, names)}</li>
             ))}
           </ul>
-        </details>
+        </div>
       )}
       {fallbacks.length > 0 && (
         <>
@@ -71,6 +67,6 @@ export function CloseCalls({
           </ul>
         </>
       )}
-    </section>
+    </Section>
   );
 }

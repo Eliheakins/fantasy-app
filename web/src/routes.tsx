@@ -19,15 +19,17 @@ const Admin = lazy(() => import("@/pages/Admin"));
 const Ask = lazy(() => import("@/pages/Ask"));
 const Explore = lazy(() => import("@/pages/Explore"));
 const Home = lazy(() => import("@/pages/Home"));
-const Lineup = lazy(() => import("@/pages/Lineup"));
 const Moves = lazy(() => import("@/pages/Moves"));
+const MyTeam = lazy(() => import("@/pages/MyTeam"));
 const Player = lazy(() => import("@/pages/Player"));
-const Players = lazy(() => import("@/pages/Players"));
 const PlayersCompare = lazy(() => import("@/pages/PlayersCompare"));
+const Roster = lazy(() => import("@/pages/Roster"));
 const Scorecard = lazy(() => import("@/pages/Scorecard"));
 const Scores = lazy(() => import("@/pages/Scores"));
 const Season = lazy(() => import("@/pages/Season"));
-const ThisWeek = lazy(() => import("@/pages/ThisWeek"));
+const SinceLastLook = lazy(() => import("@/pages/SinceLastLook"));
+const TeamLineup = lazy(() => import("@/pages/TeamLineup"));
+const WeeksAhead = lazy(() => import("@/pages/WeeksAhead"));
 const WelcomeDialog = lazy(() => import("@/features/leagues/WelcomeDialog").then((m) => ({ default: m.WelcomeDialog })));
 
 // Each map is keyed by nav.ts paths, so tsc fails when a page is missing here or a path is not in nav.ts.
@@ -35,11 +37,11 @@ const WelcomeDialog = lazy(() => import("@/features/leagues/WelcomeDialog").then
 const PAGES: Record<PagePath, ReactNode> = {
   "/": <Home />,
   "/scores": <Scores />,
-  "/team": <Lineup />,
-  "/team/lineup": <Lineup />,
-  "/team/weeks": <Lineup />,
-  "/team/roster": <Players />,
-  "/team/since": <ThisWeek />,
+  "/team": <MyTeam />,
+  "/team/lineup": <TeamLineup />,
+  "/team/weeks": <WeeksAhead />,
+  "/team/roster": <Roster />,
+  "/team/since": <SinceLastLook />,
   "/moves": (
     <LegacyView views={OLD_MOVES_VIEWS}>
       <Moves />

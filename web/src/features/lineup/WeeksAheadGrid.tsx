@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { components } from "@/api/schema";
 import { formatNumber } from "@/viz";
-import { linkButtonClass } from "@/components/ui/styles";
+import { linkButtonClass, warnChipClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import type { PagePath } from "@/nav";
 
@@ -16,7 +16,9 @@ const FLAG_TEXT: Record<Flag, { label: string; reason: string }> = {
 };
 const POSITION_SLOTS = new Set(["QB", "RB", "WR", "TE", "K", "DEF"]);
 const WAIVERS: PagePath = "/moves/waivers";
-const CELL = "min-w-[8rem] border-b border-line px-3 py-2 align-top";
+const CELL = "min-w-[104px] border-r border-b border-track px-2.5 py-2 align-top text-[12.5px] last:border-r-0";
+/** Playoff weeks get the mine tint, so the weeks that decide the title stand out. */
+const playoffTint = (grid: LineupGrid, week: number): string => (grid.playoff_weeks.includes(week) ? "bg-mine" : "");
 
 /** Waivers filtered to the slot's position; a flex slot has no single position, so it opens all adds. */
 const movesHref = (league: string, slot: string) =>
@@ -29,8 +31,8 @@ function Cell({ row, league }: { row: GridRow; league: string }) {
       <div className="font-medium">{row.full_name ?? "No player"}</div>
       <div className="tabular-nums text-muted">{formatNumber(row.points)}</div>
       {flag && (
-        <div className="mt-1 text-caption">
-          <span className="font-semibold">{flag.label}</span>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 text-caption">
+          <span className={warnChipClass}>{flag.label}</span>
           <span className="sr-only">{`: ${flag.reason}.`}</span>{" "}
           <Link to={movesHref(league, row.slot)} className={cn(linkButtonClass, "underline-offset-2 lg:min-h-0")}>
             Find a {row.slot} <span className="sr-only">for week {row.week}</span>
@@ -48,18 +50,29 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
   const byWeek = new Map(grid.weeks.map((w) => [w, grid.rows.filter((r) => r.week === w)]));
   const slots = grid.rows.filter((r) => r.week === current).map((r) => r.slot);
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Weeks ahead lineup">
+    <div className="-mr-[var(--page-pad)] overflow-x-auto md:mr-0" tabIndex={0} role="region" aria-label="Weeks ahead lineup">
       <table className="w-full border-collapse text-left text-body">
-        <caption className="mb-2 text-left text-caption text-muted">
+        <caption className="sr-only">
           Weeks ahead: your best lineup for each remaining week, through the last playoff week. Points are expected points.
         </caption>
         <thead>
           <tr>
-            <th scope="col" className="sticky left-0 z-raised border-b border-line bg-page px-3 py-2">
+            {/* the slot column stays pinned while the weeks scroll sideways */}
+            <th
+              scope="col"
+              className="sticky left-0 z-raised border-r border-b border-forest border-r-track bg-page py-2 pr-2.5 text-caption"
+            >
               Slot
             </th>
             {grid.weeks.map((w) => (
-              <th key={w} scope="col" className="border-b border-line px-3 py-2">
+              <th
+                key={w}
+                scope="col"
+                className={cn(
+                  "border-r border-b border-forest border-r-track px-2.5 py-2 text-caption last:border-r-0",
+                  playoffTint(grid, w),
+                )}
+              >
                 Week {w}
                 {w === current && (
                   <>
@@ -67,7 +80,7 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
                     <span className="sr-only">this week</span>
                   </>
                 )}
-                {grid.playoff_weeks.includes(w) && <span className="block text-caption font-normal text-muted">playoffs</span>}
+                {grid.playoff_weeks.includes(w) && <span className="block text-[11px] font-semibold text-forest">playoffs</span>}
               </th>
             ))}
           </tr>
@@ -75,13 +88,16 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
         <tbody>
           {slots.map((slot, i) => (
             <tr key={`${slot}-${i}`}>
-              <th scope="row" className="sticky left-0 z-raised border-b border-line bg-page px-3 py-2 font-medium">
+              <th
+                scope="row"
+                className="sticky left-0 z-raised border-r border-b border-track bg-page py-2 pr-2.5 text-[12.5px] font-semibold whitespace-nowrap"
+              >
                 {slot}
               </th>
               {grid.weeks.map((w) => {
                 const row = byWeek.get(w)?.[i];
                 return (
-                  <td key={w} className={CELL}>
+                  <td key={w} className={cn(CELL, playoffTint(grid, w))}>
                     {row ? <Cell row={row} league={league} /> : "–"}
                   </td>
                 );

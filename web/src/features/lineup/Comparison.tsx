@@ -3,7 +3,7 @@ import { WinBar, formatNumber, formatPercent } from "@/viz";
 import { COMPARISON_CAPTION, type ComparisonRow, collapseComparison, collapsedNote } from "./logic";
 import { tableHeadRowClass } from "@/components/ui/styles";
 
-/** Nothing to compare when every objective plays the same lineup: say so in one line. */
+/** Under "Other ways to pick" (an h3). Nothing to compare when every objective plays the same lineup: say so in one line. */
 export function Comparison({ rows }: { rows: readonly ComparisonRow[] }) {
   const groups = collapseComparison(rows);
   const [only] = groups;
@@ -15,7 +15,7 @@ export function Comparison({ rows }: { rows: readonly ComparisonRow[] }) {
     const [lo, mid, hi] = [r.floor, r.median, r.ceiling].map((v) => formatNumber(v, 0));
     const spread = lo === hi ? `${mid} pts` : `${lo} to ${hi} pts (median ${mid})`;
     return (
-      <Section title="Compare lineups" caption={note} howCalculated={how}>
+      <Section title="Compare lineups" caption={note} howCalculated={how} level={3}>
         <p className="text-body">
           Every way of choosing picks this lineup: {formatPercent(r.win_prob)} to win, team score {spread}.
         </p>
@@ -23,7 +23,7 @@ export function Comparison({ rows }: { rows: readonly ComparisonRow[] }) {
     );
   }
   return (
-    <Section title="Compare lineups" caption={note} howCalculated={how}>
+    <Section title="Compare lineups" caption={note} howCalculated={how} level={3}>
       <table className="hidden w-full text-body lg:table">
         <thead>
           <tr className={tableHeadRowClass}>

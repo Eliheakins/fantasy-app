@@ -1,44 +1,52 @@
 import { sideName } from "@/lib/scoreboard";
 import { PlayerLink } from "@/components/PlayerLink";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
-import { Delta, NOISE_PERCENT, NOISE_POINTS, NOISE_WINS, formatNumber, formatPercent, toPoints } from "@/viz";
-import { barSpan, maxAbsDiff, oddsComparison, resultSentence } from "./logic";
-import type { LastWeekRow, OddsChangeRow, ProjectionMissRow } from "@/lib/digestTypes";
+import { Delta, ExplainDelta, NOISE_PERCENT, NOISE_POINTS, NOISE_WINS, formatNumber, formatPercent, toPoints } from "@/viz";
+import { StatStrip } from "@/components/StatStrip";
+import { barSpan, lastWeekStat, maxAbsDiff, oddsComparison } from "./logic";
+import type { DigestData, OddsChangeRow, ProjectionMissRow } from "@/lib/digestTypes";
 
 const BAR_HALF = 60;
 const BAR_HEIGHT = 10;
-const UNKNOWN = "not available";
+const NO_VALUE = "–";
 
-function Figure({ label, children }: { label: string; children: React.ReactNode }) {
+/** "−30.5 pp since week 8", or that there is no earlier run to compare with. */
+export function PlayoffSince({ row }: { row: OddsChangeRow }) {
+  const pp = toPoints(row.d_playoffs);
+  if (pp === null || row.prev_as_of_week === null) return <>{NO_EARLIER}</>;
   return (
-    <div className="min-w-0">
-      <dt className="text-caption text-muted">{label}</dt>
-      <dd className="tabular-nums">{children}</dd>
-    </div>
+    <>
+      <ExplainDelta
+        points={pp}
+        noise={NOISE_PERCENT}
+        why={`Chance to make the playoffs in the latest run (week ${row.as_of_week}) minus the last run of week ${row.prev_as_of_week}. Percentage points.`}
+      />{" "}
+      pp since week {row.prev_as_of_week}
+    </>
   );
 }
 
-/** Last week's game: result sentence, then the two figures the League page totals over the season. */
-export function LastWeek({ row, currentWeek }: { row: LastWeekRow | null; currentWeek: number | null }) {
-  if (row === null) {
-    return (
-      <p className="text-body text-muted">
-        {currentWeek !== null && currentWeek <= 1 ? "Week 1: there is no earlier week yet." : "Last week's game has no final score yet."}
-      </p>
-    );
-  }
+/** Last week in key numbers: the result, my playoff odds and their change, the bench points left and the luck. */
+export function LastWeekStrip({ data }: { data: DigestData }) {
+  const row = data.last_week;
+  const mine = data.odds_change.find((r) => r.is_me) ?? null;
   return (
-    <div className="border-t border-line pt-3">
-      <p className="text-body font-semibold">
-        Week {row.week}: {resultSentence(row)}
-      </p>
-      <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
-        <Figure label="Bench points left (best lineup minus started)">
-          {row.bench_points_left === null ? UNKNOWN : formatNumber(row.bench_points_left)}
-        </Figure>
-        <Figure label="Luck (wins, that week)">{row.luck === null ? UNKNOWN : <Delta points={row.luck} noise={NOISE_WINS} />}</Figure>
-      </dl>
-    </div>
+    <StatStrip
+      items={[
+        lastWeekStat(row, data.ideas.current_week),
+        {
+          label: "Playoff odds",
+          value: mine ? formatPercent(mine.p_playoffs) : NO_VALUE,
+          sub: mine ? <PlayoffSince row={mine} /> : "No simulation run yet",
+        },
+        {
+          label: "Bench points left",
+          value: row?.bench_points_left == null ? NO_VALUE : formatNumber(row.bench_points_left),
+          sub: "best lineup minus started",
+        },
+        { label: "Luck", value: row?.luck == null ? NO_VALUE : <Delta points={row.luck} noise={NOISE_WINS} />, sub: "wins, that week" },
+      ]}
+    />
   );
 }
 

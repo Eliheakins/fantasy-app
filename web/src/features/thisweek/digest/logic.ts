@@ -33,9 +33,17 @@ export function barSpan(diff: number | null, max: number, half: number): { x: nu
 
 const VERB = { W: "Won", L: "Lost", T: "Tied" } as const;
 
-export function resultSentence(r: Pick<LastWeekRow, "result" | "points" | "opp_points" | "opponent">): string {
-  const against = r.opponent ? ` against ${r.opponent}` : "";
-  return `${VERB[r.result]} ${formatNumber(r.points)} to ${formatNumber(r.opp_points)}${against}`;
+/** Last week's result as a key number: "Week 9" / "Lost" / "119.8–188.1 vs Seals", or why there is none yet. */
+export function lastWeekStat(
+  r: Pick<LastWeekRow, "week" | "result" | "points" | "opp_points" | "opponent"> | null,
+  currentWeek: number | null,
+): { label: string; value: string; sub: string } {
+  if (r === null) {
+    const sub = currentWeek !== null && currentWeek <= 1 ? "Week 1: there is no earlier week yet." : "No final score yet.";
+    return { label: "Last week", value: "–", sub };
+  }
+  const against = r.opponent ? ` vs ${r.opponent}` : "";
+  return { label: `Week ${r.week}`, value: VERB[r.result], sub: `${formatNumber(r.points)}–${formatNumber(r.opp_points)}${against}` };
 }
 
 /** The weeks the odds change compares; previous is null when there is no earlier run. */

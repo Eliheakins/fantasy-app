@@ -41,6 +41,13 @@ describe("WeeksAheadGrid", () => {
       ["WR", "row"],
     ]);
   });
+  it("tints the playoff weeks, flags slots with chips and pins the slot column", () => {
+    show();
+    expect(screen.getByRole("columnheader", { name: /Week 15/ }).className).toContain("bg-mine");
+    expect(screen.getByRole("columnheader", { name: /Week 14/ }).className).not.toContain("bg-mine");
+    expect(screen.getByText("Weak").className).toContain("rounded-full");
+    expect(screen.getByRole("rowheader", { name: "QB" }).className).toContain("sticky");
+  });
   it("marks playoff weeks and the current week in text", () => {
     show();
     expect(screen.getByRole("columnheader", { name: /Week 15.*playoffs/ })).toBeInTheDocument();

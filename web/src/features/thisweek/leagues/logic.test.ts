@@ -9,6 +9,7 @@ import {
   oddsStats,
   actionSentence,
   teamLine,
+  topAction,
   worthActing,
   type WinProbability,
 } from "./logic";
@@ -57,6 +58,13 @@ describe("home logic", () => {
     expect(worthActing(win("Lean: a (62.0% vs 60.0% to win)"), 0.5)).toBe(false);
     expect(worthActing({ kind: "Waiver", text: "Add X: +0.2 points", delta_points: 0.2 }, null)).toBe(false);
     expect(worthActing({ kind: "Waiver", text: "Add X: +2.9 points", delta_points: 2.9 }, null)).toBe(true);
+  });
+  it("picks the first action outside the noise as the one to do now", () => {
+    const noise = { kind: "Win probability", text: "Clear: a (98.6% vs 98.3% to win)" };
+    const add = { kind: "Waiver", text: "Add X: +2.9 points", delta_points: 2.9 };
+    expect(topAction([noise, add], wp)).toBe(add);
+    expect(topAction([noise], wp)).toBeNull();
+    expect(topAction([], null)).toBeNull();
   });
   it("picks my row", () => {
     expect(myOdds([{ is_me: false }, { is_me: true, team_name: "x" }] as never)?.team_name).toBe("x");

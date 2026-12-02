@@ -31,7 +31,6 @@ function columns(showOwner: boolean): Column<OutlookRow>[] {
     ...(showOwner ? [{ label: "Owner", render: (r: OutlookRow) => r.owner }] : []),
     { label: "Outlook", render: (r) => <span className={cn(r.label === "Injured" && "text-warning")}>{r.label}</span> },
     { label: "Last 4 games (pts/g)", numeric: true, render: (r) => formatNumber(r.recent_ppg) },
-    { label: "Usage worth (pts/g)", numeric: true, render: (r) => formatNumber(r.expected_ppg) },
     { label: "Next 4 games (pts/g)", numeric: true, render: (r) => formatNumber(r.next_ppg) },
     {
       label: "Change (pts/g)",
@@ -96,15 +95,15 @@ export function PlayersView() {
   const title = SCOPES.find((s) => s.key === scope)?.label ?? "Players";
   return (
     <>
-      <RadioGroup
-        label="Players"
-        options={SCOPES}
-        value={scope}
-        onChange={setScope}
-        className="mb-6 flex flex-wrap gap-2"
-        optionClassName={pillOptionClass}
-      />
       <Section title={title} caption={CAPTION} howCalculated={METHOD}>
+        <RadioGroup
+          label="Players"
+          options={SCOPES}
+          value={scope}
+          onChange={setScope}
+          className="mb-4 flex flex-wrap gap-2"
+          optionClassName={pillOptionClass}
+        />
         <ApiBoundary state={state}>
           {(rows) =>
             rows.length === 0 ? (

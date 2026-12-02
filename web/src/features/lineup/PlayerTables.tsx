@@ -89,7 +89,7 @@ const rowClass = (row: LineupRow, final: boolean) => (row.locked && !final ? "te
 
 function Wide({ rows, ctx, columns }: { rows: readonly LineupRow[]; ctx: Ctx; columns: Column[] }) {
   return (
-    <table className="hidden w-full table-fixed text-body lg:table">
+    <table className="hidden w-full table-fixed text-body @3xl:table">
       <colgroup>
         {columns.map((c) => (
           <col key={c.head} style={{ width: c.width }} />
@@ -127,7 +127,7 @@ function Wide({ rows, ctx, columns }: { rows: readonly LineupRow[]; ctx: Ctx; co
 
 function Cards({ rows, ctx }: { rows: readonly LineupRow[]; ctx: Ctx }) {
   return (
-    <ul className="lg:hidden">
+    <ul className="@3xl:hidden">
       {rows.map((r) => (
         <li key={r.gsis_id} className={`min-h-[44px] border-b border-line py-2 ${rowClass(r, ctx.final)}`}>
           <div className="flex items-baseline justify-between gap-2">
@@ -162,13 +162,16 @@ function Cards({ rows, ctx }: { rows: readonly LineupRow[]; ctx: Ctx }) {
 
 type Props = { title: string; rows: readonly LineupRow[]; known: boolean; final?: boolean; caption?: ReactNode; howCalculated?: ReactNode };
 
-/** Table at lg and up, stacked cards below it. One shared range axis per table; no range column when no row has one. */
+/** A table when the section is 48rem wide or more, stacked cards when narrower (a phone, or one half of a Pair). One
+ * shared range axis per table; no range column when no row has one. */
 export function PlayerTable({ title, rows, known, final = false, caption, howCalculated }: Props) {
   const ctx = { known, final, started: hasStarted(rows), domain: tableDomain(rows) };
   return (
     <Section title={title} caption={caption} howCalculated={howCalculated}>
-      <Wide rows={rows} ctx={ctx} columns={columnsFor(rows, final)} />
-      <Cards rows={rows} ctx={ctx} />
+      <div className="@container">
+        <Wide rows={rows} ctx={ctx} columns={columnsFor(rows, final)} />
+        <Cards rows={rows} ctx={ctx} />
+      </div>
     </Section>
   );
 }

@@ -15,14 +15,16 @@ vi.mock("@/pages/DevViz", () => ({
 vi.mock("@/pages/Explore", async () => ({ default: (await import("@/test/stubPage")).stubPage("Explore") }));
 vi.mock("@/pages/Home", async () => ({ default: (await import("@/test/stubPage")).stubPage("Home") }));
 vi.mock("@/pages/Scores", async () => ({ default: (await import("@/test/stubPage")).stubPage("Scores") }));
-vi.mock("@/pages/Lineup", async () => ({ default: (await import("@/test/stubPage")).stubPage("Lineup") }));
+vi.mock("@/pages/MyTeam", async () => ({ default: (await import("@/test/stubPage")).stubPage("MyTeam") }));
+vi.mock("@/pages/TeamLineup", async () => ({ default: (await import("@/test/stubPage")).stubPage("TeamLineup") }));
+vi.mock("@/pages/WeeksAhead", async () => ({ default: (await import("@/test/stubPage")).stubPage("WeeksAhead") }));
+vi.mock("@/pages/Roster", async () => ({ default: (await import("@/test/stubPage")).stubPage("Roster") }));
+vi.mock("@/pages/SinceLastLook", async () => ({ default: (await import("@/test/stubPage")).stubPage("SinceLastLook") }));
 vi.mock("@/pages/Moves", async () => ({ default: (await import("@/test/stubPage")).stubPage("Moves") }));
 vi.mock("@/pages/Player", async () => ({ default: (await import("@/test/stubPage")).stubPage("Player") }));
 vi.mock("@/pages/PlayersCompare", async () => ({ default: (await import("@/test/stubPage")).stubPage("Compare") }));
-vi.mock("@/pages/Players", async () => ({ default: (await import("@/test/stubPage")).stubPage("Players") }));
 vi.mock("@/pages/Scorecard", async () => ({ default: (await import("@/test/stubPage")).stubPage("Model") }));
 vi.mock("@/pages/Season", async () => ({ default: (await import("@/test/stubPage")).stubPage("Season") }));
-vi.mock("@/pages/ThisWeek", async () => ({ default: (await import("@/test/stubPage")).stubPage("ThisWeek") }));
 
 beforeEach(() => {
   const status = {
@@ -114,11 +116,11 @@ describe("route config", () => {
   it.each([
     ["/", "Home"],
     ["/scores", "Scores"],
-    ["/team", "Lineup"],
-    ["/team/lineup", "Lineup"],
-    ["/team/weeks", "Lineup"],
-    ["/team/roster", "Players"],
-    ["/team/since", "ThisWeek"],
+    ["/team", "MyTeam"],
+    ["/team/lineup", "TeamLineup"],
+    ["/team/weeks", "WeeksAhead"],
+    ["/team/roster", "Roster"],
+    ["/team/since", "SinceLastLook"],
     ["/moves", "Moves"],
     ["/moves/waivers", "Moves"],
     ["/moves/streaming", "Moves"],

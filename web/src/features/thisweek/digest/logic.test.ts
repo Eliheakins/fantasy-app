@@ -1,4 +1,4 @@
-import { barSpan, formatAge, ideasNotice, maxAbsDiff, nextLineupAction, oddsComparison, resultSentence } from "./logic";
+import { barSpan, formatAge, ideasNotice, maxAbsDiff, nextLineupAction, oddsComparison, lastWeekStat } from "./logic";
 import { toPoints } from "@/viz";
 import type { ActionRow, IdeasInfo, LastWeekRow, OddsChangeRow, ProjectionMissRow } from "@/lib/digestTypes";
 
@@ -49,12 +49,16 @@ describe("bar of the projection miss", () => {
   });
 });
 
-describe("resultSentence", () => {
+describe("lastWeekStat", () => {
   const row = { week: 6, result: "W", points: 137.82, opp_points: 76.38, opponent: "Eggplant" } as LastWeekRow;
-  it("names the result, the scores and the opponent", () => {
-    expect(resultSentence(row)).toBe("Won 137.8 to 76.4 against Eggplant");
-    expect(resultSentence({ ...row, result: "L", points: 80, opp_points: 90 })).toBe("Lost 80.0 to 90.0 against Eggplant");
-    expect(resultSentence({ ...row, result: "T", points: 80, opp_points: 80 })).toBe("Tied 80.0 to 80.0 against Eggplant");
+  it("names the week, the result, the scores and the opponent", () => {
+    expect(lastWeekStat(row, 7)).toEqual({ label: "Week 6", value: "Won", sub: "137.8–76.4 vs Eggplant" });
+    expect(lastWeekStat({ ...row, result: "L", points: 80, opp_points: 90 }, 7).value).toBe("Lost");
+    expect(lastWeekStat({ ...row, result: "T", opponent: null }, 7)).toMatchObject({ value: "Tied", sub: "137.8–76.4" });
+  });
+  it("says why there is no result yet", () => {
+    expect(lastWeekStat(null, 1).sub).toBe("Week 1: there is no earlier week yet.");
+    expect(lastWeekStat(null, 8)).toEqual({ label: "Last week", value: "–", sub: "No final score yet." });
   });
 });
 

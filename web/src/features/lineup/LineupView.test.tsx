@@ -3,8 +3,9 @@ import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
-import { LineupView } from "./Lineup";
-import type { LineupRow, WinProbability } from "@/features/lineup/logic";
+import { lineupHeadline } from "./Headline";
+import { LineupView } from "./LineupView";
+import type { LineupRow, WinProbability } from "./logic";
 
 /** Player names link to Explore, which needs a router. */
 const render = (ui: ReactElement): RenderResult => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
@@ -69,31 +70,47 @@ const cookRows = [
   row("qb", { full_name: "Qb One", slot: "QB" }),
   row("rb1", { full_name: "Rb One" }),
 ];
+const side = (points: number, is_me: boolean) => ({ points, is_me }) as never;
+const finalBoard = [{ week: 3, matchup_id: 1, status: "Final", a: side(107.5, false), b: side(127.9, true) }] as never;
+const stats = () => screen.getByRole("region", { name: "Your lineup in numbers" });
+
+describe("My team headline", () => {
+  test("the title names who to start, and the answer uses the team total with K and DEF", () => {
+    const h = lineupHeadline(cookRows, withCalls, 3, null);
+    expect(h.title).toBe("Start James Cook at Flex");
+    render(<p>{h.answer}</p>);
+    expect(screen.getByText("131.2 points")).toBeTruthy();
+  });
+  test("a finished week states the result", () => {
+    const h = lineupHeadline(cookRows, withCalls, 3, finalBoard);
+    expect(h.title).toBe("Week 3 is over: won 127.9 to 107.5");
+    expect(h.answer).toBe("Every game is final, so there is nothing left to set.");
+  });
+  test("an empty lineup says there are no projections", () => {
+    expect(lineupHeadline([], null, 3, null).answer).toMatch(/No projections for week 3/);
+  });
+});
 
 describe("LineupView answer and evidence", () => {
-  test("h1 is the answer and close calls get rows with a confidence word; clear slots collapse", () => {
-    render(<LineupView base={cookRows} odds={withCalls} week={3} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Start James Cook at Flex" })).toBeTruthy();
+  test("close calls get rows with a confidence word; clear slots are listed plainly, with no disclosure", () => {
+    const { container } = render(<LineupView base={cookRows} odds={withCalls} week={3} />);
     expect(screen.getByText("Flex: James Cook over Ray Bernard, better in 64% of simulations")).toBeTruthy();
     expect(screen.getByRole("button", { name: /lean.*what drives this/ })).toBeTruthy();
     expect(screen.getByText("2 slots are clear")).toBeTruthy();
-    expect(screen.getByText(/Rb One over/).closest("details")).not.toHaveAttribute("open");
+    expect(screen.getByText(/Rb One over/)).toBeVisible();
+    expect(container.querySelector("details")).toBeNull();
   });
   test("a late-scratch fallback is listed for the flagged starter", () => {
     render(<LineupView base={cookRows} odds={withCalls} week={3} />);
     expect(screen.getByText("If James Cook is out: start Ray Bernard")).toBeTruthy();
   });
-  test("win probability is the starting pick, even as the underdog; the four-way switch sits under Other ways to pick", () => {
+  test("win probability is the starting pick, even as the underdog; the four-way switch sits open under Other ways to pick", () => {
     const underdog = { ...withCalls, script: "Underdog (40% to win): variance helps" };
     render(<LineupView base={cookRows} odds={underdog} week={3} />);
     expect(screen.getByRole("radio", { name: "Win probability" })).toBeChecked();
-    expect(screen.getByText("Other ways to pick").closest("details")).toContainElement(screen.getByRole("radiogroup"));
+    expect(screen.getByRole("region", { name: "Other ways to pick" })).toContainElement(screen.getByRole("radiogroup"));
   });
-  test("the answer uses the team total with K and DEF, the same one the range bars centre on", () => {
-    render(<LineupView base={cookRows} odds={withCalls} week={3} />);
-    expect(screen.getByText("131.2 points")).toBeTruthy();
-  });
-  test("no close slot, a slot with nobody eligible, and no panel without calls or fallbacks", () => {
+  test("no close slot, a slot with nobody eligible, and no section without calls or fallbacks", () => {
     const clearOnly = { ...differing, options: [option("win_prob", { slot_calls: calls.slice(1) })] };
     const plain = [row("qb", { slot: "QB" }), row("rb1")];
     const { unmount } = render(<LineupView base={plain} odds={clearOnly} week={3} />);
@@ -104,46 +121,41 @@ describe("LineupView answer and evidence", () => {
     render(<LineupView base={plain} odds={differing} week={3} />);
     expect(screen.queryByRole("heading", { name: "Close calls" })).toBeNull();
   });
-  test("a missing simulation option leaves out the team scores", () => {
-    render(<LineupView base={cookRows} odds={{ ...withCalls, options: [option("ceiling")] }} week={3} />);
+  test("the key numbers: your lineup, Sleeper's, the difference and the chance to win; no team ranges, no key panel", () => {
+    const { container } = render(<LineupView base={cookRows} odds={withCalls} week={3} />);
+    const strip = stats();
+    expect(within(strip).getByText("Your lineup").nextElementSibling).toHaveTextContent("10.0");
+    expect(within(strip).getByText("Sleeper's lineup").nextElementSibling).toHaveTextContent("10.0");
+    expect(within(strip).getByText("Difference").nextElementSibling).toHaveTextContent("Same");
+    expect(within(strip).getByText("Chance to win")).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /^Your team:/ })).toBeNull();
-    expect(within(screen.getByRole("region", { name: "Your matchup" })).queryByText("Opponent, median")).toBeNull();
+    expect(container.querySelector(".key-panel")).toBeNull();
   });
-  test("the tinted panel holds both team totals, the chance to win and the lineup against Sleeper", () => {
-    render(<LineupView base={cookRows} odds={withCalls} week={3} />);
-    const panel = screen.getByRole("region", { name: "Your matchup" });
-    expect(panel.className).toContain("key-panel");
-    expect(within(panel).getByText("You, median").nextElementSibling).toHaveTextContent("120.0");
-    expect(within(panel).getByText("Opponent, median").nextElementSibling).toHaveTextContent("115.0");
-    expect(within(panel).getByText("Chance to win")).toBeInTheDocument();
-    expect(within(panel).getByText("Skill slots, shown vs Sleeper")).toBeInTheDocument();
-    expect(within(panel).getByRole("img", { name: /^Your team:/ })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Close calls" }).closest("section")!.className).not.toContain("key-panel");
-  });
-  test("the matchup panel shows the playoff label only when there is one", () => {
+  test("the numbers show the playoff label only when there is one", () => {
     const { unmount } = render(<LineupView base={cookRows} odds={{ ...withCalls, playoff_label: "Round 2 of the playoffs" }} week={3} />);
-    expect(within(screen.getByRole("region", { name: "Your matchup" })).getByText("Round 2 of the playoffs")).toBeInTheDocument();
+    expect(within(stats()).getByText("Round 2 of the playoffs")).toBeInTheDocument();
     unmount();
     render(<LineupView base={cookRows} odds={withCalls} week={3} />);
     expect(screen.queryByText(/of the playoffs/)).toBeNull();
+  });
+  test("Start and Bench sit side by side", () => {
+    const { container } = render(<LineupView base={cookRows} odds={withCalls} week={3} />);
+    const pair = container.querySelector(".page-pair")!;
+    expect(pair).toContainElement(screen.getByRole("heading", { name: "Start" }));
+    expect(pair).toContainElement(screen.getByRole("heading", { name: "Bench" }));
   });
   test("locked starters are not counted as clear slots", () => {
     const locked = cookRows.map((r) => (r.gsis_id === "rb1" ? { ...r, locked: true } : r));
     render(<LineupView base={locked} odds={withCalls} week={3} />);
     expect(screen.getByText("1 slot is clear")).toBeTruthy();
   });
-  test("a finished week states the result and claims no clear slots", () => {
+  test("a finished week drops the close calls, the chance to win and the other ways to pick", () => {
     const allLocked = cookRows.map((r) => ({ ...r, locked: true }));
-    const side = (points: number, is_me: boolean) => ({ points, is_me }) as never;
-    const board = [{ week: 3, matchup_id: 1, status: "Final", a: side(107.5, false), b: side(127.9, true) }] as never;
-    render(<LineupView base={allLocked} odds={withCalls} week={3} board={board} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Week 3 is over: won 127.9 to 107.5" })).toBeTruthy();
+    render(<LineupView base={allLocked} odds={withCalls} week={3} board={finalBoard} />);
     expect(screen.queryByText(/slots? (is|are) clear/)).toBeNull();
-    const panel = screen.getByRole("region", { name: "Your lineup vs Sleeper's" });
-    // the title already states the score, so the panel does not repeat it
-    expect(within(panel).queryByText("127.9")).toBeNull();
-    expect(within(panel).getByText(/^Skill slots/)).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: /^Your team:/ })).toBeNull();
+    expect(within(stats()).queryByText("Chance to win")).toBeNull();
+    expect(within(stats()).getByText("Your lineup")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Other ways to pick" })).toBeNull();
     expect(screen.queryByRole("columnheader", { name: /Range/ })).toBeNull();
     expect(screen.queryByRole("columnheader", { name: "Status" })).toBeNull();
     expect(screen.getAllByRole("columnheader", { name: "Points" }).length).toBeGreaterThan(0);
@@ -165,11 +177,6 @@ describe("LineupView answer and evidence", () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole("radio", { name: "Max floor" })).toBeChecked();
-  });
-  test("range bars show both teams", () => {
-    render(<LineupView base={cookRows} odds={withCalls} week={3} />);
-    expect(screen.getByRole("img", { name: "Your team: Median 120.0, range 90.0 to 150.0" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Opponent: Median 115.0, range 85.0 to 145.0" })).toBeTruthy();
   });
 });
 

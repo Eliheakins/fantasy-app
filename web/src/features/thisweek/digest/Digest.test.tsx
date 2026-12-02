@@ -96,10 +96,11 @@ describe("Digest page", () => {
   it("shows the result, the signed projection miss, a null projection and 'no earlier run'", () => {
     respond(ready(base));
     render(<Digest />);
-    expect(screen.getByText(/Week 6: Won 137.8 to 76.4 against Eggplant/)).toBeInTheDocument();
+    expect(screen.getByText("Week 6").nextElementSibling).toHaveTextContent("Won");
+    expect(screen.getByText("137.8–76.4 vs Eggplant")).toBeInTheDocument();
     expect(screen.getByText("+9.3 ▲")).toBeInTheDocument();
     expect(screen.getAllByText("no projection").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("no earlier run").length).toBe(2);
+    expect(screen.getAllByText("no earlier run").length).toBe(3); // the strip's playoff odds, then the table's two changes
     expect(screen.getByText("Malik Willis")).toBeInTheDocument();
     expect(screen.getByText("The Pinheads")).toBeInTheDocument();
     expect(screen.getByText(/As of .*\(.* ago\), week 7 refresh/)).toBeInTheDocument();
@@ -119,7 +120,7 @@ describe("Digest page", () => {
   it("shows signed odds changes when an earlier run exists", () => {
     respond(ready({ ...base, odds_change: [odds({ prev_as_of_week: 6, d_playoffs: 0.05, d_title: -0.02 })] }));
     render(<Digest />);
-    expect(screen.getByText("+5.0 ▲")).toBeInTheDocument();
+    expect(screen.getAllByText("+5.0 ▲")).toHaveLength(2); // in the strip and in the table
     expect(screen.getByText("-2.0 ▼")).toBeInTheDocument();
     expect(screen.getByText(/against the last run of week 6/)).toBeInTheDocument();
   });
