@@ -26,11 +26,10 @@ beforeEach(() => {
 });
 
 describe("Admin page", () => {
-  it("opens on the data warnings, which /admin#warnings links to, then people and the refresh", async () => {
+  it("opens on the data warnings, which the warnings link opens at, then people and the refresh", async () => {
     const { container } = renderWithProviders(<Admin />, { route: "/admin" });
 
     expect(await screen.findByText("Running without: odds.")).toBeInTheDocument();
     expectPageShape(container, ["Data warnings", "People", "Refresh"]);
-    expect(screen.getByRole("heading", { name: "Data warnings" }).closest("section")).toHaveAttribute("id", "warnings");
   });
 });

@@ -6,6 +6,16 @@ export type LineupRow = Schemas["LineupRow"];
 export type WinProbability = Schemas["WinProbabilityData"];
 export type ComparisonRow = Schemas["ComparisonRow"];
 type Summary = Schemas["SummaryModel"];
+/** One simulated lineup option (the lineup an objective picks, or what is set in Sleeper now). */
+export type Option = WinProbability["options"][number];
+
+/** The simulation's option names this UI reads by name. */
+export const WIN_PROB_OPTION = "win_prob";
+export const SLEEPER_NOW_OPTION = "sleeper_now";
+
+/** The simulated option named `key` (an `OPTION_OF` value or one of the names above); undefined before the simulation. */
+export const optionFor = (odds: WinProbability | null | undefined, key: string): Option | undefined =>
+  odds?.options.find((o) => o.option === key);
 
 export const OBJECTIVES = [
   { key: "expected_points", label: "Expected points" },

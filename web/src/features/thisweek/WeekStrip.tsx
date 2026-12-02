@@ -59,7 +59,7 @@ type Props = { state: ApiState<WeekCalendar>; now: Date };
 export function WeekStrip({ state, now }: Props) {
   return (
     <Section title="The week" howCalculated={METHOD}>
-      <StateLine state={state} what="the week calendar">
+      <StateLine state={state} what="the week calendar" detail=", so deadlines are not shown">
         {(calendar) => <Days calendar={calendar} now={now} />}
       </StateLine>
     </Section>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ApiBoundary, NoData } from "@/components/ApiBoundary";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
 import { Section } from "@/components/Section";
@@ -12,25 +13,24 @@ const STRENGTH_METHOD =
   "Points a week the best lineup gains over a stand-in free agent at each position. The stand-in is the third-best or so free agent at the position, since the top ones are the adds. Thin positions are where an add helps; deep ones are where a trade can come from. Bars start at 0 and scale to the biggest position.";
 const NO_POSITIONS = "No position strength yet. It appears after the next data refresh.";
 
-/** "Where your roster is strong or thin", with the viewed team's name when it is not mine. */
-function useStrengthTitle(): string {
+/** The shared shell: "Where your roster is strong or thin" (the viewed team's name when it is not mine), the method, the
+ * strength fetch and its empty line; `children` draws the rows. */
+function StrengthShell({ caption, children }: { caption: string; children: (rows: readonly StrengthRow[]) => ReactNode }) {
   const owner = useWho().your;
-  return `Where ${owner} roster is strong or thin`;
+  const state = useLeagueApi("/api/leagues/{league}/strength");
+  return (
+    <Section title={`Where ${owner} roster is strong or thin`} caption={caption} howCalculated={STRENGTH_METHOD}>
+      <ApiBoundary state={state}>{(rows) => (rows.length === 0 ? <NoData message={NO_POSITIONS} /> : children(rows))}</ApiBoundary>
+    </Section>
+  );
 }
 
 /** My team › Roster: the same strength data as one key number per position. */
 export function StrengthStrip() {
-  const state = useLeagueApi("/api/leagues/{league}/strength");
   return (
-    <Section
-      title={useStrengthTitle()}
-      caption="Your starters at each position against a stand-in free agent."
-      howCalculated={STRENGTH_METHOD}
-    >
-      <ApiBoundary state={state}>
-        {(rows) => (rows.length === 0 ? <NoData message={NO_POSITIONS} /> : <StatStrip items={strengthStats(rows)} />)}
-      </ApiBoundary>
-    </Section>
+    <StrengthShell caption="Your starters at each position against a stand-in free agent.">
+      {(rows) => <StatStrip items={strengthStats(rows)} />}
+    </StrengthShell>
   );
 }
 
@@ -59,16 +59,9 @@ function StrengthTable({ rows }: { rows: readonly StrengthRow[] }) {
 
 /** Adds & trades › Trades: where the viewed roster is deep (a trade can come from there) or thin (the need). */
 export function StrengthSection() {
-  const state = useLeagueApi("/api/leagues/{league}/strength");
   return (
-    <Section
-      title={useStrengthTitle()}
-      caption="A low rank is a deep position, where a trade can come from. A high rank is thin: that is the need."
-      howCalculated={STRENGTH_METHOD}
-    >
-      <ApiBoundary state={state}>
-        {(rows) => (rows.length === 0 ? <NoData message={NO_POSITIONS} /> : <StrengthTable rows={rows} />)}
-      </ApiBoundary>
-    </Section>
+    <StrengthShell caption="A low rank is a deep position, where a trade can come from. A high rank is thin: that is the need.">
+      {(rows) => <StrengthTable rows={rows} />}
+    </StrengthShell>
   );
 }

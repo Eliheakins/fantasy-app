@@ -1,7 +1,7 @@
-import { Link, useLocation } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { useNavTo } from "@/components/nav/links";
 import { cn } from "@/lib/utils";
-import { pagePath, tabOf } from "@/nav";
+import { tabOf } from "@/nav";
 
 type Variant = "band" | "page";
 
@@ -23,14 +23,14 @@ const LINK: Record<Variant, { base: string; on: string; off: string }> = {
 
 type Props = { variant: Variant; className?: string };
 
-/** The open tab's pages, the current one marked: chips after a divider on the header band, or an underlined row that
+/** The open tab's pages, the current one marked (NavLink; `end` on the tab's first page, the root its other pages share,
+ * while a leaf page also matches its trailing-slash form): chips after a divider on the header band, or an underlined row that
  * scrolls sideways at the top of a phone page. Nothing outside the tabs. */
 export function SubTabs({ variant, className }: Props) {
   const { pathname } = useLocation();
   const to = useNavTo();
   const tab = tabOf(pathname);
   if (!tab) return null;
-  const here = pagePath(pathname);
   const look = LINK[variant];
   const band = variant === "band";
   return (
@@ -45,16 +45,13 @@ export function SubTabs({ variant, className }: Props) {
     >
       {band && <span aria-hidden className="h-6 w-px flex-none bg-chrome-line" />}
       <ul className={band ? "flex flex-none items-center gap-1.5" : "flex gap-[22px] px-(--page-pad)"}>
-        {tab.subs.map((sub) => {
-          const current = sub.path === here;
-          return (
-            <li key={sub.path} className="flex-none">
-              <Link to={to(sub.path)} aria-current={current ? "page" : undefined} className={cn(look.base, current ? look.on : look.off)}>
-                {sub.label}
-              </Link>
-            </li>
-          );
-        })}
+        {tab.subs.map((sub) => (
+          <li key={sub.path} className="flex-none">
+            <NavLink to={to(sub.path)} end={sub === tab.subs[0]} className={({ isActive }) => cn(look.base, isActive ? look.on : look.off)}>
+              {sub.label}
+            </NavLink>
+          </li>
+        ))}
       </ul>
     </nav>
   );

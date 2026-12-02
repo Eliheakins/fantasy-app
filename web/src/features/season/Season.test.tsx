@@ -4,7 +4,6 @@ import { MemoryRouter } from "react-router";
 import type { ApiState } from "@/api/envelope";
 import { OddsByWeek } from "./OddsByWeek";
 import { RootFor } from "./RootFor";
-import { SeasonHeader } from "./SeasonHeader";
 import { WhatYouNeed } from "./WhatYouNeed";
 
 let responder: (path: string) => ApiState<unknown>;
@@ -48,44 +47,6 @@ const by =
     throw new Error(`unlisted route: ${p}`);
   };
 const view = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
-
-describe("Season header", () => {
-  it("answers with the odds and the change since the last week's run", () => {
-    responder = by({ "season-odds": odds, digest: { odds_change: [{ is_me: true, d_playoffs: 0.05 }] } });
-    view(<SeasonHeader />);
-    expect(screen.getByRole("heading", { level: 1, name: "68% to make the playoffs" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "68%" })).toHaveAccessibleDescription(/what drives this/);
-    expect(screen.getByText(/\+5\.0/)).toBeInTheDocument();
-    expect(screen.getByText(/pp since the last week/)).toBeInTheDocument();
-    expect(screen.getByText(/A bye is/).textContent).toMatch(/A bye is 18%, what drives this and the title 10%, what drives this\./);
-    expect(screen.getByRole("button", { name: /\+5\.0.*what drives this/ })).toBeInTheDocument();
-  });
-  it("keeps a stable h1 until the odds load", () => {
-    responder = by({}, { "season-odds": { kind: "loading" }, digest: { kind: "loading" } });
-    view(<SeasonHeader />);
-    expect(screen.getByRole("heading", { level: 1, name: "League" })).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).toBeNull();
-  });
-  it("says why there are no odds under the h1: error, running, no data, no row for me", () => {
-    const digest = { kind: "loading" } as const;
-    const cases: [ApiState<unknown>, RegExp][] = [
-      [{ kind: "running", startedAt: new Date(Date.now() - 12_000).toISOString() }, /Working, 1\d s so far/],
-      [{ kind: "no_data", message: "No odds yet." }, /No odds yet/],
-      [ready([]), /next data refresh/],
-      [ready(odds.map((r) => ({ ...r, is_me: false }))), /no row for your team/],
-    ];
-    for (const [state, text] of cases) {
-      responder = by({}, { "season-odds": state, digest });
-      const { unmount } = view(<SeasonHeader />);
-      expect(screen.getByRole("heading", { level: 1, name: "League" })).toBeInTheDocument();
-      expect(screen.getByText(text)).toBeInTheDocument();
-      unmount();
-    }
-    responder = by({}, { "season-odds": { kind: "error", error: { message: "boom", code: null } }, digest });
-    view(<SeasonHeader />);
-    expect(screen.getByRole("alert")).toHaveTextContent("boom");
-  });
-});
 
 describe("What you need", () => {
   it("shows odds by wins and the wins that reach good odds", () => {

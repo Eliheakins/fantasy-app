@@ -1,21 +1,21 @@
 import type { components } from "@/api/schema";
 import { confidenceFromShare, formatNumber, formatPercent } from "@/viz";
 import { type Outcome, type ScoreboardRow, finalOutcome, isMine, orderedSides } from "@/lib/scoreboard";
-import { type LineupRow, type ObjectiveKey, type WinProbability, slotLabel } from "./logic";
+import { type LineupRow, type ObjectiveKey, type WinProbability, WIN_PROB_OPTION, optionFor, slotLabel } from "./logic";
 
 export type SlotCall = components["schemas"]["SlotCall"];
 
 /** The simulation's option name for each objective the switch offers. */
 export const OPTION_OF: Record<ObjectiveKey, string> = {
   expected_points: "max_points",
-  win_probability: "win_prob",
+  win_probability: WIN_PROB_OPTION,
   max_ceiling: "ceiling",
   max_floor: "floor",
 };
 
 /** Per-slot paired shares for the lineup an objective shows; empty before the simulation finishes. */
 export function slotCalls(odds: WinProbability | null, objective: ObjectiveKey): readonly SlotCall[] {
-  return odds?.options.find((o) => o.option === OPTION_OF[objective])?.slot_calls ?? [];
+  return optionFor(odds, OPTION_OF[objective])?.slot_calls ?? [];
 }
 
 /** How often the side that scores more does, 0.5 to 1. */

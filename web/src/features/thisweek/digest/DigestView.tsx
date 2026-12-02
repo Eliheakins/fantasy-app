@@ -13,6 +13,17 @@ import { LastWeekStrip, OddsChange, Performance } from "./Results";
 import { Watch } from "./Watch";
 import type { DigestData } from "@/lib/digestTypes";
 
+/** The digest sections' "How this is calculated" notes. */
+const PERFORMANCE_METHOD =
+  "The projection is the last one saved for the player that week, from the learned or baseline model set in config, before the Sleeper blend and injury adjustments. It is not the number the app showed. Projections were only saved from week 7, so earlier weeks have none. The bar starts at the centre line: left is under the projection, right is over, scaled to the biggest miss.";
+const ODDS_CHANGE_METHOD =
+  "Each refresh saves a run. Several refreshes in one week count once, as the last of that week. With no earlier week saved, the change reads 'no earlier run', not zero.";
+const WATCH_METHOD =
+  "A player is listed when his offensive snap share over the last 3 games is at least 15 points below the 3 games before, when his FantasyCalc value fell at least 15% in 30 days (values of 500 or more), or when he has an injury status. These are facts to check, not forecasts: nothing here has been tested to predict a miss, and the projections already use snaps and injuries.";
+const WAIVERS_METHOD =
+  "Each add is simulated against the player it would replace, over the rest of the season. Changes inside the simulation error show as ~.";
+const TRADES_METHOD = "Found over every roster in the league, so they are saved at refresh rather than found when the page opens.";
+
 /** "Next lineup action: Start A over B +3.0 points", or that nothing needs changing. */
 function NextAction() {
   const actions = useLeagueApi("/api/leagues/{league}/actions", { stored_adds: true });
@@ -44,35 +55,43 @@ function NextAction() {
   );
 }
 
+/** Last week in key numbers, what changed since the last visit (your own team only) and the next lineup action. */
+function LastWeek({ data, league }: { data: DigestData; league: League | null }) {
+  const { team } = useTeam();
+  return (
+    <section aria-label="Last week in numbers" className="page-part">
+      <LastWeekStrip data={data} />
+      <div className="measure mt-4 space-y-1 text-note text-label">
+        {/* the stored visit and the odds it compares are your own team's: another team's view shows neither */}
+        {league && team === null && (
+          <p>
+            <SinceLine league={league} />
+          </p>
+        )}
+        <NextAction />
+      </div>
+    </section>
+  );
+}
+
 function Body({ data, league }: { data: DigestData; league: League | null }) {
-  const { team, viewed } = useTeam();
+  const { viewed } = useTeam();
   const lastWeek = data.last_week?.week;
   return (
     <div>
-      <section aria-label="Last week in numbers" className="page-part">
-        <LastWeekStrip data={data} />
-        <div className="measure mt-4 space-y-1 text-note text-label">
-          {/* the stored visit and the odds it compares are your own team's: another team's view shows neither */}
-          {league && team === null && (
-            <p>
-              <SinceLine league={league} />
-            </p>
-          )}
-          <NextAction />
-        </div>
-      </section>
+      <LastWeek data={data} league={league} />
       <Pair>
         <Section
           title="Against projection"
           caption={`Starters${lastWeek ? ` in week ${lastWeek}` : ""}, skill positions: points scored minus the projection saved before the game.`}
-          howCalculated="The projection is the last one saved for the player that week, from the learned or baseline model set in config, before the Sleeper blend and injury adjustments. It is not the number the app showed. Projections were only saved from week 7, so earlier weeks have none. The bar starts at the centre line: left is under the projection, right is over, scaled to the biggest miss."
+          howCalculated={PERFORMANCE_METHOD}
         >
           <Performance rows={data.performance} />
         </Section>
         <Section
           title="Season odds change"
           caption="Playoff and title odds in the latest run against the last run of an earlier week, in percentage points."
-          howCalculated="Each refresh saves a run. Several refreshes in one week count once, as the last of that week. With no earlier week saved, the change reads 'no earlier run', not zero."
+          howCalculated={ODDS_CHANGE_METHOD}
         >
           <OddsChange rows={data.odds_change} mineLabel={viewed === null} />
         </Section>
@@ -80,7 +99,7 @@ function Body({ data, league }: { data: DigestData; league: League | null }) {
       <Section
         title="Players to watch"
         caption="Your players whose role or market value is falling, or who carry an injury flag, biggest rest-of-season projection first."
-        howCalculated="A player is listed when his offensive snap share over the last 3 games is at least 15 points below the 3 games before, when his FantasyCalc value fell at least 15% in 30 days (values of 500 or more), or when he has an injury status. These are facts to check, not forecasts: nothing here has been tested to predict a miss, and the projections already use snaps and injuries."
+        howCalculated={WATCH_METHOD}
       >
         <Watch rows={data.watch} />
       </Section>
@@ -88,7 +107,7 @@ function Body({ data, league }: { data: DigestData; league: League | null }) {
         <Section
           title="Top waiver adds"
           caption="Free agents who add the most points over the rest of the season, from the last refresh."
-          howCalculated="Each add is simulated against the player it would replace, over the rest of the season. Changes inside the simulation error show as ~."
+          howCalculated={WAIVERS_METHOD}
         >
           <AsOf info={data.ideas} />
           <Ideas kind="waiver" rows={data.waivers} info={data.ideas} />
@@ -96,7 +115,7 @@ function Body({ data, league }: { data: DigestData; league: League | null }) {
         <Section
           title="Trade ideas"
           caption="Trades that fill both teams' positions of need, from the last refresh."
-          howCalculated="Found over every roster in the league, so they are saved at refresh rather than found when the page opens."
+          howCalculated={TRADES_METHOD}
         >
           <Ideas kind="trade" rows={data.trades} info={data.ideas} />
         </Section>

@@ -202,7 +202,7 @@ describe("the week strip", () => {
     second.unmount();
     routes["/api/week-calendar"] = fail("server", "boom");
     renderHome();
-    expect(await screen.findByText("The week calendar did not load: boom")).toHaveAttribute("role", "alert");
+    expect(await screen.findByText("The week calendar did not load, so deadlines are not shown: boom")).toHaveAttribute("role", "alert");
   });
 
   it("shows the leagues it could not place on a day without opening the method note", async () => {

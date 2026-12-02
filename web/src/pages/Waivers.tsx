@@ -1,28 +1,20 @@
 import { useCallback } from "react";
 import { useLocation } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
-import { posOf, stashFilterOf } from "@/features/moves/waivers/logic";
+import { posOf, type Rank, stashFilterOf } from "@/features/moves/waivers/logic";
 import { type WaiverParams, WaiversContent } from "@/features/moves/waivers/WaiversView";
-import { useSearchParam } from "@/lib/useSearchParam";
+import { useEnumParam, useSearchParam } from "@/lib/useSearchParam";
+
+const rankOf = (raw: string | null): Rank => (raw === "playoffs" ? "playoffs" : "ros");
 
 /** The adds ranking (`?rank=playoffs`, else rest of season), position (`?pos=`) and stash filter (`?stash=fa|mine`). */
 function useWaiverParams(): WaiverParams {
-  const [rawRank, setRank] = useSearchParam("rank");
+  const [rank, onRank] = useEnumParam("rank", rankOf, "ros");
   const [rawPos, setPos] = useSearchParam("pos");
-  const [rawStash, setStash] = useSearchParam("stash");
+  const [stashFilter, onStashFilter] = useEnumParam("stash", stashFilterOf, "all");
   const here = useLocation();
-  const onRank = useCallback<WaiverParams["onRank"]>((next) => setRank(next === "ros" ? null : next), [setRank]);
   const onShowAll = useCallback(() => setPos(null), [setPos]);
-  const onStashFilter = useCallback<WaiverParams["onStashFilter"]>((next) => setStash(next === "all" ? null : next), [setStash]);
-  return {
-    rank: rawRank === "playoffs" ? "playoffs" : "ros",
-    onRank,
-    pos: posOf(rawPos),
-    onShowAll,
-    stashFilter: stashFilterOf(rawStash),
-    onStashFilter,
-    here,
-  };
+  return { rank, onRank, pos: posOf(rawPos), onShowAll, stashFilter, onStashFilter, here };
 }
 
 /** Adds & trades › Waivers: the adds (the key panel), then the injured players to stash for the playoffs. */

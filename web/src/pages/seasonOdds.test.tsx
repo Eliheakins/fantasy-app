@@ -1,10 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import type { ApiState } from "@/api/envelope";
-import { SeasonHeader } from "@/features/season/SeasonHeader";
 import { LeagueSummaries } from "@/features/thisweek/leagues/LeagueSummary";
 import { ready } from "@/test/fakeApi";
 import { SEASON_ODDS } from "@/test/seasonOdds";
+import League from "./League";
 
 const { byRoute } = vi.hoisted(() => {
   const state = (data: unknown): ApiState<unknown> => ({ kind: "ready", data });
@@ -35,7 +35,11 @@ describe("season odds on Home and League", () => {
     expect(homeValues.slice(0, 3)).toEqual(["44%", "6.3%", "4.7%"]);
     home.unmount();
 
-    render(<SeasonHeader />);
+    render(
+      <MemoryRouter>
+        <League />
+      </MemoryRouter>,
+    );
     const leagueText = screen.getByRole("heading", { level: 1 }).textContent + (screen.getByText(/A bye is/).textContent ?? "");
     for (const value of homeValues.slice(0, 3)) expect(leagueText).toContain(value);
   });

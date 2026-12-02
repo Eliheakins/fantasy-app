@@ -22,10 +22,10 @@ const grid: LineupGrid = {
     cellRow(15, "WR", { flag: "out" }),
   ],
 };
-const show = (g: LineupGrid = grid) =>
+const show = (g: LineupGrid = grid, search = "?league=colgate") =>
   render(
     <MemoryRouter>
-      <WeeksAheadGrid grid={g} league="colgate" />
+      <WeeksAheadGrid grid={g} here={{ pathname: "/team/weeks", search }} />
     </MemoryRouter>,
   );
 
@@ -66,6 +66,13 @@ describe("WeeksAheadGrid", () => {
     expect(screen.getByText("Bye")).toBeVisible();
     expect(screen.getByText("Out")).toBeVisible();
     expect(screen.getByRole("link", { name: /Find a QB for week 15/ })).toBeInTheDocument();
+  });
+  it("keeps the viewed team and week on the Waivers link and drops the page's own params", () => {
+    show(grid, "?league=colgate&team=4&week=14&sort=x");
+    expect(screen.getByRole("link", { name: /Find a WR for week 14/ })).toHaveAttribute(
+      "href",
+      "/moves/waivers?league=colgate&team=4&week=14&pos=WR",
+    );
   });
   it("links a flex slot to every skill position it takes", () => {
     show({ ...grid, rows: [cellRow(14, "FLEX", { flag: "weak" })] });

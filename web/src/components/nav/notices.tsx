@@ -9,8 +9,9 @@ import { dataWarnings } from "@/lib/status";
 import { count } from "@/lib/text";
 
 const STAT_HEALTH_REFETCH_MS = 5 * 60_000;
-/** Where the warnings are listed: the Admin page's "Data warnings" section. */
-const WARNINGS_PATH = "/admin#warnings";
+/** Where the warnings are listed: the Admin page, whose first section is "Data warnings" (the page itself, since the
+ * router does not scroll to a hash). */
+const WARNINGS_PATH = "/admin";
 
 /** The stat app's health (plain JSON, not the envelope); null until it loads, if it fails, or while off.
  * Keyed like every /api GET, so it retries once and `["api"]` invalidation refetches it. */

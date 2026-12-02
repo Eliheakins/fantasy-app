@@ -1,6 +1,6 @@
 import type { ActionRow } from "@/lib/digestTypes";
 import { confidenceFromShare } from "@/viz";
-import type { WinProbability } from "./logic";
+import { type WinProbability, WIN_PROB_OPTION, optionFor } from "./logic";
 
 // The recommended actions (lineup, waiver, injury) as My team's "Do this now", Home's to-dos and the digest show them.
 
@@ -15,7 +15,7 @@ export function actionPoints(text: string): number | null {
 /** Only the win-probability action has a measured share of simulations that favour it. */
 export function actionShare(action: ActionRow, data: WinProbability | null): number | null {
   if (action.kind !== "Win probability" || data === null) return null;
-  return data.options.find((o) => o.option === "win_prob")?.share_better ?? null;
+  return optionFor(data, WIN_PROB_OPTION)?.share_better ?? null;
 }
 
 /** Below these an action is inside the noise: it is not worth a move. */

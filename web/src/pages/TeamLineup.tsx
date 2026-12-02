@@ -17,17 +17,7 @@ export default function TeamLineup() {
     <div>
       <PageHeader title="Lineup" visuallyHidden />
       <ApiBoundary state={lineup}>
-        {(base) => (
-          <LineupView
-            key={`${league}|${team}|${week}`}
-            base={base}
-            odds={readyOr(odds)}
-            week={week}
-            board={readyOr(board)}
-            simulating={odds.kind === "running"}
-            oddsError={odds.kind === "error" ? odds.error.message : null}
-          />
-        )}
+        {(base) => <LineupView key={`${league}|${team}|${week}`} base={base} odds={odds} week={week} board={readyOr(board)} />}
       </ApiBoundary>
     </div>
   );

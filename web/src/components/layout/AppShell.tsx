@@ -1,11 +1,13 @@
 import { Suspense, useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { Loading } from "@/components/ApiBoundary";
+import { AskLink } from "./AskBox";
 import { Footer } from "./Footer";
 import { NoLeaguesNotice } from "./NoLeaguesNotice";
-import { PhoneBar } from "./PhoneBar";
 import { TeamBanner } from "./TeamBanner";
 import { TopBar } from "./TopBar";
+import { LeagueSheet } from "@/components/nav/LeagueSheet";
+import { PageList } from "@/components/nav/PageList";
 import { SubTabs } from "@/components/nav/SubTabs";
 import { TabRow } from "@/components/nav/TabRow";
 import { PageNameContext, useRouteAnnounce } from "@/hooks/useRouteAnnounce";
@@ -40,7 +42,12 @@ function Frame() {
         data-scrolled={scrolled || undefined}
         className="on-chrome sticky top-0 z-header bg-forest text-white shadow-chrome transition-shadow data-[scrolled]:shadow-chrome-scrolled"
       >
-        <PhoneBar />
+        {/* below md, 52 px: the tab name (opens every page), the league chip (league, team, week, notices) and Ask */}
+        <div className="flex h-[52px] items-center gap-2 pr-1 pl-2.5 md:hidden">
+          <PageList />
+          <LeagueSheet />
+          <AskLink />
+        </div>
         <div className="hidden md:block">
           <TopBar />
           <TabRow />

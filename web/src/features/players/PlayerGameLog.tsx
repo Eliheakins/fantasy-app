@@ -11,7 +11,7 @@ import { formatQueryValue } from "@/stat/lib/formatQueryValue";
 import { formatNumber } from "@/viz";
 import { useGameLog } from "./useGameLog";
 import { useProfile } from "./useProfile";
-import { playerLinkClass, tableHeadRowClass } from "@/components/ui/styles";
+import { compactLinkClass, tableHeadRowClass } from "@/components/ui/styles";
 
 type Props = { gsisId: string; position: string; season: number; here: PageUrl };
 
@@ -110,7 +110,7 @@ export function PlayerGameLog({ gsisId, position, season, here: { search } }: Pr
         </ScrollRegion>
       )}
       {href && (
-        <Link to={href} className={playerLinkClass}>
+        <Link to={href} className={compactLinkClass}>
           Open in Find players
         </Link>
       )}

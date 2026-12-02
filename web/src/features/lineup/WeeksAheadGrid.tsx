@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ScrollRegion } from "@/components/ScrollRegion";
 import type { components } from "@/api/schema";
 import { formatNumber } from "@/viz";
+import { navSearch, type PageUrl } from "@/components/nav/links";
 import { compactLinkClass, warnChipClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import type { PagePath } from "@/nav";
@@ -21,11 +22,16 @@ const CELL = "min-w-[104px] border-r border-b border-track px-2.5 py-2 align-top
 /** Playoff weeks get the mine tint, so the weeks that decide the title stand out. */
 const playoffTint = (grid: LineupGrid, week: number): string => (grid.playoff_weeks.includes(week) ? "bg-mine" : "");
 
-/** Waivers filtered to the slot's position; a flex slot has no single position, so it opens all adds. */
-const movesHref = (league: string, slot: string) =>
-  `${WAIVERS}?league=${encodeURIComponent(league)}${POSITION_SLOTS.has(slot) ? `&pos=${slot}` : ""}`;
+/** Waivers filtered to the slot's position, keeping league, team and week; a flex slot has no single position, so it
+ * opens all adds. */
+function movesHref(here: PageUrl, slot: string): string {
+  const search = new URLSearchParams(navSearch(WAIVERS, here.search, here.pathname));
+  if (POSITION_SLOTS.has(slot)) search.set("pos", slot);
+  const text = search.toString();
+  return text ? `${WAIVERS}?${text}` : WAIVERS;
+}
 
-function Cell({ row, league }: { row: GridRow; league: string }) {
+function Cell({ row, here }: { row: GridRow; here: PageUrl }) {
   const flag = row.flag ? FLAG_TEXT[row.flag] : null;
   return (
     <>
@@ -35,7 +41,7 @@ function Cell({ row, league }: { row: GridRow; league: string }) {
         <div className="mt-1 flex flex-wrap items-center gap-x-2 text-caption">
           <span className={warnChipClass}>{flag.label}</span>
           <span className="sr-only">{`: ${flag.reason}.`}</span>{" "}
-          <Link to={movesHref(league, row.slot)} className={compactLinkClass}>
+          <Link to={movesHref(here, row.slot)} className={compactLinkClass}>
             Find a {row.slot} <span className="sr-only">for week {row.week}</span>
           </Link>
         </div>
@@ -45,7 +51,7 @@ function Cell({ row, league }: { row: GridRow; league: string }) {
 }
 
 /** My auto-lineup for each remaining week, one column per week and one row per slot. */
-export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: string }) {
+export function WeeksAheadGrid({ grid, here }: { grid: LineupGrid; here: PageUrl }) {
   if (grid.weeks.length === 0) return <p className="py-6 text-muted">Season over</p>;
   const current = grid.weeks[0];
   const byWeek = new Map(grid.weeks.map((w) => [w, grid.rows.filter((r) => r.week === w)]));
@@ -99,7 +105,7 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
                 const row = byWeek.get(w)?.[i];
                 return (
                   <td key={w} className={cn(CELL, playoffTint(grid, w))}>
-                    {row ? <Cell row={row} league={league} /> : "–"}
+                    {row ? <Cell row={row} here={here} /> : "–"}
                   </td>
                 );
               })}

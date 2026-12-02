@@ -1,12 +1,10 @@
-import { alertLineClass } from "@/components/ui/styles";
+import type { ApiState } from "@/api/envelope";
 import { PlayoffLabel } from "@/components/PlayoffLabel";
 import { type Stat, StatStrip } from "@/components/StatStrip";
 import { Explain, ExplainDelta, formatNumber, formatPercent } from "@/viz";
 import { SLEEPER_POINTS_WHY, winChanceWhy } from "./explain";
-import { cn } from "@/lib/utils";
-import { type WinProbability, gapIsNoise, oddsErrorText } from "./logic";
-
-type Option = WinProbability["options"][number];
+import { type Option, type WinProbability, gapIsNoise } from "./logic";
+import { OddsNote } from "./OddsNote";
 
 type Props = {
   /** Every game is final: no chance to win, the skill slots are points scored. */
@@ -17,10 +15,8 @@ type Props = {
   now: number | null;
   gap: number | null;
   playoffLabel?: string | null;
-  /** Win probabilities are still running: a status line says so. */
-  simulating?: boolean;
-  /** Why the win probabilities did not load, or null: an alert line says so. */
-  oddsError?: string | null;
+  /** The win probabilities: while they run or after they fail, a line says so (none once the week is final). */
+  odds: ApiState<WinProbability>;
 };
 
 function sleeperStats(now: number | null, gap: number | null): Stat[] {
@@ -33,7 +29,7 @@ function sleeperStats(now: number | null, gap: number | null): Stat[] {
 }
 
 /** The lineup's key numbers: yours, what is set in Sleeper and the difference, plus the chance to win while games are left. */
-export function LineupStats({ final, option, win, shown, now, gap, playoffLabel, simulating = false, oddsError = null }: Props) {
+export function LineupStats({ final, option, win, shown, now, gap, playoffLabel, odds }: Props) {
   const items: Stat[] = [
     { label: "Your lineup", value: formatNumber(shown), sub: "skill slots" },
     ...sleeperStats(now, gap),
@@ -43,15 +39,7 @@ export function LineupStats({ final, option, win, shown, now, gap, playoffLabel,
   ];
   return (
     <section aria-label="Your lineup in numbers" className="page-part">
-      {/* always mounted, so a screen reader hears the text when it appears */}
-      <p role="status" className={cn("text-caption text-muted", simulating && "mb-3")}>
-        {simulating ? "Win probabilities are still being simulated. Showing expected points for now." : ""}
-      </p>
-      {oddsError !== null && (
-        <p role="alert" className={cn(alertLineClass, "mb-3")}>
-          {oddsErrorText(oddsError)}
-        </p>
-      )}
+      {!final && <OddsNote odds={odds} className="mb-3" />}
       <PlayoffLabel label={playoffLabel} />
       <StatStrip items={items} />
     </section>

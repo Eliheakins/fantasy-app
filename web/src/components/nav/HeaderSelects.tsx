@@ -57,13 +57,15 @@ export function WeekSelect({ tone }: { tone: Tone }) {
   const hintId = useId();
   const ready = leagues.kind === "ready";
   const unavailable = ready && !WEEK_PATHS.includes(pagePath(pathname));
+  // a click while unavailable is never stored, and a menu left open closes when the page stops following ?week=
+  if (open && unavailable) setOpen(false);
   return (
     <>
       <Select
         value={ready ? String(week) : ""}
         onValueChange={(w) => !unavailable && setWeek(Number(w))}
-        open={open && !unavailable}
-        onOpenChange={setOpen}
+        open={open}
+        onOpenChange={(next) => setOpen(next && !unavailable)}
         disabled={!ready}
       >
         <SelectTrigger

@@ -5,7 +5,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { lineupHeadline } from "./Headline";
 import { LineupView } from "./LineupView";
+import type { ApiState } from "@/api/envelope";
+import { ready } from "@/test/fakeApi";
 import type { LineupRow, WinProbability } from "./logic";
+
+const NO_ODDS: ApiState<WinProbability> = { kind: "loading" };
 
 /** Player names link to Explore, which needs a router. */
 const render = (ui: ReactElement): RenderResult => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
@@ -93,7 +97,7 @@ describe("My team headline", () => {
 
 describe("LineupView answer and evidence", () => {
   test("close calls get rows with a confidence word; clear slots are listed plainly, with no disclosure", () => {
-    const { container } = render(<LineupView base={cookRows} odds={withCalls} week={3} />);
+    const { container } = render(<LineupView base={cookRows} odds={ready(withCalls)} week={3} />);
     expect(screen.getByText("Flex: James Cook over Ray Bernard, better in 64% of simulations")).toBeTruthy();
     expect(screen.getByRole("button", { name: /lean.*what drives this/ })).toBeTruthy();
     expect(screen.getByText("2 slots are clear")).toBeTruthy();
@@ -101,28 +105,28 @@ describe("LineupView answer and evidence", () => {
     expect(container.querySelector("details")).toBeNull();
   });
   test("a late-scratch fallback is listed for the flagged starter", () => {
-    render(<LineupView base={cookRows} odds={withCalls} week={3} />);
+    render(<LineupView base={cookRows} odds={ready(withCalls)} week={3} />);
     expect(screen.getByText("If James Cook is out: start Ray Bernard")).toBeTruthy();
   });
   test("win probability is the starting pick, even as the underdog; the four-way switch sits open under Other ways to pick", () => {
     const underdog = { ...withCalls, script: "Underdog (40% to win): variance helps" };
-    render(<LineupView base={cookRows} odds={underdog} week={3} />);
+    render(<LineupView base={cookRows} odds={ready(underdog)} week={3} />);
     expect(screen.getByRole("radio", { name: "Win probability" })).toBeChecked();
     expect(screen.getByRole("region", { name: "Other ways to pick" })).toContainElement(screen.getByRole("radiogroup"));
   });
   test("no close slot, a slot with nobody eligible, and no section without calls or fallbacks", () => {
     const clearOnly = { ...differing, options: [option("win_prob", { slot_calls: calls.slice(1) })] };
     const plain = [row("qb", { slot: "QB" }), row("rb1")];
-    const { unmount } = render(<LineupView base={plain} odds={clearOnly} week={3} />);
+    const { unmount } = render(<LineupView base={plain} odds={ready(clearOnly)} week={3} />);
     expect(screen.getByText("No slot is close.")).toBeTruthy();
     expect(screen.getByText("2 slots are clear")).toBeTruthy();
     expect(screen.getByText(/nobody eligible on the bench/)).toBeTruthy();
     unmount();
-    render(<LineupView base={plain} odds={differing} week={3} />);
+    render(<LineupView base={plain} odds={ready(differing)} week={3} />);
     expect(screen.queryByRole("heading", { name: "Close calls" })).toBeNull();
   });
   test("the key numbers: your lineup, Sleeper's, the difference and the chance to win; no team ranges, no key panel", () => {
-    const { container } = render(<LineupView base={cookRows} odds={withCalls} week={3} />);
+    const { container } = render(<LineupView base={cookRows} odds={ready(withCalls)} week={3} />);
     const strip = stats();
     expect(within(strip).getByText("Your lineup").nextElementSibling).toHaveTextContent("10.0");
     expect(within(strip).getByText("Sleeper's lineup").nextElementSibling).toHaveTextContent("10.0");
@@ -132,26 +136,28 @@ describe("LineupView answer and evidence", () => {
     expect(container.querySelector(".key-panel")).toBeNull();
   });
   test("the numbers show the playoff label only when there is one", () => {
-    const { unmount } = render(<LineupView base={cookRows} odds={{ ...withCalls, playoff_label: "Round 2 of the playoffs" }} week={3} />);
+    const { unmount } = render(
+      <LineupView base={cookRows} odds={ready({ ...withCalls, playoff_label: "Round 2 of the playoffs" })} week={3} />,
+    );
     expect(within(stats()).getByText("Round 2 of the playoffs")).toBeInTheDocument();
     unmount();
-    render(<LineupView base={cookRows} odds={withCalls} week={3} />);
+    render(<LineupView base={cookRows} odds={ready(withCalls)} week={3} />);
     expect(screen.queryByText(/of the playoffs/)).toBeNull();
   });
   test("Start and Bench sit side by side", () => {
-    const { container } = render(<LineupView base={cookRows} odds={withCalls} week={3} />);
+    const { container } = render(<LineupView base={cookRows} odds={ready(withCalls)} week={3} />);
     const pair = container.querySelector(".page-pair")!;
     expect(pair).toContainElement(screen.getByRole("heading", { name: "Start" }));
     expect(pair).toContainElement(screen.getByRole("heading", { name: "Bench" }));
   });
   test("locked starters are not counted as clear slots", () => {
     const locked = cookRows.map((r) => (r.gsis_id === "rb1" ? { ...r, locked: true } : r));
-    render(<LineupView base={locked} odds={withCalls} week={3} />);
+    render(<LineupView base={locked} odds={ready(withCalls)} week={3} />);
     expect(screen.getByText("1 slot is clear")).toBeTruthy();
   });
   test("a finished week drops the close calls, the chance to win and the other ways to pick", () => {
     const allLocked = cookRows.map((r) => ({ ...r, locked: true }));
-    render(<LineupView base={allLocked} odds={withCalls} week={3} board={finalBoard} />);
+    render(<LineupView base={allLocked} odds={ready(withCalls)} week={3} board={finalBoard} />);
     expect(screen.queryByText(/slots? (is|are) clear/)).toBeNull();
     expect(within(stats()).queryByText("Chance to win")).toBeNull();
     expect(within(stats()).getByText("Your lineup")).toBeInTheDocument();
@@ -162,18 +168,18 @@ describe("LineupView answer and evidence", () => {
   });
   test("a manual pick stays when the matchup label changes", async () => {
     const underdog = { ...withCalls, script: "Underdog (40% to win): variance helps" };
-    const { rerender } = render(<LineupView base={cookRows} odds={underdog} week={3} />);
+    const { rerender } = render(<LineupView base={cookRows} odds={ready(underdog)} week={3} />);
     await userEvent.click(screen.getByRole("radio", { name: "Max floor" }));
     expect(screen.getByRole("radio", { name: "Max floor" })).toBeChecked();
     rerender(
       <MemoryRouter>
-        <LineupView base={cookRows} odds={{ ...withCalls, script: "Favorite (70% to win): protect the floor" }} week={3} />
+        <LineupView base={cookRows} odds={ready({ ...withCalls, script: "Favorite (70% to win): protect the floor" })} week={3} />
       </MemoryRouter>,
     );
     expect(screen.getByRole("radio", { name: "Max floor" })).toBeChecked();
     rerender(
       <MemoryRouter>
-        <LineupView base={cookRows} odds={{ ...withCalls, script: "Even matchup (50% to win)" }} week={3} />
+        <LineupView base={cookRows} odds={ready({ ...withCalls, script: "Even matchup (50% to win)" })} week={3} />
       </MemoryRouter>,
     );
     expect(screen.getByRole("radio", { name: "Max floor" })).toBeChecked();
@@ -182,11 +188,11 @@ describe("LineupView answer and evidence", () => {
 
 describe("LineupView", () => {
   test("shows empty message with no rows", () => {
-    render(<LineupView base={[]} odds={null} week={3} />);
+    render(<LineupView base={[]} odds={NO_ODDS} week={3} />);
     expect(screen.getByText(/No projections for week 3/)).toBeTruthy();
   });
   test("ok state without simulation shows tables and caveat but no objective switch", () => {
-    render(<LineupView base={[row("a"), row("b", { recommended: false, locked: true })]} odds={null} week={0} />);
+    render(<LineupView base={[row("a"), row("b", { recommended: false, locked: true })]} odds={NO_ODDS} week={0} />);
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(screen.getByRole("heading", { name: "Bench" })).toBeTruthy();
     expect(screen.getAllByText("Locked").length).toBeGreaterThan(0);
@@ -196,17 +202,17 @@ describe("LineupView", () => {
     expect(injury[0]!.className).not.toContain("border");
   });
   test("a table with no ranges drops the range column", () => {
-    render(<LineupView base={[row("a", { p10: 10, p90: 10, locked: true })]} odds={null} week={0} />);
+    render(<LineupView base={[row("a", { p10: 10, p90: 10, locked: true })]} odds={NO_ODDS} week={0} />);
     expect(screen.queryByRole("columnheader", { name: /Range/ })).toBeNull();
   });
   test("one distinct lineup hides the switch and the table", () => {
-    render(<LineupView base={[row("a")]} odds={odds} week={0} />);
+    render(<LineupView base={[row("a")]} odds={ready(odds)} week={0} />);
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(screen.getByText(/Every way of choosing picks this lineup/)).toBeTruthy();
     expect(screen.getByText(/No lineup change is recommended/)).toBeTruthy();
   });
   test("ok state with simulation shows switch, no-swap line and collapsed note", () => {
-    render(<LineupView base={[row("a")]} odds={differing} week={0} />);
+    render(<LineupView base={[row("a")]} odds={ready(differing)} week={0} />);
     expect(screen.getByRole("radiogroup")).toBeTruthy();
     expect(screen.getByText(/No lineup change is recommended/)).toBeTruthy();
     expect(screen.getByText(/share one row/)).toBeTruthy();
@@ -217,7 +223,7 @@ describe("LineupView", () => {
       ...differing,
       lineups: { max_ceiling: [row("z", { full_name: "Boom Player" })] },
     };
-    render(<LineupView base={[row("a")]} odds={withLineups} week={0} />);
+    render(<LineupView base={[row("a")]} odds={ready(withLineups)} week={0} />);
     expect(screen.queryByText("Boom Player")).toBeNull();
     await userEvent.click(screen.getByRole("radio", { name: "Max ceiling" }));
     expect(screen.getAllByText("Boom Player").length).toBeGreaterThan(0);

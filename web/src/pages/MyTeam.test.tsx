@@ -118,7 +118,7 @@ describe("My team overview", () => {
 
   test("says the win chance is still being simulated instead of dropping it", () => {
     show();
-    expect(screen.getByText("Win chances are still being simulated…")).toHaveAttribute("role", "status");
+    expect(screen.getByRole("status")).toHaveTextContent("Win chances are still being simulated. Showing expected points for now.");
   });
 
   test("says the win chance did not load when the simulation fails", () => {

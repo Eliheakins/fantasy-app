@@ -19,12 +19,14 @@ const outcome = (winner: number, loser: number, d: number) => ({
   d_title: 0,
 });
 let schedule: ApiState<unknown>;
+let seasonOdds: ApiState<unknown>;
+let digest: ApiState<unknown>;
 vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "a" }),
   useLeagueApi: (route: string, query?: object) =>
     onlyRoutes({
-      "season-odds": ready(SEASON_ODDS),
-      digest: ready({ odds_change: [{ is_me: true, d_playoffs: -0.305 }] }),
+      "season-odds": seasonOdds,
+      digest,
       "win-needs": ready(need),
       "what-if?week=0": ready([outcome(5, 6, 0.003), outcome(6, 5, -0.002)]),
       schedule,
@@ -39,6 +41,8 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
+  seasonOdds = ready(SEASON_ODDS);
+  digest = ready({ odds_change: [{ is_me: true, d_playoffs: -0.305 }] });
   schedule = ready([{ week: 10, opponent: "Rival", my_points: 120, their_points: 118, win_chance: 0.52 }]);
 });
 
@@ -48,6 +52,41 @@ describe("League overview page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "44% to make the playoffs" })).toBeInTheDocument();
     expect(screen.getByText(/-30\.5/)).toBeInTheDocument();
     expectPageShape(container, ["What you need", "Who to root for", "Your remaining schedule"]);
+  });
+
+  it("explains the odds and the change since the last week's run in the h1 and the sentence under it", () => {
+    digest = ready({ odds_change: [{ is_me: true, d_playoffs: 0.05 }] });
+    renderPage();
+    expect(screen.getByRole("button", { name: "44%" })).toHaveAccessibleDescription(/what drives this/);
+    expect(screen.getByText(/pp since the last week/)).toBeInTheDocument();
+    expect(screen.getByText(/A bye is/).textContent).toMatch(/A bye is 6\.3%, what drives this and the title 4\.7%, what drives this\./);
+    expect(screen.getByRole("button", { name: /\+5\.0.*what drives this/ })).toBeInTheDocument();
+  });
+
+  it("keeps a stable h1 until the odds load", () => {
+    seasonOdds = { kind: "loading" };
+    digest = { kind: "loading" };
+    renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "League" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("says why there are no odds under the h1: error, running, no data, no row for me", () => {
+    digest = { kind: "loading" };
+    const cases: [ApiState<unknown>, RegExp][] = [
+      [{ kind: "running", startedAt: new Date(Date.now() - 12_000).toISOString() }, /Working, 1\d s so far/],
+      [{ kind: "no_data", message: "No odds yet." }, /No odds yet/],
+      [ready([]), /next data refresh/],
+      [ready(SEASON_ODDS.map((r) => ({ ...r, is_me: false }))), /no row for your team/],
+      [{ kind: "error", error: { message: "boom", code: null } }, /boom/],
+    ];
+    for (const [state, text] of cases) {
+      seasonOdds = state;
+      const { unmount } = renderPage();
+      expect(screen.getByRole("heading", { level: 1, name: "League" })).toBeInTheDocument();
+      expect(screen.getByText(text)).toBeInTheDocument();
+      unmount();
+    }
   });
 
   it("puts what you need and who to root for side by side in the one key panel", () => {

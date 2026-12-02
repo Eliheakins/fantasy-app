@@ -79,6 +79,8 @@ type StateLineProps<T> = {
   state: ApiState<T>;
   /** What is loading, with its article: "the score", "your roster". */
   what: string;
+  /** Said after "did not load" in the error line: ", so deadlines are not shown". */
+  detail?: string;
   className?: string;
   /** The ready data; leave it out where the block renders its data elsewhere and only needs the other lines. */
   children?: (data: T) => ReactNode;
@@ -88,7 +90,7 @@ const LINE = "text-caption text-muted";
 
 /** `ApiBoundary` as one small line, for a block that should not jump or show a skeleton (a score corner, a row of
  * chips): "Loading the score…", "Still working on the score.", the no-data message, or "The score did not load: …". */
-export function StateLine<T>({ state, what, className, children }: StateLineProps<T>) {
+export function StateLine<T>({ state, what, detail = "", className, children }: StateLineProps<T>) {
   switch (state.kind) {
     case "loading":
       return (
@@ -107,7 +109,7 @@ export function StateLine<T>({ state, what, className, children }: StateLineProp
     case "error":
       return (
         <p role="alert" className={cn(alertLineClass, className)}>
-          {capitalize(what)} did not load: {state.error.message}
+          {capitalize(what)} did not load{detail}: {state.error.message}
         </p>
       );
     case "ready":

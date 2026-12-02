@@ -1,22 +1,14 @@
-import { ApiBoundary } from "@/components/ApiBoundary";
+import { useLocation } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
-import { Section } from "@/components/Section";
-import { WeeksAheadGrid } from "@/features/lineup/WeeksAheadGrid";
-import { useLeague, useLeagueApi } from "@/lib/league";
+import { WeeksAheadSection } from "@/features/lineup/WeeksAheadSection";
 
-/** My team › Weeks ahead: the best lineup for each remaining week. Asks for the grid only, so it starts no simulation. */
+/** My team › Weeks ahead: the best lineup for each remaining week. */
 export default function WeeksAhead() {
-  const { league } = useLeague();
-  const grid = useLeagueApi("/api/leagues/{league}/lineup-grid");
+  const here = useLocation();
   return (
     <div>
       <PageHeader title="Weeks ahead" visuallyHidden />
-      <Section
-        title="Weeks ahead"
-        caption="Your best lineup each remaining week, through the last playoff week, in expected points. Bye and Weak mark a slot worth filling."
-      >
-        <ApiBoundary state={grid}>{(g) => <WeeksAheadGrid grid={g} league={league ?? ""} />}</ApiBoundary>
-      </Section>
+      <WeeksAheadSection here={here} />
     </div>
   );
 }

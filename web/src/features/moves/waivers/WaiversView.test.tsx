@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ApiState } from "@/api/envelope";
 import { WaiversView } from "./WaiversView";
 import { ready } from "@/test/fakeApi";
+import { whoFor } from "@/lib/who";
 
 /** Player names link to Explore, which needs a router. */
 const render = (ui: ReactElement): RenderResult => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
@@ -30,6 +31,13 @@ const base = {
   rank: "ros" as const,
   onRank: () => {},
   playoffWeeks: { first: 15, last: 17 },
+  who: whoFor(null),
+  sleeperLeagueId: null,
+  pos: null,
+  onShowAll: () => {},
+  here: { pathname: "/moves/waivers", search: "" },
+  stashFilter: "all" as const,
+  onStashFilter: () => {},
 };
 
 describe("WaiversView", () => {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { type ApiState, readyOr } from "@/api/envelope";
 import { Pair } from "@/components/Pair";
 import type { ScoreboardRow } from "@/lib/scoreboard";
 import { CloseCalls } from "./CloseCalls";
@@ -15,6 +16,7 @@ import {
   headline,
   lineupsDiffer,
   noProjectionsText,
+  optionFor,
   rowsFor,
   sleeperKnown,
   splitLineup,
@@ -22,23 +24,21 @@ import {
 
 type Props = {
   base: LineupRow[];
-  odds: WinProbability | null;
+  /** The win probabilities; until they are ready the lineup route's own rows show, with a line saying why. */
+  odds: ApiState<WinProbability>;
   week: number;
   board?: ScoreboardRow[] | null;
-  /** Win probabilities are still running: a status line says so. */
-  simulating?: boolean;
-  /** Why the win probabilities did not load, or null: an alert line says so. */
-  oddsError?: string | null;
 };
 
 /** My team › Lineup: the lineup's numbers, the close calls and Start and Bench side by side; while games are left, the
  * other ways to pick. */
-export function LineupView({ base, odds, week, board = null, simulating = false, oddsError = null }: Props) {
+export function LineupView({ base, odds: oddsState, week, board = null }: Props) {
   // a manual pick belongs to the label it was made under: when the label flips, the default returns
   const [picked, setPicked] = useState<{ key: ObjectiveKey; under: ObjectiveKey } | null>(null);
   if (base.length === 0) {
     return <p className="py-6 text-body text-muted">{noProjectionsText(week)}</p>;
   }
+  const odds = readyOr(oddsState);
   const hasOdds = odds !== null && odds.options.length > 0;
   const chosen = hasOdds && lineupsDiffer(odds.comparison) && picked?.under === RECOMMENDED_OBJECTIVE ? picked.key : null;
   const objective = chosen ?? RECOMMENDED_OBJECTIVE;
@@ -54,10 +54,9 @@ export function LineupView({ base, odds, week, board = null, simulating = false,
   return (
     <div>
       <LineupStats
-        simulating={simulating && !final}
-        oddsError={final ? null : oddsError}
+        odds={oddsState}
         final={final}
-        option={odds?.options.find((o) => o.option === OPTION_OF[objective])}
+        option={optionFor(odds, OPTION_OF[objective])}
         win={hasOdds ? h.win : null}
         shown={h.shown}
         now={h.now}

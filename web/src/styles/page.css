@@ -1,0 +1,173 @@
+/* The page's one key panel, holding the thing to act on: panel green under a 3 px Forest rule. Inside it, row rules
+   are panel-line and my row is white. */
+.key-panel {
+  background: var(--lf-panel);
+  border: 1px solid var(--lf-panel-line);
+  border-top: 3px solid var(--lf-forest);
+  border-radius: 10px;
+  padding: 22px 26px;
+}
+.key-panel .border-track {
+  border-color: var(--lf-panel-line);
+}
+@media (max-width: 767px) {
+  .key-panel {
+    padding: 16px;
+  }
+}
+
+/* My row: the mine tint, semibold, and a 3 px Forest bar out in the left margin. Box shadows, so the layout does not
+   shift; in a table the cells carry them (1 px covers the seam between cells). */
+.mine-row {
+  --mine-bg: var(--lf-mine);
+  --mine-bleed: 12px;
+  font-weight: 600;
+}
+.key-panel .mine-row {
+  --mine-bg: var(--lf-surface);
+}
+.mine-row:not(tr),
+tr.mine-row > * {
+  background: var(--mine-bg);
+}
+tr.mine-row > * {
+  box-shadow: 1px 0 0 var(--mine-bg);
+}
+tr.mine-row > :first-child {
+  box-shadow:
+    calc(-1 * var(--mine-bleed)) 0 0 var(--mine-bg),
+    calc(-1 * var(--mine-bleed) - 3px) 0 0 var(--lf-forest),
+    1px 0 0 var(--mine-bg);
+}
+tr.mine-row > :last-child {
+  box-shadow: var(--mine-bleed) 0 0 var(--mine-bg);
+}
+.mine-row:not(tr),
+tr.mine-row > :only-child {
+  box-shadow:
+    calc(-1 * var(--mine-bleed)) 0 0 var(--mine-bg),
+    calc(-1 * var(--mine-bleed) - 3px) 0 0 var(--lf-forest),
+    var(--mine-bleed) 0 0 var(--mine-bg);
+}
+/* the phone page pad is 12 px, so the bar sits in it rather than past the screen edge */
+@media (max-width: 767px) {
+  .mine-row {
+    --mine-bleed: 9px;
+  }
+}
+
+@layer components {
+  /* Page parts (Section, Pair): 40 px apart; two open parts in a row also get a 1 px rule with 36 px under it (28 and
+     24 on phones). No rule on the first part, on a key panel or on the part right after one. `:where` keeps these at
+     the specificity the Pair reset below overrides. */
+  .page-part ~ .page-part {
+    margin-top: 40px;
+  }
+  .page-part ~ .page-part:where(:not(.key-panel, .key-panel + *)) {
+    border-top: 1px solid var(--lf-rule);
+    padding-top: 36px;
+  }
+  @media (max-width: 767px) {
+    .page-part ~ .page-part {
+      margin-top: 28px;
+    }
+    .page-part ~ .page-part:where(:not(.key-panel, .key-panel + *)) {
+      padding-top: 24px;
+    }
+  }
+
+  /* Pair: two parts side by side, 56 px apart, from md up; stacked below md with a rule and 24 px between. */
+  .page-pair {
+    display: grid;
+    align-items: start;
+  }
+  .page-pair > *,
+  .page-pair > .page-part {
+    min-width: 0;
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+  @media (min-width: 768px) {
+    .page-pair {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 56px;
+    }
+  }
+  @media (max-width: 767px) {
+    .page-pair > :not(:first-child) {
+      margin-top: 24px;
+      border-top: 1px solid var(--lf-rule);
+      padding-top: 24px;
+    }
+  }
+
+  /* Stat strip: items split by 1 px rules, in one row from md up; a 2x2 grid on phones and inside a pair. */
+  .stat-strip {
+    --strip-line: var(--lf-rule);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+  }
+  .key-panel .stat-strip {
+    --strip-line: var(--lf-panel-line);
+  }
+  .stat-strip > * {
+    min-width: 0;
+    border-left: 1px solid var(--strip-line);
+    padding-left: 14px;
+  }
+  .stat-strip > :nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  @media (min-width: 768px) {
+    .stat-strip {
+      row-gap: 20px;
+    }
+    .stat-strip > * {
+      padding-inline: 32px;
+    }
+    .stat-strip:not(.page-pair *) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .stat-strip:not(.page-pair *) > * {
+      border-left: 1px solid var(--strip-line);
+      padding-left: 32px;
+    }
+    .stat-strip:not(.page-pair *) > :first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+  }
+
+  /* Panel split: a key panel's halves side by side from md up, equal unless the panel sets its columns, with one 26 px
+     gutter each side of a 1 px panel-line rule; stacked below md with the rule and 16 px between. */
+  .panel-split {
+    display: grid;
+  }
+  .panel-split > * {
+    min-width: 0;
+  }
+  @media (max-width: 767px) {
+    .panel-split > :not(:first-child) {
+      margin-top: 16px;
+      border-top: 1px solid var(--lf-panel-line);
+      padding-top: 16px;
+    }
+  }
+  @media (min-width: 768px) {
+    .panel-split {
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+    }
+    .panel-split > :not(:last-child) {
+      padding-right: 26px;
+    }
+    .panel-split > :not(:first-child) {
+      border-left: 1px solid var(--lf-panel-line);
+      padding-left: 26px;
+    }
+  }
+}

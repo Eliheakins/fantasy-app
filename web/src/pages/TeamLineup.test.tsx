@@ -60,7 +60,9 @@ describe("Lineup page", () => {
     unmount();
     oddsState = { kind: "running", startedAt: null };
     show();
-    expect(within(numbers()).getByRole("status")).toHaveTextContent(/still being simulated/);
+    expect(within(numbers()).getByRole("status")).toHaveTextContent(
+      "Win chances are still being simulated. Showing expected points for now.",
+    );
   });
   test("says the win chances did not load when the simulation fails", () => {
     lineupState = twoPlayers;

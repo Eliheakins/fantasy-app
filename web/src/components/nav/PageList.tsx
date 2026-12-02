@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { useNavTo } from "@/components/nav/links";
 import { Button } from "@/components/ui/button";
 import { rowRuleClass } from "@/components/ui/styles";
@@ -15,8 +15,7 @@ export function PageList() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const to = useNavTo();
-  const here = pagePath(pathname);
-  const label = tabOf(pathname)?.label ?? (EXTRA_TITLES as Readonly<Record<string, string>>)[here] ?? "Menu";
+  const label = tabOf(pathname)?.label ?? (EXTRA_TITLES as Readonly<Record<string, string>>)[pagePath(pathname)] ?? "Menu";
   const trigger = (
     <Button variant="bare" className="min-h-[44px] min-w-0 flex-1 justify-start gap-1 rounded-md px-1 text-heading font-semibold">
       <span className="truncate">{label}</span> <span className="sr-only">pages</span>
@@ -33,24 +32,20 @@ export function PageList() {
               {tab}
             </p>
             <ul aria-label={tab} className="mt-1 ml-[26px] flex flex-wrap gap-1.5">
-              {subs.map((sub) => {
-                const current = sub.path === here;
-                return (
-                  <li key={sub.path}>
-                    <Link
-                      to={to(sub.path)}
-                      onClick={() => setOpen(false)}
-                      aria-current={current ? "page" : undefined}
-                      className={cn(
-                        PILL,
-                        current ? "border-forest bg-forest font-semibold text-white" : "border-panel-line bg-surface text-ink",
-                      )}
-                    >
-                      {sub.label}
-                    </Link>
-                  </li>
-                );
-              })}
+              {subs.map((sub) => (
+                <li key={sub.path}>
+                  <NavLink
+                    to={to(sub.path)}
+                    end={sub === subs[0]} // the tab's root, which its other pages share (SubTabs)
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      cn(PILL, isActive ? "border-forest bg-forest font-semibold text-white" : "border-panel-line bg-surface text-ink")
+                    }
+                  >
+                    {sub.label}
+                  </NavLink>
+                </li>
+              ))}
             </ul>
           </div>
         ))}

@@ -116,7 +116,7 @@ describe("desktop header", () => {
     stubShell(ADMIN_ME);
     renderAt("/team");
 
-    expect(await screen.findByRole("link", { name: "1 warning" })).toHaveAttribute("href", "/admin#warnings");
+    expect(await screen.findByRole("link", { name: "1 warning" })).toHaveAttribute("href", "/admin");
     expect(screen.queryByRole("button", { name: /^\d+ warning|details|notice/i })).toBeNull();
   });
 
@@ -240,6 +240,40 @@ describe("phone header", () => {
     expect(screen.getByTestId("where")).toHaveTextContent("/league/odds");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.getByRole("button", { name: "League pages" })).toHaveFocus();
+  });
+
+  it("closes the page list on Escape and returns focus to the tab name", async () => {
+    renderAt("/team/lineup");
+
+    const opener = screen.getByRole("button", { name: "My team pages" });
+    await userEvent.click(opener);
+    await screen.findByRole("dialog", { name: "Go to" });
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(opener).toHaveFocus();
+  });
+
+  it("closes the league sheet on Escape and returns focus to the league chip", async () => {
+    renderAt("/team");
+
+    const opener = await screen.findByRole("button", { name: /^Colgate Fantasy Football, league settings/ });
+    await userEvent.click(opener);
+    await screen.findByRole("dialog", { name: "Viewing" });
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(opener).toHaveFocus();
+  });
+
+  it("names the page list Admin on /admin, a titled route outside the tabs", () => {
+    renderAt("/admin");
+    expect(screen.getByRole("button", { name: "Admin pages" })).toBeInTheDocument();
+  });
+
+  it("names the page list Menu on a route with no title", () => {
+    renderAt("/somewhere-else");
+    expect(screen.getByRole("button", { name: "Menu pages" })).toBeInTheDocument();
   });
 
   it("opens league, team, week and, for the admin, a warnings link from the league chip", async () => {

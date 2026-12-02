@@ -1,16 +1,16 @@
 import { PageHeader } from "@/components/PageHeader";
 import { LeagueTables } from "@/features/season/league/LeagueTables";
 import { leagueTableOf } from "@/features/season/league/logic";
-import { useSearchParam } from "@/lib/useSearchParam";
+import { useEnumParam } from "@/lib/useSearchParam";
 
 /** League › Tables: six league tables behind one segmented control; the table shown is `?table=` (power rankings when
  * absent). */
 export default function LeagueTablesPage() {
-  const [raw, setTable] = useSearchParam("table");
+  const [table, setTable] = useEnumParam("table", leagueTableOf, "power");
   return (
     <div>
       <PageHeader visuallyHidden title="League tables" />
-      <LeagueTables table={leagueTableOf(raw)} onTable={(next) => setTable(next === "power" ? null : next)} />
+      <LeagueTables table={table} onTable={setTable} />
     </div>
   );
 }

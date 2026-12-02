@@ -19,3 +19,11 @@ export function useSearchParam(key: string): [string | null, (next: string | nul
   );
   return [params.get(key), set];
 }
+
+/** A search param with a fixed set of values: `parse` maps the raw value (null when absent) to one, and the setter
+ * writes null for `fallback`, so the default leaves the URL clean. */
+export function useEnumParam<T extends string>(key: string, parse: (raw: string | null) => T, fallback: T): [T, (next: T) => void] {
+  const [raw, setRaw] = useSearchParam(key);
+  const set = useCallback((next: T) => setRaw(next === fallback ? null : next), [fallback, setRaw]);
+  return [parse(raw), set];
+}

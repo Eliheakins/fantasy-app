@@ -56,10 +56,7 @@ function LeagueSummary({ league, live, intervalMs }: Props) {
   const { setLeague } = useLeague();
   const name = leagueName(league);
   return (
-    <article
-      aria-labelledby={id}
-      className="flex min-w-0 flex-col gap-4 border-panel-line not-first:max-md:mt-4 not-first:max-md:border-t not-first:max-md:pt-4 md:first:pr-[26px] md:not-first:border-l md:not-first:pl-[26px]"
-    >
+    <article aria-labelledby={id} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5 md:flex-row md:items-start md:justify-between md:gap-3">
         <div className="min-w-0">
           <h2 id={id} className={sectionHeadingClass}>
@@ -93,7 +90,7 @@ export function LeagueSummaries() {
           list.length === 0 ? (
             <p className="text-body text-muted">{NO_LEAGUES_TEXT}</p>
           ) : (
-            <div className="grid md:auto-cols-fr md:grid-flow-col">
+            <div className="panel-split">
               {list.map((l) => (
                 <LeagueSummary key={l.league_key} league={l} live={live} intervalMs={intervalMs} />
               ))}

@@ -1,11 +1,20 @@
 import type { ReactNode } from "react";
+import type { ApiState } from "@/api/envelope";
 import type { ScoreboardRow } from "@/lib/scoreboard";
 import { Explain, ExplainDelta, NOISE_PERCENT, formatNumber, formatPercent } from "@/viz";
 import { OPTION_OF, RECOMMENDED_OBJECTIVE, startAnswer, weekOverText } from "./calls";
 import { SLEEPER_WIN_WHY, winChanceWhy } from "./explain";
-import { type LineupRow, type WinProbability, headline, noProjectionsText, rowsFor, sleeperKnown } from "./logic";
-
-type Option = WinProbability["options"][number];
+import {
+  type LineupRow,
+  type Option,
+  SLEEPER_NOW_OPTION,
+  type WinProbability,
+  headline,
+  noProjectionsText,
+  optionFor,
+  rowsFor,
+  sleeperKnown,
+} from "./logic";
 
 /** `shown` is the team total with K and DEF; without the simulation it is the skill slots only. */
 function Answer({
@@ -49,6 +58,19 @@ function Answer({
 
 export type LineupHeadline = { title: string; answer: ReactNode };
 
+/** The headline before the lineup is in: say what the lineup state is instead of a loading line. */
+export function pendingHeadline(lineup: ApiState<LineupRow[]>): LineupHeadline {
+  const answer =
+    lineup.kind === "error"
+      ? `The lineup did not load: ${lineup.error.message}`
+      : lineup.kind === "no_data"
+        ? lineup.message
+        : lineup.kind === "running"
+          ? "Working out your lineup…"
+          : "Reading your lineup…";
+  return { title: "My team", answer };
+}
+
 /** My team's answer: who to start (or the week's result once it is final), with the projection and the chance to win
  * under it. Always the recommended objective. */
 export function lineupHeadline(
@@ -64,8 +86,8 @@ export function lineupHeadline(
   if (base.length === 0) return { title: "Your lineup", answer: noProjectionsText(week) };
   const rows = rowsFor(base, odds, RECOMMENDED_OBJECTIVE);
   const h = headline(rows, odds?.summaries[RECOMMENDED_OBJECTIVE]);
-  const option = odds?.options.find((o) => o.option === OPTION_OF[RECOMMENDED_OBJECTIVE]);
-  const sleeperWin = odds?.options.find((o) => o.option === "sleeper_now")?.win_prob ?? null;
+  const option = optionFor(odds, OPTION_OF[RECOMMENDED_OBJECTIVE]);
+  const sleeperWin = optionFor(odds, SLEEPER_NOW_OPTION)?.win_prob ?? null;
   return {
     title: startAnswer(rows, sleeperKnown(rows)),
     answer: (

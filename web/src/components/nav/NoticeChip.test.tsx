@@ -37,7 +37,7 @@ describe("NoticeChip", () => {
     stubFetch(STATUS, HEALTH, me);
     renderChip();
     const link = await chip("2 warnings");
-    expect(link).toHaveAttribute("href", "/admin#warnings");
+    expect(link).toHaveAttribute("href", "/admin");
     expect(link).toHaveClass("bg-warning-bg", "text-warning");
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByText(/Stale data/)).toBeNull();

@@ -55,39 +55,37 @@ const EMPTY: Record<StashFilter, string> = {
 
 export function StashSection({ state, filter, onFilter }: StashProps) {
   return (
-    <div id={STASH_ANCHOR} className="page-part">
-      <Section title="Stash for playoffs" caption={STASH_CAPTION}>
-        <ApiBoundary state={state}>
-          {(data) => {
-            const rows = filterStash(data.rows, filter);
-            return (
-              <>
-                {data.rows.length > 0 && (
-                  <RadioGroup
-                    look="capsule"
-                    label="Show"
-                    options={stashOptions(data.rows)}
-                    value={filter}
-                    onChange={onFilter}
-                    className="mb-3"
-                  />
-                )}
-                {rows.length === 0 ? (
-                  <p className="py-6 text-muted">{EMPTY[filter]}</p>
-                ) : (
-                  <ResponsiveTable
-                    caption="Injured players to stash"
-                    columns={COLUMNS}
-                    rows={rows}
-                    rowKey={(r) => r.gsis_id}
-                    isStrong={(r) => r.is_mine}
-                  />
-                )}
-              </>
-            );
-          }}
-        </ApiBoundary>
-      </Section>
-    </div>
+    <Section id={STASH_ANCHOR} title="Stash for playoffs" caption={STASH_CAPTION}>
+      <ApiBoundary state={state}>
+        {(data) => {
+          const rows = filterStash(data.rows, filter);
+          return (
+            <>
+              {data.rows.length > 0 && (
+                <RadioGroup
+                  look="capsule"
+                  label="Show"
+                  options={stashOptions(data.rows)}
+                  value={filter}
+                  onChange={onFilter}
+                  className="mb-3"
+                />
+              )}
+              {rows.length === 0 ? (
+                <p className="py-6 text-muted">{EMPTY[filter]}</p>
+              ) : (
+                <ResponsiveTable
+                  caption="Injured players to stash"
+                  columns={COLUMNS}
+                  rows={rows}
+                  rowKey={(r) => r.gsis_id}
+                  isStrong={(r) => r.is_mine}
+                />
+              )}
+            </>
+          );
+        }}
+      </ApiBoundary>
+    </Section>
   );
 }

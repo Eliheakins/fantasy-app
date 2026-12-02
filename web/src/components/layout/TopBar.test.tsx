@@ -1,5 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Link } from "react-router";
 import { TopBar } from "./TopBar";
 import { HEALTH, ME, STATUS_FINE, okReply, stubApi } from "@/test/fakeApi";
 import { renderWithProviders } from "@/test/render";
@@ -65,6 +66,28 @@ describe("TopBar Ask box", () => {
   });
 });
 
+describe("TopBar team select", () => {
+  const query = () => new URLSearchParams(screen.getByTestId("where").textContent?.split("?")[1]);
+
+  it("writes another team's id to ?team=", async () => {
+    renderBar("/team/lineup?league=a");
+    const select = screen.getByRole("combobox", { name: "View team" });
+    await waitFor(() => expect(select).toBeEnabled());
+    await userEvent.click(select);
+    await userEvent.click(await screen.findByRole("option", { name: "Theirs" }));
+    expect(query().get("team")).toBe("2");
+  });
+
+  it("clears ?team= when you choose your own team", async () => {
+    renderBar("/team/lineup?league=a&team=2");
+    const select = screen.getByRole("combobox", { name: "View team" });
+    await waitFor(() => expect(select).toBeEnabled());
+    await userEvent.click(select);
+    await userEvent.click(await screen.findByRole("option", { name: /Mine/ }));
+    expect(query().has("team")).toBe(false);
+  });
+});
+
 describe("TopBar week select", () => {
   it("writes ?week= when a week is chosen", async () => {
     renderBar("/team/lineup?league=a");
@@ -108,6 +131,23 @@ describe("TopBar week select", () => {
     await userEvent.click(select);
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(screen.getByTestId("where").textContent).toBe(`${path}?league=a`);
+  });
+
+  it("does not open later when it was clicked while unavailable and the reader then goes to a week page", async () => {
+    renderWithProviders(
+      <>
+        <TopBar />
+        <Link to="/team/lineup?league=a">Lineup</Link>
+        <Where />
+      </>,
+      { route: "/league?league=a", league: true, team: true },
+    );
+    const select = screen.getByRole("combobox", { name: "Choose week" });
+    await waitFor(() => expect(select).toBeEnabled());
+    await userEvent.click(select);
+    await userEvent.click(screen.getByRole("link", { name: "Lineup" }));
+    await waitFor(() => expect(select).not.toHaveAttribute("aria-disabled"));
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 });
 

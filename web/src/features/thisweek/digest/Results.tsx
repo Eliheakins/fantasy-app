@@ -67,11 +67,9 @@ function columns(max: number): Column<ProjectionMissRow>[] {
     {
       label: "Player",
       role: "primary",
+      // no name: the id as plain text
       render: (r) => (
-        <>
-          {r.full_name ? <PlayerLink gsisId={r.gsis_id} name={r.full_name} position={r.position} /> : r.gsis_id}{" "}
-          <span className="text-caption font-normal text-muted">{r.position}</span>
-        </>
+        <PlayerLink gsisId={r.full_name ? r.gsis_id : null} name={r.full_name ?? r.gsis_id} position={r.position} showPosition />
       ),
     },
     { label: "Points", numeric: true, render: (r) => formatNumber(r.points) },
