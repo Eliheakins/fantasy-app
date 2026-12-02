@@ -25,7 +25,7 @@ The player page `/players/:gsisId`, Ask, the model scorecard, My leagues and Adm
 - One Forest band, 88 px, sticky.
 - Top row, 40 px: league switch (a segmented pill, the selected league filled `chrome-accent`) and team picker on the left; week select, Ask field and, for the admin only, a warnings chip on the right.
 - Second row, 48 px, `chrome-tabs`: the five tabs, a divider, then the open tab's sub-tabs as chips (selected chip filled `chrome-accent`).
-- Removed: the 24 px team name, the "Updated" line (the footer shows data age) and the full-width amber notice bar. Data warnings (stale data, failed refresh steps, missing layers, players with no nflverse history) live on the Admin page under "Data warnings"; the admin's header chip ("N warnings") links there, and other users see no warnings.
+- Removed: the 24 px team name, the "Updated" line (the footer shows data age) and the full-width amber notice bar. Data warnings (stale data, failed refresh steps, missing layers, players with no nflverse history) live on the Admin page under "Data warnings"; the admin's header chip ("N warnings") counts the actionable warnings (not the unmatched players, which are almost always present) and links there; on phones the admin's league chip carries an amber dot when there are any. Other users see no warnings.
 - Switching league keeps the current page and sub-tab.
 
 ## Phone header (below 768 px)
@@ -48,13 +48,13 @@ The player page `/players/:gsisId`, Ask, the model scorecard, My leagues and Adm
 
 ## Per-page content
 
-- **Home > Overview:** both league summaries in one key panel (record, points for, final or live score, make playoffs, bye, title, expected wins, "Open league" link); To do, both leagues (compact rows, Copy summary in the heading); The week (7 days, today tinted, no notes).
-- **Home > Scores:** one scoreboard per league, side by side; winners bold; your game tinted.
+- **Home > Overview:** both league summaries in one key panel (record, points for, final or live score, make playoffs, bye, title, expected wins, "Open league" link); To do, both leagues (compact rows, Copy summary in the heading); The week (7 days, today tinted, no notes; the time notes and any waivers with no single day sit under "How this is calculated").
+- **Home > Scores:** one scoreboard per league, side by side; winners bold; your game tinted; Refresh scores in the header confirms with "Scores refreshed."
 - **My team > Overview:** headline is the lineup answer; Do this now is the key panel; Season odds (stat strip) paired with This week (one bar per team; bars only once the week is final).
 - **My team > Lineup:** stat strip (your lineup, Sleeper's, the difference); Start and Bench as a pair.
 - **My team > Weeks ahead:** one grid; Bye and Weak as chips; playoff weeks tinted.
 - **My team > Roster:** strong-or-thin stat strip; roster table without the "Usage worth" column.
-- **My team > Since last look:** stat strip (result, playoff odds and change, bench points left, luck) with the since-you-looked and next-lineup-action line; Against projection and Season odds change; Players to watch; Top waiver adds and Trade ideas.
+- **My team > Since last look:** stat strip (result, playoff odds and change, bench points left, luck) with the since-you-looked and next-lineup-action line; Against projection and Season odds change; Players to watch; Top waiver adds and Trade ideas. When you view another team, the "since you last looked" line is hidden (it describes your own team) and no visit is recorded.
 - **Adds & trades > Overview:** headline is the best move; Best 5 moves is the key panel, with links to Waivers and Trades.
 - **Adds & trades > Waivers:** Adds is the key panel (the constant title-odds error moves into the caption); Stash for playoffs with All, Free agents and Yours filters.
 - **Adds & trades > Streaming:** Defenses and Kickers as a pair, yours highlighted.
@@ -86,7 +86,7 @@ The player page `/players/:gsisId`, Ask, the model scorecard, My leagues and Adm
 10. Given a final week, then My team > Overview gives the result in the headline and only bars in This week.
 11. Given keyboard only, then every tab, sub-tab, switch, sheet and page-list item is reachable with a visible focus ring.
 12. Given an old link (`/lineup`, `/moves`, `/moves?view=trades`, `/season`, `/players`, `/waivers`, `/trades`, `/outlook`, `/scoreboard`, `/digest`), when you open it, then it lands on the matching new page with its query kept (`/players`, once "Your players", opens My team > Roster).
-13. Given a non-admin user, then no data warning shows anywhere; given the admin, the header chip counts the warnings and links to the Admin page's "Data warnings".
+13. Given a non-admin user, then no data warning shows anywhere; given the admin, the header chip counts the actionable warnings and links to the Admin page, whose "Data warnings" section also lists the unmatched players.
 
 ## Open questions
 

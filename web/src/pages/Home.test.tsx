@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
 import { row } from "@/lib/scoreboardFixtures";
@@ -205,11 +206,14 @@ describe("the week strip", () => {
     expect(await screen.findByText("The week calendar did not load, so deadlines are not shown: boom")).toHaveAttribute("role", "alert");
   });
 
-  it("shows the leagues it could not place on a day without opening the method note", async () => {
+  it("keeps the leagues it could not place on a day inside the method note", async () => {
     routes["/api/week-calendar"] = ok({ ...calendar, waivers: [calendar.waivers[0], { ...calendar.waivers[1], daily: true }] });
     renderHome();
-    expect(await screen.findByText(/Not available: Beta: daily waivers, no single clear day/)).toBeInTheDocument();
-    expect(within(week()).getByRole("button", { name: "How this is calculated" })).toHaveAttribute("aria-expanded", "false");
+    await within(week()).findByRole("region", { name: "Days of the week" });
+    const method = within(week()).getByRole("button", { name: "How this is calculated" });
+    expect(screen.queryByText(/Not available: Beta/)).not.toBeInTheDocument();
+    await userEvent.click(method);
+    expect(screen.getByText(/Not available: Beta: daily waivers, no single clear day/)).toBeInTheDocument();
   });
 });
 

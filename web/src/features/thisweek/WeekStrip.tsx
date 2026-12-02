@@ -32,7 +32,6 @@ function Day({ d }: { d: StripDay }) {
 }
 
 function Days({ calendar, now }: { calendar: WeekCalendar; now: Date }) {
-  const unplaced = unplacedWaivers(calendar);
   return (
     <>
       <ScrollRegion label="Days of the week" bleed>
@@ -42,7 +41,6 @@ function Days({ calendar, now }: { calendar: WeekCalendar; now: Date }) {
           ))}
         </ol>
       </ScrollRegion>
-      {unplaced.length > 0 && <p className="measure mt-2 text-caption text-muted">Not available: {unplaced.join("; ")}.</p>}
       {stripNotes(now, calendar).map((n) => (
         <p key={n} role="status" className={cn(alertLineClass, "measure mt-2")}>
           {n}
@@ -54,11 +52,17 @@ function Days({ calendar, now }: { calendar: WeekCalendar; now: Date }) {
 
 type Props = { state: ApiState<WeekCalendar>; now: Date };
 
+/** The method note, plus the waivers that have no single day (they stay out of the strip, which shows no notes). */
+function methodNote(state: ApiState<WeekCalendar>): string {
+  const unplaced = state.kind === "ready" ? unplacedWaivers(state.data) : [];
+  return unplaced.length > 0 ? `${METHOD} Not available: ${unplaced.join("; ")}.` : METHOD;
+}
+
 /** "The week", Tuesday to Monday: today tinted, waiver clears, the injury report and kickoffs. Scrolls sideways on phones;
- * the notes on times sit under "How this is calculated", the waivers it cannot place on a day under the strip. */
+ * the notes on times and the waivers it cannot place on a day sit under "How this is calculated". */
 export function WeekStrip({ state, now }: Props) {
   return (
-    <Section title="The week" howCalculated={METHOD}>
+    <Section title="The week" howCalculated={methodNote(state)}>
       <StateLine state={state} what="the week calendar" detail=", so deadlines are not shown">
         {(calendar) => <Days calendar={calendar} now={now} />}
       </StateLine>
