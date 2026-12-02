@@ -18,12 +18,14 @@ import RedeemInvite from "@/pages/RedeemInvite";
 const Admin = lazy(() => import("@/pages/Admin"));
 const Ask = lazy(() => import("@/pages/Ask"));
 const Explore = lazy(() => import("@/pages/Explore"));
+const Home = lazy(() => import("@/pages/Home"));
 const Lineup = lazy(() => import("@/pages/Lineup"));
 const Moves = lazy(() => import("@/pages/Moves"));
 const Player = lazy(() => import("@/pages/Player"));
 const Players = lazy(() => import("@/pages/Players"));
 const PlayersCompare = lazy(() => import("@/pages/PlayersCompare"));
 const Scorecard = lazy(() => import("@/pages/Scorecard"));
+const Scores = lazy(() => import("@/pages/Scores"));
 const Season = lazy(() => import("@/pages/Season"));
 const ThisWeek = lazy(() => import("@/pages/ThisWeek"));
 const WelcomeDialog = lazy(() => import("@/features/leagues/WelcomeDialog").then((m) => ({ default: m.WelcomeDialog })));
@@ -31,8 +33,8 @@ const WelcomeDialog = lazy(() => import("@/features/leagues/WelcomeDialog").then
 // Each map is keyed by nav.ts paths, so tsc fails when a page is missing here or a path is not in nav.ts.
 /** Every tab page. Add a page here and in nav.ts. Several still mount today's page until their own page lands. */
 const PAGES: Record<PagePath, ReactNode> = {
-  "/": <ThisWeek />,
-  "/scores": <ThisWeek />,
+  "/": <Home />,
+  "/scores": <Scores />,
   "/team": <Lineup />,
   "/team/lineup": <Lineup />,
   "/team/weeks": <Lineup />,

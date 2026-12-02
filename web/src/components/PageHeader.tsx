@@ -13,20 +13,30 @@ type Props = {
   answer?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  /** A sub-tab that opens directly on its first section: the h1 is there for screen readers and focus only. */
+  visuallyHidden?: boolean;
 };
 
-/** The page's one h1, with the same weight, size and spacing everywhere. Focus lands here on navigation. */
-export function PageHeader({ title, eyebrow, answer, subtitle, actions }: Props) {
+/** The page's one h1, with the same weight, size (the 28/36 display face) and spacing everywhere. Focus lands here on
+ * navigation. */
+export function PageHeader({ title, eyebrow, answer, subtitle, actions, visuallyHidden = false }: Props) {
+  if (visuallyHidden) {
+    return (
+      <h1 id={PAGE_HEADING_ID} tabIndex={-1} className="sr-only">
+        {title}
+      </h1>
+    );
+  }
   return (
     <div className="mb-8">
       {eyebrow && <p className={cn("mb-1", eyebrowClass)}>{eyebrow}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id={PAGE_HEADING_ID} tabIndex={-1} className="text-h1 font-semibold text-ink outline-none">
+        <h1 id={PAGE_HEADING_ID} tabIndex={-1} className="text-display font-semibold text-ink outline-none">
           {title}
         </h1>
         {actions}
       </div>
-      {answer && <p className="measure mt-2 text-heading text-label">{answer}</p>}
+      {answer && <p className="measure mt-1 text-body text-label">{answer}</p>}
       {subtitle && <p className="measure mt-1 text-caption text-muted">{subtitle}</p>}
     </div>
   );

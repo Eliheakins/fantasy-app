@@ -1,20 +1,20 @@
 import type { League } from "@/api/types";
+import { row } from "@/lib/scoreboardFixtures";
 import {
   actionPoints,
   actionShare,
+  myMatchupScore,
   myOdds,
-  myRange,
-  opponentRange,
-  recordLine,
   oddsPercent,
+  oddsStats,
   actionSentence,
+  teamLine,
   worthActing,
-  splitRoster,
-  winChance,
   type WinProbability,
 } from "./logic";
 
 const league = {
+  team_name: "Lisan",
   wins: 4,
   losses: 2,
   ties: 0,
@@ -23,28 +23,28 @@ const league = {
   current_week: 7,
 } as League;
 const option = (o: string, win_prob: number, share_better = 0.5) =>
-  ({
-    option: o,
-    win_prob,
-    share_better,
-    floor: 90,
-    median: 110,
-    ceiling: 130,
-    opp_floor: 80,
-    opp_median: 100,
-    opp_ceiling: 120,
-  }) as WinProbability["options"][number];
+  ({ option: o, win_prob, share_better }) as WinProbability["options"][number];
 const wp = { options: [option("max_points", 0.62), option("win_prob", 0.7, 0.8)] } as WinProbability;
 
 describe("home logic", () => {
-  it("builds the record line with Streamlit's fallbacks", () => {
-    expect(recordLine(league)).toBe("4-2 · 854.7 PF · week 7");
-    expect(recordLine({ ...league, wins: null, points_for: null, current_week: null })).toBe("no record yet · no PF · week unknown");
+  it("builds the team line with fallbacks", () => {
+    expect(teamLine(league)).toBe("Lisan · 4-2 · 854.7 points for");
+    expect(teamLine({ ...league, team_name: null, wins: null, points_for: null })).toBe("no record yet · no points yet");
   });
   it("shows odds as whole percents, one decimal under 10%", () => {
     expect(oddsPercent(0.1234)).toBe("12%");
     expect(oddsPercent(0.079)).toBe("7.9%");
     expect(oddsPercent(null)).toBe("–");
+  });
+  it("gives the four season odds in order, with dashes when my row is missing", () => {
+    const mine = { is_me: true, p_playoffs: 0.71, p_bye: 0.2, p_title: 0.063, exp_wins: 9.44 } as never;
+    expect(oddsStats(mine).map((s) => `${s.label} ${s.value}`)).toEqual([
+      "Make playoffs 71%",
+      "First-round bye 20%",
+      "Win the title 6.3%",
+      "Expected wins 9.4",
+    ]);
+    expect(oddsStats(null).map((s) => s.value)).toEqual(["–", "–", "–", "–"]);
   });
   it("strips the confidence word and the point gain from an action sentence", () => {
     expect(actionSentence("Lean: start A over B (98.6% vs 98.3% to win)")).toBe("start A over B (98.6% vs 98.3% to win)");
@@ -58,17 +58,8 @@ describe("home logic", () => {
     expect(worthActing({ kind: "Waiver", text: "Add X: +0.2 points", delta_points: 0.2 }, null)).toBe(false);
     expect(worthActing({ kind: "Waiver", text: "Add X: +2.9 points", delta_points: 2.9 }, null)).toBe(true);
   });
-  it("splits starters from bench", () => {
-    const r = [{ is_starter: true }, { is_starter: false }] as never;
-    expect(splitRoster(r).bench).toHaveLength(1);
-  });
-  it("picks my row and the max-points option", () => {
+  it("picks my row", () => {
     expect(myOdds([{ is_me: false }, { is_me: true, team_name: "x" }] as never)?.team_name).toBe("x");
-    expect(winChance(wp)).toBe(0.62);
-    expect(myRange(wp)).toEqual({ p10: 90, p50: 110, p90: 130 });
-    expect(opponentRange(wp)).toEqual({ p10: 80, p50: 100, p90: 120 });
-    expect(opponentRange({ options: [] } as never)).toBeNull();
-    expect(winChance({ options: [] } as never)).toBeNull();
   });
   it("reads the gain out of action text", () => {
     expect(actionPoints("Start A over B (+4.1 points)")).toBe(4.1);
@@ -78,5 +69,27 @@ describe("home logic", () => {
   it("gives confidence only to the win-probability action", () => {
     expect(actionShare({ kind: "Win probability", text: "" }, wp)).toBe(0.8);
     expect(actionShare({ kind: "Lineup", text: "" }, wp)).toBeNull();
+  });
+});
+
+describe("myMatchupScore", () => {
+  const me = { team_name: "Lisan", is_me: true, points: 119.8, projected: 130 };
+  const them = { team_name: "Seals", points: 188.1, projected: 120 };
+  it("reads my final score, the opponent and the outcome, my side first whichever side I am on", () => {
+    expect(myMatchupScore([row(them, me, { status: "Final" })])).toEqual({
+      status: "Final",
+      me: 119.8,
+      them: 188.1,
+      opponent: "Seals",
+      outcome: "Lost",
+    });
+  });
+  it("gives points so far while live and projections before kickoff, with no outcome", () => {
+    expect(myMatchupScore([row(me, them, { status: "Live" })])).toMatchObject({ me: 119.8, them: 188.1, outcome: null });
+    expect(myMatchupScore([row(me, them, { status: "Not started" })])).toMatchObject({ me: 130, them: 120, outcome: null });
+  });
+  it("is null without my matchup", () => {
+    expect(myMatchupScore([row(them, { ...them, team_name: "Other" })])).toBeNull();
+    expect(myMatchupScore([])).toBeNull();
   });
 });

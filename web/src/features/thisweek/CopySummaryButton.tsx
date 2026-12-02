@@ -46,20 +46,23 @@ export function CopySummaryButton({ todos, pending }: { todos: readonly Todo[]; 
 
   const disabled = pending || leagues.kind !== "ready" || digests.some(isPending);
   return (
-    <div className="mt-4">
+    <div className="flex flex-col items-start gap-1 md:items-end">
       <Button
+        variant="outline"
+        size="sm"
         disabled={disabled}
         onClick={() => void copyText(text).then((ok) => setState(ok ? "copied" : "failed"))}
-        className="w-full sm:w-auto"
       >
         Copy summary
       </Button>
-      <p role="status" className="mt-2 min-h-5 text-caption text-label">
+      <p role="status" className="text-caption text-label">
         {disabled && "Waiting for your to-dos to load."}
         {!disabled && state === "copied" && `Copied ${lineCount} lines.`}
         {!disabled && state === "failed" && "Could not copy. The text is selected."}
       </p>
-      {state === "failed" && <Textarea ref={box} readOnly aria-label="Weekly summary" value={text} rows={lineCount} />}
+      {state === "failed" && (
+        <Textarea ref={box} readOnly aria-label="Weekly summary" value={text} rows={lineCount} className="w-80 max-w-full" />
+      )}
     </div>
   );
 }

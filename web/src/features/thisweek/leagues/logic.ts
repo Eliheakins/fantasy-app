@@ -1,28 +1,18 @@
 import type { components } from "@/api/schema";
 import type { League } from "@/api/types";
-import type { TeamRow } from "@/lib/teamContext";
+import { type ScoreboardRow, isMine, orderedSides } from "@/lib/scoreboard";
 import { confidenceFromShare, formatNumber, formatPercent } from "@/viz";
 
 type Schemas = components["schemas"];
 export type SeasonOdds = Schemas["SeasonOddsRow"];
-export type LiveScore = Schemas["LiveScoreRow"];
-export type RosterRow = Schemas["RosterRow"];
 export type ActionRow = Schemas["ActionRow"];
 export type WinProbability = Schemas["WinProbabilityData"];
 
-/** "Colgate 5-2 · 801.3 PF · week 7": with fallbacks for missing fields. */
-export function recordLine(l: League): string {
+/** "Lisan · 4-5 · 1272.9 points for": the team, its record and points for, with fallbacks for missing fields. */
+export function teamLine(l: League): string {
   const record = l.wins == null || l.losses == null ? "no record yet" : l.record;
-  const pf = l.points_for == null ? "no" : l.points_for.toFixed(1);
-  const week = l.current_week == null ? "unknown" : l.current_week;
-  return `${record} · ${pf} PF · week ${week}`;
-}
-
-/** The league card for the team being viewed: its name and record in place of mine. */
-export function asViewedTeam(l: League, viewed: TeamRow | null): League {
-  if (viewed === null) return l;
-  const { team_name, wins, losses, ties, points_for, record } = viewed;
-  return { ...l, team_name, wins, losses, ties, points_for, record };
+  const pf = l.points_for == null ? "no points yet" : `${l.points_for.toFixed(1)} points for`;
+  return [l.team_name, record, pf].filter(Boolean).join(" · ");
 }
 
 const DECIMAL_BELOW = 0.1;
@@ -37,22 +27,33 @@ export function myOdds(rows: readonly SeasonOdds[]): SeasonOdds | null {
   return rows.find((r) => r.is_me) ?? null;
 }
 
-const maxPointsOption = (data: WinProbability) => data.options.find((o) => o.option === "max_points");
-
-export function winChance(data: WinProbability): number | null {
-  return maxPointsOption(data)?.win_prob ?? null;
+/** The four season odds every summary shows, in order; dashes when my row is missing. */
+export function oddsStats(mine: SeasonOdds | null): { label: string; value: string }[] {
+  return [
+    { label: "Make playoffs", value: oddsPercent(mine?.p_playoffs) },
+    { label: "First-round bye", value: oddsPercent(mine?.p_bye) },
+    { label: "Win the title", value: oddsPercent(mine?.p_title) },
+    { label: "Expected wins", value: mine?.exp_wins == null ? "–" : formatNumber(mine.exp_wins) },
+  ];
 }
 
-/** Team-total range of my max-points lineup (held-out p10, median, p90). */
-export function myRange(data: WinProbability) {
-  const o = maxPointsOption(data);
-  return o ? { p10: o.floor, p50: o.median, p90: o.ceiling } : null;
-}
+export type MatchupScore = {
+  status: ScoreboardRow["status"];
+  me: number;
+  them: number;
+  opponent: string;
+  /** Set once the matchup is final. */
+  outcome: "Won" | "Lost" | "Tied" | null;
+};
 
-/** Opponent team-total range; the same on every option row, so read the max-points one. */
-export function opponentRange(data: WinProbability) {
-  const o = maxPointsOption(data);
-  return o ? { p10: o.opp_floor, p50: o.opp_median, p90: o.opp_ceiling } : null;
+/** My matchup's score: final or live points, the projections before kickoff; null when I have no matchup this week. */
+export function myMatchupScore(rows: readonly ScoreboardRow[]): MatchupScore | null {
+  const row = rows.find(isMine);
+  if (!row) return null;
+  const [me, them] = orderedSides(row);
+  const value = (s: typeof me): number => (row.status === "Not started" ? s.projected : s.points);
+  const outcome = row.status !== "Final" ? null : me.points > them.points ? "Won" : me.points < them.points ? "Lost" : "Tied";
+  return { status: row.status, me: value(me), them: value(them), opponent: them.team_name, outcome };
 }
 
 const POINTS_IN_TEXT = /([+-]\d+(?:\.\d+)?) points/;
@@ -68,12 +69,6 @@ export function actionShare(action: ActionRow, data: WinProbability | null): num
   if (action.kind !== "Win probability" || data === null) return null;
   return data.options.find((o) => o.option === "win_prob")?.share_better ?? null;
 }
-
-/** Points so far and projected final as separate pieces, so a line never breaks inside a number. */
-export const liveScoreParts = (r: LiveScore) => ({
-  so_far: formatNumber(r.points),
-  projected: formatNumber(r.projected_final, 0),
-});
 
 /** Below these an action is inside the noise: it is not worth a move. */
 const MIN_WIN_EDGE_POINTS = 0.5;
@@ -106,8 +101,4 @@ export function worthActing(a: ActionRow, share: number | null): boolean {
   if (edge !== null && Math.abs(edge) < MIN_WIN_EDGE_POINTS) return false;
   const gain = actionGain(a);
   return gain === null || edge !== null || Math.abs(gain) >= MIN_ACTION_POINTS;
-}
-
-export function splitRoster(rows: readonly RosterRow[]) {
-  return { starters: rows.filter((r) => r.is_starter), bench: rows.filter((r) => !r.is_starter) };
 }

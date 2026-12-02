@@ -13,6 +13,8 @@ vi.mock("@/pages/DevViz", () => ({
   },
 }));
 vi.mock("@/pages/Explore", async () => ({ default: (await import("@/test/stubPage")).stubPage("Explore") }));
+vi.mock("@/pages/Home", async () => ({ default: (await import("@/test/stubPage")).stubPage("Home") }));
+vi.mock("@/pages/Scores", async () => ({ default: (await import("@/test/stubPage")).stubPage("Scores") }));
 vi.mock("@/pages/Lineup", async () => ({ default: (await import("@/test/stubPage")).stubPage("Lineup") }));
 vi.mock("@/pages/Moves", async () => ({ default: (await import("@/test/stubPage")).stubPage("Moves") }));
 vi.mock("@/pages/Player", async () => ({ default: (await import("@/test/stubPage")).stubPage("Player") }));
@@ -110,8 +112,8 @@ describe("route config", () => {
   });
 
   it.each([
-    ["/", "ThisWeek"],
-    ["/scores", "ThisWeek"],
+    ["/", "Home"],
+    ["/scores", "Scores"],
     ["/team", "Lineup"],
     ["/team/lineup", "Lineup"],
     ["/team/weeks", "Lineup"],

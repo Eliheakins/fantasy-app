@@ -31,6 +31,19 @@ describe("PageHeader eyebrow and answer", () => {
     expect(screen.getByText(/Add Cook for/)).toBeInTheDocument();
   });
 
+  it("uses the 28/36 display size", () => {
+    render(<PageHeader title="Moves" />);
+    expect(screen.getByRole("heading", { level: 1 }).className).toContain("text-display");
+  });
+
+  it("a sub-tab's title is a visually hidden, focusable h1 with nothing else", () => {
+    const { container } = render(<PageHeader title="Lineup" visuallyHidden answer="no" />);
+    const h1 = screen.getByRole("heading", { level: 1, name: "Lineup" });
+    expect(h1.className).toBe("sr-only");
+    expect(h1).toHaveAttribute("tabindex", "-1");
+    expect(container.querySelectorAll("p")).toHaveLength(0);
+  });
+
   it("renders neither without props", () => {
     const { container } = render(<PageHeader title="Moves" />);
     expect(container.querySelectorAll("p")).toHaveLength(0);

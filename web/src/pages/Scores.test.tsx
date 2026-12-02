@@ -1,7 +1,9 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { row } from "@/lib/scoreboardFixtures";
-import { WeekScores } from "./WeekScores";
-import { stubRoutes } from "@/test/fakeApi";
+import { okReply, stubApi, stubRoutes } from "@/test/fakeApi";
+import { expectPageShape } from "@/test/pageShape";
+import Scores from "./Scores";
 import { renderWithProviders } from "@/test/render";
 
 const ok = (data: unknown) => ({ status: "ok", data, error: null, started_at: null });
@@ -17,25 +19,57 @@ const scoreboardA = ok([
 const routes: Record<string, object> = {
   "/api/leagues": ok(leagues),
   "/api/leagues/a/scoreboard": scoreboardA,
-  "/api/leagues/b/scoreboard": ok([
-    row(
-      { team_name: "Potty", is_me: true, points: 30, projected: 118, win_prob: 0.64 },
-      { team_name: "Bears", points: 22, projected: 104, win_prob: 0.36 },
-    ),
-  ]),
 };
+const scoreboardB = ok([
+  row(
+    { team_name: "Potty", is_me: true, points: 30, projected: 118, win_prob: 0.64 },
+    { team_name: "Bears", points: 22, projected: 104, win_prob: 0.36 },
+  ),
+]);
 
 beforeEach(() => {
+  routes["/api/leagues/b/scoreboard"] = scoreboardB;
   routes["/api/leagues"] = ok(leagues);
   routes["/api/leagues/a/scoreboard"] = scoreboardA;
+  routes["/api/week-calendar"] = ok({ week: 7, kickoffs: [], waivers: [] });
   stubRoutes(routes);
 });
 
 function renderScores() {
-  renderWithProviders(<WeekScores kickoff={null} />, { route: "/" });
+  return renderWithProviders(<Scores />, { route: "/scores" });
 }
 
-describe("WeekScores", () => {
+describe("Scores page", () => {
+  it("titles the week, then shows the two leagues' boards side by side", async () => {
+    const { container } = renderScores();
+    expect(await screen.findByRole("heading", { level: 1, name: "Scores, week 7" })).toBeInTheDocument();
+    expect(await screen.findByText(/Every matchup in both leagues\. Live points/)).toBeInTheDocument();
+    expectPageShape(container, ["Alpha", "Beta"]);
+    expect(container.querySelector(".page-pair")).toContainElement(screen.getByRole("heading", { name: "Beta" }));
+  });
+
+  it("says every game is final when they all are, and bolds the winner", async () => {
+    routes["/api/leagues/b/scoreboard"] = ok([final({ team_name: "Potty", is_me: true, points: 90 }, { team_name: "Bears", points: 80 })]);
+    renderScores();
+    expect(await screen.findByText("Every game is final. Winners in bold.")).toBeInTheDocument();
+    const beta = (await screen.findByRole("heading", { name: "Beta" })).closest("section")!;
+    expect(within(beta).getByText("Potty (you)").closest("div.flex")!.className).toContain("font-semibold");
+    expect(within(beta).getByText("Bears").closest("div.flex")!.className).toContain("text-muted");
+  });
+
+  it("refreshes the live scores on request", async () => {
+    const calls = stubApi((call) => {
+      if (call.method === "POST" && call.url === "/api/live/refresh") return okReply({ player_rows: 1 });
+      const body = routes[call.url.split("?")[0] ?? ""];
+      return body === undefined ? undefined : { body };
+    });
+    renderScores();
+    await userEvent.click(screen.getByRole("button", { name: "Refresh scores" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.url === "/api/live/refresh")).toBe(true));
+  });
+});
+
+describe("league boards", () => {
   it("shows the playoff label as text on my row and nowhere else", async () => {
     routes["/api/leagues/a/scoreboard"] = ok([
       final(
