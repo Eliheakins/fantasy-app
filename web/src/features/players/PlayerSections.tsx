@@ -12,6 +12,7 @@ import { Delta, Explain, ExplainDelta, formatNumber, formatPercent, RangeBar, sh
 import { marketChange, type PlayerProfile, resultSentence, roleKeysFor, roleSeries } from "./profile";
 import { useProfile } from "./useProfile";
 import { linkButtonClass } from "@/components/ui/styles";
+import type { PagePath } from "@/nav";
 
 type MarketRow = components["schemas"]["MarketValueRow"];
 type HistoryRow = components["schemas"]["MarketHistoryRow"];
@@ -123,34 +124,29 @@ function Market({ rows, history }: { rows: MarketRow[]; history: HistoryRow[] })
 
 const LINK = linkButtonClass;
 
-/** Where to act on the player: my players go to the Lineup (start or sit) and Trades, others to Trades, free agents to Moves. */
+/** Where to act on the player: my players go to the Lineup (start or sit) and Trades, others to Trades, free agents to Waivers. */
 function Owner({ gsisId, here: { search, pathname } }: { gsisId: string; here: PageUrl }) {
   const { league, state, byPlayer } = useLeagueOwners();
   if (league === null || state.kind !== "ready") return null;
   const owner = byPlayer?.get(gsisId);
-  const to = (path: string, view?: string) => {
-    const params = new URLSearchParams(navSearch(path, search, pathname));
-    if (view) params.set("view", view);
-    const text = params.toString();
-    return { pathname: path, search: text ? `?${text}` : "" };
-  };
+  const to = (path: PagePath) => ({ pathname: path, search: navSearch(path, search, pathname) });
   return (
     <div className="space-y-1">
       <p className="text-body">{owner ? `Owned by ${owner.owner}` : "Free agent"}</p>
       <p className="flex flex-wrap gap-x-4">
         {owner?.is_mine && (
-          <Link to={to("/lineup")} className={LINK}>
+          <Link to={to("/team/lineup")} className={LINK}>
             Start or sit on Lineup
           </Link>
         )}
         {owner && (
-          <Link to={to("/moves", "trades")} className={LINK}>
-            Trade ideas on Moves
+          <Link to={to("/moves/trades")} className={LINK}>
+            Trade ideas on Trades
           </Link>
         )}
         {!owner && (
-          <Link to={to("/moves", "fa")} className={LINK}>
-            Add on Moves
+          <Link to={to("/moves/waivers")} className={LINK}>
+            Add on Waivers
           </Link>
         )}
       </p>

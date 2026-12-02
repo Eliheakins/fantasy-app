@@ -1,11 +1,11 @@
 import { type ReactNode, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageHeader } from "@/components/PageHeader";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { RadioGroup } from "@/components/RadioGroup";
 import { useLeague, useLeagueApi } from "@/lib/league";
 import { useTeam } from "@/lib/teamContext";
-import { useSearchParam } from "@/lib/useSearchParam";
 import { usePageEyebrow, useWeek } from "@/lib/week";
 import type { ScoreboardRow } from "@/lib/scoreboard";
 import { ChevronDown } from "lucide-react";
@@ -15,6 +15,7 @@ import { ResultPanel } from "@/features/lineup/ResultPanel";
 import { OPTION_OF, RECOMMENDED_OBJECTIVE, slotCalls, startAnswer, weekOverText, weekResult } from "@/features/lineup/calls";
 import { SLEEPER_WIN_WHY, winChanceWhy } from "@/features/lineup/explain";
 import { WeeksAheadGrid } from "@/features/lineup/WeeksAheadGrid";
+import type { PagePath } from "@/nav";
 import { Comparison } from "@/features/lineup/Comparison";
 import { PlayerTable } from "@/features/lineup/PlayerTables";
 import {
@@ -206,11 +207,17 @@ const LINEUP_VIEWS = [
   { value: "ahead", label: "Weeks ahead" },
 ] as const;
 
+/** The page that shows each view. */
+const VIEW_PATHS = { week: "/team/lineup", ahead: "/team/weeks" } as const satisfies Record<
+  (typeof LINEUP_VIEWS)[number]["value"],
+  PagePath
+>;
+
 function ViewToggle({ view }: { view: "week" | "ahead" }) {
-  const [, setView] = useSearchParam("view");
+  const { search } = useLocation();
+  const navigate = useNavigate();
   const choose = (next: string) => {
-    if (!next) return; // clicking the selected item would clear a single-select group
-    setView(next === "week" ? null : next);
+    if (next === "week" || next === "ahead") navigate({ pathname: VIEW_PATHS[next], search }); // "" when the selected item is clicked again
   };
   return (
     <ToggleGroup type="single" aria-label="Lineup view" value={view} onValueChange={choose} className="mb-4 justify-start">
@@ -272,7 +279,11 @@ function ThisWeekLineup({ eyebrow }: { eyebrow?: string }) {
 
 export default function Lineup() {
   const { league } = useLeague();
-  const [view] = useSearchParam("view");
+  const { pathname } = useLocation();
   const eyebrow = usePageEyebrow("Lineup", true);
-  return <div key={league}>{view === "ahead" ? <WeeksAhead eyebrow={eyebrow} /> : <ThisWeekLineup eyebrow={eyebrow} />}</div>;
+  return (
+    <div key={league}>
+      {pathname.replace(/\/+$/, "") === VIEW_PATHS.ahead ? <WeeksAhead eyebrow={eyebrow} /> : <ThisWeekLineup eyebrow={eyebrow} />}
+    </div>
+  );
 }

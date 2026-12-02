@@ -102,7 +102,7 @@ describe("Ask trade", () => {
       .mock.calls.map(([input]) => input)
       .find((input) => input instanceof Request && input.method === "POST");
     expect(request instanceof Request && request.headers.get("X-Requested-With")).toBe("fantasy-app");
-    expect(screen.getByRole("link", { name: /Trades page/ })).toHaveAttribute("href", "/moves?league=a&team=2&view=trades");
+    expect(screen.getByRole("link", { name: /Trades page/ })).toHaveAttribute("href", "/moves/trades?league=a&team=2");
     expect(callsTo("/nlq/intent")).toHaveLength(0);
   });
 
@@ -117,7 +117,7 @@ describe("Ask trade", () => {
     renderAsk("/ask?league=a&team=2&q=trade+Kelce+for+Kittle+and+Hill");
 
     expect(await screen.findByText(/different teams/)).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /Trades page/ })[0]).toHaveAttribute("href", "/moves?league=a&team=2&view=trades");
+    expect(screen.getAllByRole("link", { name: /Trades page/ })[0]).toHaveAttribute("href", "/moves/trades?league=a&team=2");
     expect(callsTo("/trades/evaluate")).toHaveLength(0);
   });
 

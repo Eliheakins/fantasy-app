@@ -14,8 +14,8 @@ const route = (q: string) => readFantasyRoute(q, PLAYERS);
 
 describe("readFantasyRoute", () => {
   it("sends waiver and drop questions to Moves", () => {
-    expect(route("who should I pick up on waivers")?.to).toBe("/moves?view=fa");
-    expect(route("who should I drop")?.to).toBe("/moves?view=fa");
+    expect(route("who should I pick up on waivers")?.to).toBe("/moves/waivers");
+    expect(route("who should I drop")?.to).toBe("/moves/waivers");
   });
 
   it("sends a player's injury or projection to his page", () => {
@@ -28,8 +28,8 @@ describe("readFantasyRoute", () => {
   });
 
   it("sends byes and this week's games to the Lineup page", () => {
-    expect(route("when is the Chiefs bye week")?.to).toBe("/lineup");
-    expect(route("who does Travis Kelce play this week")?.to).toBe("/lineup");
+    expect(route("when is the Chiefs bye week")?.to).toBe("/team/lineup");
+    expect(route("who does Travis Kelce play this week")?.to).toBe("/team/lineup");
   });
 
   it("says when no page has the answer", () => {

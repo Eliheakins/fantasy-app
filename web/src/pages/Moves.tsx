@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useSearchParams } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { Callout } from "@/components/Callout";
 import { PageHeader } from "@/components/PageHeader";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -18,6 +18,7 @@ import { useSearchParam } from "@/lib/useSearchParam";
 import { usePageEyebrow } from "@/lib/week";
 import { TradeBuilder } from "@/features/moves/trade/TradeBuilder";
 import { TradeDetails } from "@/features/moves/trade/TradeDetails";
+import type { PagePath } from "@/nav";
 
 const LOOKING = "Looking for your best move…";
 
@@ -33,7 +34,10 @@ const EMPTY: Record<MoveView, string> = {
   trades: "No trade ideas right now.",
 };
 
-const viewOf = (raw: string | null): MoveView => (raw === "fa" || raw === "trades" ? raw : "all");
+/** The page that shows each filter of the list; any other Adds & trades page shows all. */
+const VIEW_PATHS = { all: "/moves", fa: "/moves/waivers", trades: "/moves/trades" } as const satisfies Record<MoveView, PagePath>;
+
+const viewOf = (pathname: string): MoveView => (pathname === VIEW_PATHS.fa ? "fa" : pathname === VIEW_PATHS.trades ? "trades" : "all");
 
 /** The waiver tables' ranking (`?rank=playoffs`, else rest of season) and position filter (`?pos=`), from the URL. */
 function useWaiverParams(): WaiverParams {
@@ -45,27 +49,20 @@ function useWaiverParams(): WaiverParams {
 }
 
 /**
- * Moves: one ranked list of free agent adds and trade ideas (?view=fa|trades filters it), the live trade
+ * Moves: one ranked list of free agent adds and trade ideas (Waivers and Trades filter it), the live trade
  * builder under it, and the full tables in a closed disclosure.
  */
 export default function Moves() {
-  const [params, setParams] = useSearchParams();
-  const view = viewOf(params.get("view"));
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const view = viewOf(pathname.replace(/\/+$/, ""));
   const waiverParams = useWaiverParams();
   const eyebrow = usePageEyebrow("Moves");
   const { addsPending, tradesPending, moves, addsError, tradesFailed, phase } = useMoves();
   const done = isDone(phase);
   const top = moves[0];
   const choose = (next: string) => {
-    if (!next) return; // clicking the selected item would clear a single-select group
-    setParams(
-      (prev) => {
-        const out = new URLSearchParams(prev);
-        out.set("view", next);
-        return out;
-      },
-      { replace: true },
-    );
+    if (next === "all" || next === "fa" || next === "trades") navigate({ pathname: VIEW_PATHS[next], search }); // "" when the selected item is clicked again
   };
   const showAdds = view !== "trades"; // a part the view does not show never blocks it
   const showTrades = view !== "fa";

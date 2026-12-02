@@ -2,11 +2,12 @@ import { ArrowRight, Search } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import { navSearch, type PageUrl } from "@/components/layout/navLinks";
 import { cn } from "@/lib/utils";
+import type { PagePath } from "@/nav";
 
 const ITEMS = [
-  { path: "/players", label: "Your players" },
+  { path: "/team/roster", label: "Your players" },
   { path: "/players/find", label: "Find players" },
-] as const;
+] as const satisfies readonly { path: PagePath; label: string }[];
 
 /** The Players tab's two modes as a second row of tabs, styled like the main tabs. */
 export function PlayersNav({ here: { search, pathname } }: { here: PageUrl }) {

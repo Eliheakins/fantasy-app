@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, matchRoutes, RouterProvider } from "react-router";
-import { EXTRA_TITLES, NAV_ITEMS, PUBLIC_TITLES } from "./nav";
+import { EXTRA_TITLES, PAGE_TITLES, PUBLIC_TITLES } from "./nav";
 import { routes } from "./routes";
 import { errorReply, okReply, stubApi } from "@/test/fakeApi";
 import { renderWithProviders } from "@/test/render";
@@ -57,23 +57,25 @@ const Q = "league=a&team=2&week=5";
 
 describe("route config", () => {
   it.each([
-    ["/waivers", "/moves", "view=fa"],
-    ["/trades", "/moves", "view=trades"],
-    ["/outlook", "/season", ""],
-    ["/scoreboard", "/season", ""],
-    ["/league", "/season", ""],
-    ["/digest", "/", ""],
+    ["/lineup", "/team/lineup", ""],
+    ["/lineup", "/team/weeks", "view=ahead"],
+    ["/season", "/league", ""],
+    ["/moves", "/moves/waivers", "view=fa"],
+    ["/moves", "/moves/trades", "view=trades"],
+    ["/players", "/players/find", ""],
+    ["/waivers", "/moves/waivers", ""],
+    ["/trades", "/moves/trades", ""],
+    ["/outlook", "/league/odds", ""],
+    ["/scoreboard", "/scores", ""],
+    ["/digest", "/team/since", ""],
     ["/scorecard", "/model", ""],
     ["/explore", "/players/find", "s=rec_yards"],
-  ])("%s redirects to %s keeping the query", async (from, to, extra) => {
+  ])("%s?%s redirects to %s keeping the query", async (from, to, extra) => {
     const router = open(`${from}?${Q}&${extra}`);
     await waitFor(() => expect(router.state.location.pathname).toBe(to));
     const params = new URLSearchParams(router.state.location.search);
-    for (const pair of `${Q}&${extra}`.split("&").filter(Boolean)) {
-      const [k, v] = pair.split("=");
-      expect(params.get(k ?? "")).toBe(v);
-    }
-    expect(await screen.findByTestId("page")).toHaveTextContent(to === "/" ? "ThisWeek" : /\S/);
+    for (const [k, v] of new URLSearchParams(`${Q}&${extra}`)) expect(params.get(k)).toBe(k === "view" ? null : v);
+    expect(await screen.findByTestId("page")).toHaveTextContent(/\S/);
   });
 
   it("mounts /players/find on Explore, not Players", async () => {
@@ -107,25 +109,32 @@ describe("route config", () => {
     }
   });
 
-  it("mounts each tab and the non-tab routes", async () => {
-    for (const [path, name] of [
-      ["/", "ThisWeek"],
-      ["/lineup", "Lineup"],
-      ["/moves", "Moves"],
-      ["/season", "Season"],
-      ["/players", "Players"],
-      ["/ask", "Ask"],
-      ["/model", "Model"],
-    ] as const) {
-      const router = createMemoryRouter(routes, { initialEntries: [path] });
-      const view = renderWithProviders(<RouterProvider router={router} />, { league: true });
-      expect(await screen.findByTestId("page")).toHaveTextContent(`${name} ${path}`);
-      view.unmount();
-    }
+  it.each([
+    ["/", "ThisWeek"],
+    ["/scores", "ThisWeek"],
+    ["/team", "Lineup"],
+    ["/team/lineup", "Lineup"],
+    ["/team/weeks", "Lineup"],
+    ["/team/roster", "Players"],
+    ["/team/since", "ThisWeek"],
+    ["/moves", "Moves"],
+    ["/moves/waivers", "Moves"],
+    ["/moves/streaming", "Moves"],
+    ["/moves/trades", "Moves"],
+    ["/league", "Season"],
+    ["/league/odds", "Season"],
+    ["/league/tables", "Season"],
+    ["/players/find", "Explore"],
+    ["/players/compare", "Compare"],
+    ["/ask", "Ask"],
+    ["/model", "Model"],
+  ])("mounts %s on %s", async (path, name) => {
+    open(path);
+    expect(await screen.findByTestId("page")).toHaveTextContent(`${name} ${path}`);
   });
 
-  it("mounts a route at every nav tab and every other titled path in nav.ts", () => {
-    const paths = [...NAV_ITEMS.map((n) => n.path), ...Object.keys(EXTRA_TITLES), ...Object.keys(PUBLIC_TITLES)];
+  it("mounts a route at every nav page and every other titled path in nav.ts", () => {
+    const paths = [...Object.keys(PAGE_TITLES), ...Object.keys(EXTRA_TITLES), ...Object.keys(PUBLIC_TITLES)];
     for (const path of paths) expect(matchRoutes(routes, path)?.at(-1)?.route.path, path).toBe(path);
   });
 

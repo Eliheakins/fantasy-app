@@ -14,7 +14,7 @@ const at = (entry: string) => {
 
 describe("Players secondary nav", () => {
   it("offers Your players and Find players as tabs, keeping league, team and week", () => {
-    at("/players?league=a&team=2&week=3&view=x");
+    at("/team/roster?league=a&team=2&week=3&view=x");
     const nav = screen.getByRole("navigation", { name: "Players" });
     expect(nav).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Your players" })).toHaveAttribute("aria-current", "page");
@@ -28,7 +28,7 @@ describe("Players secondary nav", () => {
   });
 
   it("has a call to action to find players by any stat", () => {
-    at("/players?league=a");
+    at("/team/roster?league=a");
     expect(screen.getByRole("link", { name: /Find players by any stat/ })).toHaveAttribute("href", "/players/find?league=a");
   });
 });

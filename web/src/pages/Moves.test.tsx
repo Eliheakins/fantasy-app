@@ -84,7 +84,8 @@ const digestWith = (trades: unknown[], odds_change: unknown[] = []) =>
 const myOdds = (p_title: number) => ({ is_me: true, as_of_week: 15, p_title, p_playoffs: 1 });
 
 function Where() {
-  return <p data-testid="search">{useLocation().search}</p>;
+  const { pathname, search } = useLocation();
+  return <p data-testid="where">{pathname + search}</p>;
 }
 const renderAt = (entry: string) =>
   render(
@@ -143,17 +144,19 @@ describe("Moves page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("No move is worth it this week");
   });
 
-  it("filters the same list with ?view= and keeps other params", async () => {
+  it("filters the same list by moving to the sub-page, keeping the query", async () => {
     renderAt("/moves?league=a&week=5");
+    const where = () => new URL(screen.getByTestId("where").textContent ?? "", "http://x");
     await userEvent.click(screen.getByRole("radio", { name: "Trades" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    const params = new URLSearchParams(screen.getByTestId("search").textContent ?? "");
-    expect(params.get("view")).toBe("trades");
-    expect(params.get("week")).toBe("5");
+    expect(where().pathname).toBe("/moves/trades");
+    expect(where().search).toBe("?league=a&week=5");
     await userEvent.click(screen.getByRole("radio", { name: "Free agents" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(where().pathname).toBe("/moves/waivers");
     await userEvent.click(screen.getByRole("radio", { name: "All" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(where().pathname).toBe("/moves");
   });
 
   it("still shows adds when the trade ideas did not load, and says so", () => {
@@ -165,7 +168,7 @@ describe("Moves page", () => {
 
   it("shows the trades view when the free agent list failed, with an error line for the part that failed", () => {
     waivers = { kind: "error", error: { code: "x", message: "boom" } } as ApiState<unknown>;
-    renderAt("/moves?view=trades");
+    renderAt("/moves/trades");
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Trade A for B");
     expect(screen.queryByText(/free agent list did not load/)).toBeNull();
@@ -173,14 +176,14 @@ describe("Moves page", () => {
 
   it("does not wait for the free agents when only trades are shown", () => {
     waivers = { kind: "loading" } as ApiState<unknown>;
-    renderAt("/moves?view=trades");
+    renderAt("/moves/trades");
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
   });
 
   it("says what is empty for the chosen view", () => {
     waivers = ready([]);
     digest = digestWith([]);
-    renderAt("/moves?view=trades");
+    renderAt("/moves/trades");
     expect(screen.getByText("No trade ideas right now.")).toBeInTheDocument();
   });
 
@@ -206,12 +209,12 @@ describe("Moves page waiver params", () => {
   it("writes the ranking to the URL, drops it for rest of season, and Show all drops ?pos=, keeping the other params", async () => {
     renderAt("/moves?league=a&pos=RB");
     await userEvent.click(screen.getByRole("button", { name: "rank by playoffs" }));
-    expect(screen.getByTestId("search")).toHaveTextContent("rank=playoffs");
+    expect(screen.getByTestId("where")).toHaveTextContent("rank=playoffs");
     await userEvent.click(screen.getByRole("button", { name: "rank by season" }));
-    expect(screen.getByTestId("search")).not.toHaveTextContent("rank");
+    expect(screen.getByTestId("where")).not.toHaveTextContent("rank");
     await userEvent.click(screen.getByRole("button", { name: "all positions" }));
-    expect(screen.getByTestId("search")).not.toHaveTextContent("pos");
-    expect(screen.getByTestId("search")).toHaveTextContent("league=a");
+    expect(screen.getByTestId("where")).not.toHaveTextContent("pos");
+    expect(screen.getByTestId("where")).toHaveTextContent("league=a");
   });
 });
 

@@ -83,8 +83,8 @@ describe("free agents and the Moves link", () => {
   const route = (q: string) => readFantasyRoute(q, []);
 
   it("still sends 'who should I add' style questions to Moves", () => {
-    expect(route("who are the best free agents")?.to).toBe("/moves?view=fa");
-    expect(route("top free agents")?.to).toBe("/moves?view=fa");
+    expect(route("who are the best free agents")?.to).toBe("/moves/waivers");
+    expect(route("top free agents")?.to).toBe("/moves/waivers");
   });
 
   it("leaves a free-agent stat count to the stat paths", () => {
@@ -93,6 +93,6 @@ describe("free agents and the Moves link", () => {
   });
 
   it("keeps waivers and pick-ups on Moves even when a count is named", () => {
-    expect(route("who has the most targets on waivers")?.to).toBe("/moves?view=fa");
+    expect(route("who has the most targets on waivers")?.to).toBe("/moves/waivers");
   });
 });

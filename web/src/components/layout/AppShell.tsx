@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router";
+import { Link, Outlet, useLocation } from "react-router";
 import { Loading } from "@/components/ApiBoundary";
 import { Footer } from "./Footer";
 import { navSearch } from "./navLinks";
@@ -10,7 +10,7 @@ import { TopBar } from "./TopBar";
 import { PageNameContext, useRouteAnnounce } from "@/hooks/useRouteAnnounce";
 import { TeamProvider } from "@/lib/TeamProvider";
 import { useTeam } from "@/lib/teamContext";
-import { NAV_ITEMS } from "@/nav";
+import { NAV_TABS, tabOf } from "@/nav";
 import { cn } from "@/lib/utils";
 
 /** True once the page has scrolled, so the sticky header's shadow deepens over the content. */
@@ -30,6 +30,12 @@ function Frame() {
   const { viewed } = useTeam();
   const setPageName = useRouteAnnounce(viewed ? (viewed.team_name ?? `Team ${viewed.roster_id}`) : null);
   const scrolled = useScrolled();
+  const current = tabOf(pathname);
+  // each tab opens on its first page and is current on any page under it
+  const tabLinks = NAV_TABS.map((tab) => {
+    const path = tab.subs[0].path;
+    return { tab, to: { pathname: path, search: navSearch(path, search, pathname) }, active: tab === current };
+  });
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -45,20 +51,18 @@ function Frame() {
         <TopBar />
         <nav aria-label="Main" className="hidden bg-chrome-tabs md:block">
           <ul className="mx-auto flex w-full max-w-page gap-8 px-[var(--page-pad)]">
-            {NAV_ITEMS.map(({ path, label }) => (
-              <li key={path}>
-                <NavLink
-                  to={{ pathname: path, search: navSearch(path, search, pathname) }}
-                  end={path === "/"}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex min-h-[48px] items-center border-b-[3px] pt-[3px] text-heading",
-                      isActive ? "border-chrome-accent font-semibold text-white" : "border-transparent text-chrome-text hover:text-white",
-                    )
-                  }
+            {tabLinks.map(({ tab, to, active }) => (
+              <li key={tab.label}>
+                <Link
+                  to={to}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-[48px] items-center border-b-[3px] pt-[3px] text-heading",
+                    active ? "border-chrome-accent font-semibold text-white" : "border-transparent text-chrome-text hover:text-white",
+                  )}
                 >
-                  {label}
-                </NavLink>
+                  {tab.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -78,21 +82,19 @@ function Frame() {
         <Footer />
       </div>
       <nav aria-label="Main tabs" className="tab-bar on-chrome fixed inset-x-0 bottom-0 z-tab-bar flex bg-forest shadow-tab-bar md:hidden">
-        {NAV_ITEMS.map(({ path, label, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={{ pathname: path, search: navSearch(path, search, pathname) }}
-            end={path === "/"}
-            className={({ isActive }) =>
-              cn(
-                "tab-link flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-body",
-                isActive ? "font-semibold text-white" : "text-chrome-text",
-              )
-            }
+        {tabLinks.map(({ tab: { label, icon: Icon }, to, active }) => (
+          <Link
+            key={label}
+            to={to}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "tab-link flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-body",
+              active ? "font-semibold text-white" : "text-chrome-text",
+            )}
           >
             <Icon size={20} aria-hidden />
             <span className="tab-label">{label}</span>
-          </NavLink>
+          </Link>
         ))}
       </nav>
     </div>

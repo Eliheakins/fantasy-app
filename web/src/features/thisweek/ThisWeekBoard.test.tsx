@@ -92,8 +92,8 @@ describe("to-dos for both leagues", () => {
     expect(items[1]).toHaveTextContent("Start A over B");
     expect(items[1]).toHaveTextContent("Beta");
     expect(within(items[0]!).getByRole("button", { name: /\+2\.3.*what drives this/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add Coleman, drop Bernard" })).toHaveAttribute("href", "/moves?league=a");
-    expect(screen.getByRole("link", { name: "Start A over B" })).toHaveAttribute("href", "/lineup?league=b");
+    expect(screen.getByRole("link", { name: "Add Coleman, drop Bernard" })).toHaveAttribute("href", "/moves/waivers?league=a");
+    expect(screen.getByRole("link", { name: "Start A over B" })).toHaveAttribute("href", "/team/lineup?league=b");
     expect(screen.getByTestId("answer")).toHaveTextContent("First: Add Coleman, drop Bernard (Alpha, by Wed 4)");
   });
 

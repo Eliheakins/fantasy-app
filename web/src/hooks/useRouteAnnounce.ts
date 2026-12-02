@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { matchRoutes, useLocation } from "react-router";
 import { PAGE_HEADING_ID } from "@/components/PageHeader";
-import { EXTRA_TITLES, NAV_ITEMS, PUBLIC_TITLES } from "@/nav";
+import { EXTRA_TITLES, PAGE_TITLES, PUBLIC_TITLES } from "@/nav";
 
 const SITE = "Fantasy";
 const NOT_FOUND_TITLE = "Page not found";
 
 const TITLES: Readonly<Record<string, string>> = {
-  ...Object.fromEntries(NAV_ITEMS.map((n) => [n.path, n.title])),
+  ...PAGE_TITLES,
   ...EXTRA_TITLES,
   ...PUBLIC_TITLES,
 };
@@ -20,7 +20,7 @@ export function pageTitle(pathname: string): string {
   return (path && TITLES[path]) ?? NOT_FOUND_TITLE;
 }
 
-/** "Lineup · Fantasy", with the viewed team inserted when it is not mine. */
+/** "Lineup · My team · Fantasy", with the viewed team inserted when it is not mine. */
 export function documentTitle(pageName: string, viewedTeam: string | null): string {
   return [pageName, viewedTeam, SITE].filter(Boolean).join(" · ");
 }

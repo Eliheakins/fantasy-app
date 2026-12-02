@@ -10,6 +10,7 @@ import type { TradeEvaluation, TradeRequest } from "@/features/moves/trade/types
 import { usePostEnvelope } from "@/api/useEnvelope";
 import { useLeague, useLeagueApi } from "@/lib/league";
 import type { components } from "@/api/schema";
+import type { PagePath } from "@/nav";
 
 import { planTrade, type TradeOutcome, tradeSummary } from "./tradeAsk";
 
@@ -20,12 +21,12 @@ interface Props extends Pick<TradeOutcome, "give" | "get"> {
   positions: Readonly<Record<string, string | null>>;
 }
 
+const TRADES: PagePath = "/moves/trades";
+
 /** A trade question answered by the Trades page's own evaluation, for the partner who owns the get side. */
 export function TradeAnswer({ here: { pathname, search }, ...props }: Props & { here: PageUrl }) {
   const owners = useLeagueApi("/api/leagues/{league}/owners");
-  const params = new URLSearchParams(navSearch("/moves", search, pathname));
-  params.set("view", "trades");
-  const tradesLink = `/moves?${params.toString()}`;
+  const tradesLink = `${TRADES}${navSearch(TRADES, search, pathname)}`;
   return (
     <section aria-label="Trade" className="space-y-3 border-t border-line pt-3">
       <ApiBoundary state={owners}>{(o) => <Plan {...props} owners={o.rows} tradesLink={tradesLink} />}</ApiBoundary>

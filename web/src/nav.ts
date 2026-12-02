@@ -1,24 +1,80 @@
-import { ClipboardList, House, Repeat, TrendingUp, Users } from "lucide-react";
+import { House, Repeat, TrendingUp, User, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-type NavItem = {
-  path: string;
-  label: string;
-  icon: LucideIcon;
-  /** The document title. */
-  title: string;
-};
+type SubPage = { path: string; label: string };
+type Tab = { label: string; icon: LucideIcon; subs: readonly [SubPage, ...SubPage[]] };
 
-/** The five tabs, in display order: the top row from md up, the bottom bar on phones. Add a page here and in routes.tsx. */
-export const NAV_ITEMS = [
-  { path: "/", label: "This week", icon: House, title: "This week" },
-  { path: "/lineup", label: "Lineup", icon: ClipboardList, title: "Lineup" },
-  { path: "/moves", label: "Moves", icon: Repeat, title: "Moves" },
-  { path: "/season", label: "Season", icon: TrendingUp, title: "Season" },
-  { path: "/players", label: "Players", icon: Users, title: "Players" },
-] as const satisfies readonly NavItem[];
+/** The five tabs, in display order, each with its pages (sub-tabs); a tab opens on its first. The top row shows from
+ * md up, the bottom bar on phones. Add a page here and in routes.tsx. */
+export const NAV_TABS = [
+  {
+    label: "Home",
+    icon: House,
+    subs: [
+      { path: "/", label: "Overview" },
+      { path: "/scores", label: "Scores" },
+    ],
+  },
+  {
+    label: "My team",
+    icon: User,
+    subs: [
+      { path: "/team", label: "Overview" },
+      { path: "/team/lineup", label: "Lineup" },
+      { path: "/team/weeks", label: "Weeks ahead" },
+      { path: "/team/roster", label: "Roster" },
+      { path: "/team/since", label: "Since last look" },
+    ],
+  },
+  {
+    label: "Adds & trades",
+    icon: Repeat,
+    subs: [
+      { path: "/moves", label: "Overview" },
+      { path: "/moves/waivers", label: "Waivers" },
+      { path: "/moves/streaming", label: "Streaming" },
+      { path: "/moves/trades", label: "Trades" },
+    ],
+  },
+  {
+    label: "League",
+    icon: TrendingUp,
+    subs: [
+      { path: "/league", label: "Overview" },
+      { path: "/league/odds", label: "Odds" },
+      { path: "/league/tables", label: "Tables" },
+    ],
+  },
+  {
+    label: "Players",
+    icon: Users,
+    subs: [
+      { path: "/players/find", label: "Find players" },
+      { path: "/players/compare", label: "Compare" },
+    ],
+  },
+] as const satisfies readonly Tab[];
 
-export type NavPath = (typeof NAV_ITEMS)[number]["path"];
+export type NavTab = (typeof NAV_TABS)[number];
+/** Every page under a tab. */
+export type PagePath = NavTab["subs"][number]["path"];
+
+/** An Overview is named by its tab ("League"), any other page by its label and tab ("Waivers · Adds & trades"). */
+const titleOf = (tab: Tab, sub: SubPage): string => (sub.label === "Overview" ? tab.label : `${sub.label} · ${tab.label}`);
+
+/** The document title of each tab page. */
+export const PAGE_TITLES = Object.fromEntries(
+  NAV_TABS.flatMap((tab: Tab) => tab.subs.map((sub) => [sub.path, titleOf(tab, sub)])),
+) as Readonly<Record<PagePath, string>>;
+
+/** The first path segment ("/team" for "/team/lineup", "/" for "/"): every page of a tab shares it with no other tab. */
+const sectionOf = (path: string): string => `/${path.split("/")[1] ?? ""}`;
+
+/** The tab a path belongs to, deeper paths included (`/players/:gsisId` is Players); undefined for pages outside the tabs. */
+export function tabOf(pathname: string): NavTab | undefined {
+  const section = sectionOf(pathname);
+  return NAV_TABS.find((tab: Tab) => tab.subs.some((sub) => sectionOf(sub.path) === section));
+}
 
 /** Routes in the shell that are not tabs: reached from the top bar Ask box, the footer, and Players. routes.tsx mounts
  * a page at each key. The player page's title stands until it names the player (`usePageName`). */
@@ -27,8 +83,6 @@ export const EXTRA_TITLES = {
   "/ask": "Ask",
   "/my-leagues": "My leagues",
   "/model": "Model scorecard",
-  "/players/find": "Find players",
-  "/players/compare": "Compare players",
   "/players/:gsisId": "Player",
 } as const satisfies Readonly<Record<string, string>>;
 
@@ -42,5 +96,11 @@ export const PUBLIC_TITLES = {
 
 export type PublicPath = keyof typeof PUBLIC_TITLES;
 
-/** The routes whose data follows the global ?week=; the week select is disabled elsewhere. */
-export const WEEK_PATHS: readonly string[] = ["/lineup", "/season"];
+/** The pages whose data follows the global ?week=; the week select is disabled elsewhere. */
+export const WEEK_PATHS: readonly string[] = [
+  "/team",
+  "/team/lineup",
+  "/league",
+  "/league/odds",
+  "/league/tables",
+] satisfies readonly PagePath[];

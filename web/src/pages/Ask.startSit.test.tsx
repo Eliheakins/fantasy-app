@@ -77,7 +77,7 @@ describe("Ask start/sit", () => {
     renderAsk("/ask?league=a&team=2&q=should+I+start+Kelce+or+Kittle");
 
     expect(await screen.findByText("Start George Kittle over Travis Kelce")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Lineup page/ })).toHaveAttribute("href", "/lineup?league=a&team=2");
+    expect(screen.getByRole("link", { name: /Lineup page/ })).toHaveAttribute("href", "/team/lineup?league=a&team=2");
     expect(modelCalls()).toHaveLength(0);
   });
 

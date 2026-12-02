@@ -9,7 +9,7 @@ const todo = (id: string, over: Partial<Todo> = {}): Todo => ({
   kind: "lineup",
   title: id,
   detail: "",
-  href: "/lineup?league=a",
+  href: "/team/lineup?league=a",
   effect: { playoffPoints: null, points: null },
   deadlineDay: null,
   sleeperUrl: null,
@@ -96,7 +96,7 @@ describe("leagueTodos", () => {
       title: "Add Coleman, drop Bernard",
       leagueKey: "a",
       leagueName: "Alpha",
-      href: "/moves?league=a",
+      href: "/moves/waivers?league=a",
       deadlineDay: "2026-11-04",
     });
     expect(t?.effect.playoffPoints).toBeCloseTo(2.3);
@@ -116,8 +116,8 @@ describe("leagueTodos", () => {
     ];
     const out = leagueTodos(league, actions as never, [], deadlines);
     expect(out.map((t) => [t.kind, t.href, t.deadlineDay])).toEqual([
-      ["injury", "/lineup?league=a", "2026-11-08"],
-      ["lineup", "/lineup?league=a", "2026-11-08"],
+      ["injury", "/team/lineup?league=a", "2026-11-08"],
+      ["lineup", "/team/lineup?league=a", "2026-11-08"],
     ]);
     expect(out[1]?.title).toBe("Start A over B");
     expect(out[1]?.effect.points).toBe(4.1);
@@ -179,7 +179,7 @@ describe("tradeDeadlineTodos", () => {
       kind: "trade",
       title: "Trade deadline: C for D",
       detail: "Trades close after week 11",
-      href: "/moves?league=a&view=trades",
+      href: "/moves/trades?league=a",
       deadlineDay: "2026-11-04",
       effect: { playoffPoints: 5 },
     });

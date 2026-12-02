@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { leaguePath, onlyRoutes } from "@/test/fakeApi";
-import { MemoryRouter } from "react-router";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, useLocation } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { ApiState } from "@/api/envelope";
 
@@ -23,6 +24,11 @@ vi.mock("@/lib/league", () => ({
   },
 }));
 import Lineup from "./Lineup";
+
+function Where() {
+  const { pathname, search } = useLocation();
+  return <p data-testid="where">{pathname + search}</p>;
+}
 
 describe("Lineup page states", () => {
   beforeEach(() => {
@@ -67,7 +73,7 @@ describe("Lineup page states", () => {
   test("the week comes from ?week=, else the first week when the league has no current week", () => {
     lineupState = { kind: "ready", data: [] };
     render(
-      <MemoryRouter initialEntries={["/lineup?week=5"]}>
+      <MemoryRouter initialEntries={["/team/lineup?week=5"]}>
         <Lineup />
       </MemoryRouter>,
     );
@@ -79,30 +85,43 @@ describe("Lineup page states", () => {
     );
     expect(requested).toContain("x/win-probability?week=1");
   });
-  test("?view=ahead asks for the lineup grid and shows the table", () => {
+  test("/team/weeks asks for the lineup grid and shows the table", () => {
     lineupState = { kind: "ready", data: { weeks: [3], playoff_weeks: [], rows: [] } };
     render(
-      <MemoryRouter initialEntries={["/lineup?view=ahead"]}>
+      <MemoryRouter initialEntries={["/team/weeks"]}>
         <Lineup />
       </MemoryRouter>,
     );
     expect(requested).toContain("x/lineup-grid");
     expect(screen.getByRole("radio", { name: "Weeks ahead", checked: true })).toBeTruthy();
   });
-  test("?view=ahead starts no lineup, win-probability or scoreboard request", () => {
+  test("/team/weeks starts no lineup, win-probability or scoreboard request", () => {
     lineupState = { kind: "ready", data: { weeks: [3], playoff_weeks: [], rows: [] } };
     render(
-      <MemoryRouter initialEntries={["/lineup?view=ahead"]}>
+      <MemoryRouter initialEntries={["/team/weeks"]}>
         <Lineup />
       </MemoryRouter>,
     );
     expect(requested).toEqual(["x/lineup-grid"]);
   });
+  test("the view toggle moves between Lineup and Weeks ahead, keeping the query", async () => {
+    lineupState = { kind: "loading" };
+    render(
+      <MemoryRouter initialEntries={["/team/lineup?week=5"]}>
+        <Lineup />
+        <Where />
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole("radio", { name: "Weeks ahead" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/team/weeks?week=5");
+    await userEvent.click(screen.getByRole("radio", { name: "This week" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/team/lineup?week=5");
+  });
   test("the view toggle follows the page heading in both views", () => {
     const cases: [string, ApiState<unknown>][] = [
-      ["/lineup", { kind: "loading" }],
-      ["/lineup", { kind: "ready", data: [] }],
-      ["/lineup?view=ahead", { kind: "loading" }],
+      ["/team/lineup", { kind: "loading" }],
+      ["/team/lineup", { kind: "ready", data: [] }],
+      ["/team/weeks", { kind: "loading" }],
     ];
     for (const [entry, state] of cases) {
       lineupState = state;

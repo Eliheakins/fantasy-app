@@ -15,9 +15,9 @@ function Shell({ viewedTeam = null, name = null }: { viewedTeam?: string | null;
   return (
     <PageNameContext value={setPageName}>
       <main id="main" tabIndex={-1}>
-        <Link to="/lineup">go</Link>
+        <Link to="/team/lineup">go</Link>
         <Routes>
-          <Route path="/lineup" element={<PageHeader title="Lineup" />} />
+          <Route path="/team/lineup" element={<PageHeader title="Lineup" />} />
           <Route path="/players/:gsisId" element={<NamedPage name={name} />} />
           <Route path="*" element={<PageHeader title="This week" />} />
         </Routes>
@@ -28,11 +28,11 @@ function Shell({ viewedTeam = null, name = null }: { viewedTeam?: string | null;
 
 describe("route titles", () => {
   it("uses the nav title, else not found", () => {
-    expect(pageTitle("/lineup")).toBe("Lineup");
-    expect(pageTitle("/players")).toBe("Players");
-    expect(pageTitle("/")).toBe("This week");
-    expect(pageTitle("/players/find")).toBe("Find players");
-    expect(pageTitle("/players/compare")).toBe("Compare players");
+    expect(pageTitle("/team/lineup")).toBe("Lineup · My team");
+    expect(pageTitle("/team")).toBe("My team");
+    expect(pageTitle("/")).toBe("Home");
+    expect(pageTitle("/players/find")).toBe("Find players · Players");
+    expect(pageTitle("/players/compare")).toBe("Compare · Players");
     expect(pageTitle("/model")).toBe("Model scorecard");
     expect(pageTitle("/ask")).toBe("Ask");
     expect(pageTitle("/nope")).toBe("Page not found");
@@ -42,7 +42,7 @@ describe("route titles", () => {
     expect(pageTitle("/players/00-0036900")).toBe("Player");
     expect(pageTitle("/login")).toBe("Sign in");
     expect(pageTitle("/invite/abc123")).toBe("Choose a password");
-    expect(pageTitle("/lineup/")).toBe("Lineup");
+    expect(pageTitle("/team/lineup/")).toBe("Lineup · My team");
     expect(pageTitle("/players/00-1/extra")).toBe("Page not found");
   });
 
@@ -59,10 +59,10 @@ describe("useRouteAnnounce", () => {
         <Shell />
       </MemoryRouter>,
     );
-    expect(document.title).toBe("This week · Fantasy");
+    expect(document.title).toBe("Home · Fantasy");
     expect(screen.getByRole("heading", { name: "This week" })).not.toHaveFocus();
     await userEvent.click(screen.getByText("go"));
-    expect(document.title).toBe("Lineup · Fantasy");
+    expect(document.title).toBe("Lineup · My team · Fantasy");
     expect(screen.getByRole("heading", { name: "Lineup" })).toHaveFocus();
   });
 
@@ -74,7 +74,7 @@ describe("useRouteAnnounce", () => {
     );
     expect(document.title).toBe("Ja'Marr Chase · Rival · Fantasy");
     await userEvent.click(screen.getByText("go"));
-    expect(document.title).toBe("Lineup · Rival · Fantasy");
+    expect(document.title).toBe("Lineup · My team · Rival · Fantasy");
     expect(screen.getByRole("heading", { name: "Lineup" })).toHaveFocus();
   });
 

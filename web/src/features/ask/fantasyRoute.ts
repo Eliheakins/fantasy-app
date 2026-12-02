@@ -4,6 +4,7 @@
  * stat paths, so the question never reaches the model and the answer is a link to the page that has it
  * (league data stays in the app).
  */
+import type { PagePath } from "@/nav";
 import type { PlayerDictionaryRow } from "@/stat/lib/schemas/players";
 
 import { resolvePlayers } from "./resolvePlayers";
@@ -12,10 +13,12 @@ import { dropTeamNames, resolveTeams } from "./resolveTeams";
 /** Where a fantasy question is answered: a page in the app (path and query), or only a message. */
 export interface FantasyRoute {
   text: string;
-  /** App path with its own query ("/moves?view=fa"); null when no page has it. */
+  /** App path, with its own query if any ("/moves/waivers"); null when no page has it. */
   to: string | null;
   label: string | null;
 }
+
+const LINEUP: PagePath = "/team/lineup";
 
 const WAIVERS = /\bwaivers?\b|\bwaiver wire\b|\bpick ?up\b|\bwho (?:should i|to|can i) add\b/;
 const FREE_AGENTS = /\bfree[- ]agents?\b/;
@@ -42,9 +45,9 @@ export function readFantasyRoute(question: string, dictionary: readonly PlayerDi
   const q = question.toLowerCase();
   if (WAIVERS.test(q) || DROPS.test(q) || (FREE_AGENTS.test(q) && !STAT_COUNT.test(q))) {
     return {
-      text: "Who to add, and whom to drop for them, is on the Moves page, ranked by what each move does to your season.",
-      to: "/moves?view=fa",
-      label: "Moves: free agents",
+      text: "Who to add, and whom to drop for them, is on the Waivers page, ranked by what each move does to your season.",
+      to: "/moves/waivers" satisfies PagePath,
+      label: "Waivers",
     };
   }
   if (SCHEDULE.test(q)) {
@@ -62,11 +65,11 @@ export function readFantasyRoute(question: string, dictionary: readonly PlayerDi
       };
     }
     return asksProjection
-      ? { text: "This week's projections for your lineup are on the Lineup page.", to: "/lineup", label: "Lineup" }
+      ? { text: "This week's projections for your lineup are on the Lineup page.", to: LINEUP, label: "Lineup" }
       : { text: "Name one player to see his injury status on his player page.", to: null, label: null };
   }
   if (THIS_WEEK.test(q)) {
-    return { text: "This week's games, and who is on bye, are on the Lineup page.", to: "/lineup", label: "Lineup" };
+    return { text: "This week's games, and who is on bye, are on the Lineup page.", to: LINEUP, label: "Lineup" };
   }
   return null;
 }

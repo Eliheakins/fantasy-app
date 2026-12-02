@@ -8,6 +8,7 @@ import { navSearch, type PageUrl } from "@/components/layout/navLinks";
 import { compareHref } from "@/features/players/profile";
 import type { LineupRow } from "@/features/lineup/logic";
 import { useLeagueApi } from "@/lib/league";
+import type { PagePath } from "@/nav";
 import { Delta, formatNumber, RangeBar, sharedDomain } from "@/viz";
 
 interface Props {
@@ -18,11 +19,12 @@ interface Props {
 }
 
 const RANGE_WIDTH = 200;
+const LINEUP: PagePath = "/team/lineup";
 
 /** Start/sit for the current week from the lineup route; the choice is the Lineup page's own `recommended` flag. */
 export function StartSitAnswer({ a, b, names, here: { pathname, search } }: Props & { here: PageUrl }) {
   const lineup = useLeagueApi("/api/leagues/{league}/lineup");
-  const lineupLink = `/lineup${navSearch("/lineup", search, pathname)}`;
+  const lineupLink = `${LINEUP}${navSearch(LINEUP, search, pathname)}`;
   return (
     <section aria-label="Start or sit" className="space-y-3 border-t border-line pt-3">
       <ApiBoundary state={lineup}>{(rows) => <Body rows={rows} a={a} b={b} names={names} />}</ApiBoundary>

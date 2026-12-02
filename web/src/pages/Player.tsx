@@ -12,6 +12,9 @@ import { usePageName } from "@/hooks/useRouteAnnounce";
 import { currentSeason, statIdsFor } from "@/lib/statLink";
 import { linkButtonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
+import type { PagePath } from "@/nav";
+
+const FIND: PagePath = "/players/find";
 
 function NotFound() {
   const { search, pathname } = useLocation();
@@ -19,7 +22,7 @@ function NotFound() {
     <section>
       <PageHeader title="Player not found" eyebrow="Players" />
       <p className="measure text-muted">No player in the stat data has that id.</p>
-      <Link to={{ pathname: "/players", search: navSearch("/players", search, pathname) }} className={cn("mt-2", linkButtonClass)}>
+      <Link to={{ pathname: FIND, search: navSearch(FIND, search, pathname) }} className={cn("mt-2", linkButtonClass)}>
         Back to Players
       </Link>
     </section>

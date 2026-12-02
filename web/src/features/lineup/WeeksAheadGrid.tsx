@@ -3,6 +3,7 @@ import type { components } from "@/api/schema";
 import { formatNumber } from "@/viz";
 import { linkButtonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
+import type { PagePath } from "@/nav";
 
 export type LineupGrid = components["schemas"]["LineupGrid"];
 type GridRow = components["schemas"]["GridRow"];
@@ -14,11 +15,12 @@ const FLAG_TEXT: Record<Flag, { label: string; reason: string }> = {
   weak: { label: "Weak", reason: "a free agent would score more" },
 };
 const POSITION_SLOTS = new Set(["QB", "RB", "WR", "TE", "K", "DEF"]);
+const WAIVERS: PagePath = "/moves/waivers";
 const CELL = "min-w-[8rem] border-b border-line px-3 py-2 align-top";
 
-/** Moves filtered to the slot's position; a flex slot has no single position, so it opens all adds. */
+/** Waivers filtered to the slot's position; a flex slot has no single position, so it opens all adds. */
 const movesHref = (league: string, slot: string) =>
-  `/moves?league=${encodeURIComponent(league)}${POSITION_SLOTS.has(slot) ? `&pos=${slot}` : ""}`;
+  `${WAIVERS}?league=${encodeURIComponent(league)}${POSITION_SLOTS.has(slot) ? `&pos=${slot}` : ""}`;
 
 function Cell({ row, league }: { row: GridRow; league: string }) {
   const flag = row.flag ? FLAG_TEXT[row.flag] : null;

@@ -6,6 +6,7 @@ import { type EffectWhy, lineupWhy, tradeWhy, waiverWhy } from "@/features/effec
 import { type Phase, isDone } from "@/features/effects/phase";
 import type { DeadlineWeekState } from "@/lib/deadline";
 import { sleeperLeagueUrl } from "@/lib/sleeper";
+import type { PagePath } from "@/nav";
 import { leagueName } from "./weekLogic";
 
 type MoveIdea = components["schemas"]["MoveIdeaRow"];
@@ -65,7 +66,7 @@ type LeagueRef = { league_key: string; league_id?: string | null; name: string |
 const sleeperUrlOf = (l: LeagueRef): string | null => (l.league_id ? sleeperLeagueUrl(l.league_id) : null);
 type Deadlines = { lineup: string | null; waiver: string | null };
 
-const hrefFor = (page: "lineup" | "moves", leagueKey: string) => `/${page}?league=${encodeURIComponent(leagueKey)}`;
+const hrefFor = (page: PagePath, leagueKey: string) => `${page}?league=${encodeURIComponent(leagueKey)}`;
 
 /**
  * One league's to-dos: lineup and injury actions plus the best stored waiver add. Effects come from the responses as given.
@@ -89,7 +90,7 @@ export function leagueTodos(
       kind: a.kind === "Injury" ? "injury" : "lineup",
       title: actionSentence(a.text),
       detail: a.kind,
-      href: hrefFor("lineup", league.league_key),
+      href: hrefFor("/team/lineup", league.league_key),
       effect: { playoffPoints: null, points: actionGain(a) },
       why: lineupWhy(a.share_better),
       deadlineDay: deadlines.lineup,
@@ -107,7 +108,7 @@ export function leagueTodos(
             kind: "waiver",
             title: `Add ${top.get}, drop ${top.give}`,
             detail: title ? "Best free agent for your title odds" : "Best free agent for your odds",
-            href: hrefFor("moves", league.league_key),
+            href: hrefFor("/moves/waivers", league.league_key),
             effect: effectOf(top.playoff_delta, top.title_delta, top.delta_points, phase),
             why: waiverWhy(top.get, top.give, title),
             deadlineDay: deadlines.waiver,
@@ -139,7 +140,7 @@ export function tradeDeadlineTodos(
       kind: "trade",
       title: `Trade deadline: ${top.give} for ${top.get}`,
       detail: `Trades close after week ${deadlineWeek}`,
-      href: `${hrefFor("moves", league.league_key)}&view=trades`,
+      href: hrefFor("/moves/trades", league.league_key),
       effect: effectOf(top.playoff_delta, top.title_delta, top.delta_points, phase),
       why: tradeWhy(top.give, top.get, title),
       deadlineDay,
@@ -156,7 +157,7 @@ export function holeTodos(league: LeagueRef, holes: readonly HoleRow[], lineupDe
       leagueName: leagueName(league),
       sleeperUrl: sleeperUrlOf(league),
       id: `${league.league_key}-hole-${i}-${h.kind}-${h.slot}`,
-      href: hrefFor("lineup", league.league_key),
+      href: hrefFor("/team/lineup", league.league_key),
       effect: { playoffPoints: null, points: null },
       deadlineDay: lineupDeadline,
     };

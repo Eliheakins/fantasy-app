@@ -147,7 +147,7 @@ describe("Player page", () => {
   it("shows a not-found state for an unknown id", async () => {
     renderPage("/players/00-nope");
     expect(await screen.findByRole("heading", { level: 1, name: "Player not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to Players" })).toHaveAttribute("href", "/players");
+    expect(screen.getByRole("link", { name: "Back to Players" })).toHaveAttribute("href", "/players/find");
   });
 
   it("shows the load error with a retry when the player list fails", async () => {

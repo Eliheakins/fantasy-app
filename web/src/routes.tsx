@@ -5,8 +5,8 @@ import { RequireAdmin } from "@/components/layout/RequireAdmin";
 import { RequireSession } from "@/components/layout/RequireSession";
 import { RouteError } from "@/components/layout/RouteError";
 import { useRouteAnnounce } from "@/hooks/useRouteAnnounce";
-import { redirectRoutes } from "@/lib/redirects";
-import { type ExtraPath, NAV_ITEMS, type NavPath, type PublicPath } from "@/nav";
+import { LegacyView, OLD_MOVES_VIEWS, redirectRoutes } from "@/lib/redirects";
+import type { ExtraPath, PagePath, PublicPath } from "@/nav";
 import DevViz from "@/pages/DevViz";
 import Login from "@/pages/Login";
 import MyLeagues from "@/pages/MyLeagues";
@@ -29,13 +29,28 @@ const ThisWeek = lazy(() => import("@/pages/ThisWeek"));
 const WelcomeDialog = lazy(() => import("@/features/leagues/WelcomeDialog").then((m) => ({ default: m.WelcomeDialog })));
 
 // Each map is keyed by nav.ts paths, so tsc fails when a page is missing here or a path is not in nav.ts.
-/** The five tabs. Add a page here and in nav.ts. */
-const TABS: Record<NavPath, ReactNode> = {
+/** Every tab page. Add a page here and in nav.ts. Several still mount today's page until their own page lands. */
+const PAGES: Record<PagePath, ReactNode> = {
   "/": <ThisWeek />,
-  "/lineup": <Lineup />,
-  "/moves": <Moves />,
-  "/season": <Season />,
-  "/players": <Players />,
+  "/scores": <ThisWeek />,
+  "/team": <Lineup />,
+  "/team/lineup": <Lineup />,
+  "/team/weeks": <Lineup />,
+  "/team/roster": <Players />,
+  "/team/since": <ThisWeek />,
+  "/moves": (
+    <LegacyView views={OLD_MOVES_VIEWS}>
+      <Moves />
+    </LegacyView>
+  ),
+  "/moves/waivers": <Moves />,
+  "/moves/streaming": <Moves />,
+  "/moves/trades": <Moves />,
+  "/league": <Season />,
+  "/league/odds": <Season />,
+  "/league/tables": <Season />,
+  "/players/find": <Explore />,
+  "/players/compare": <PlayersCompare />,
 };
 
 /** The other pages in the shell (`EXTRA_TITLES`); /admin also sits behind `RequireAdmin`, below. */
@@ -43,8 +58,6 @@ const EXTRAS: Record<Exclude<ExtraPath, "/admin">, ReactNode> = {
   "/ask": <Ask />,
   "/my-leagues": <MyLeagues />,
   "/model": <Scorecard />,
-  "/players/find": <Explore />,
-  "/players/compare": <PlayersCompare />,
   "/players/:gsisId": <Player />,
 };
 
@@ -77,8 +90,7 @@ export const routes: RouteObject[] = [
         // a page chunk that 404s after a redeploy lands here instead of React Router's default screen
         errorElement: <RouteError />,
         children: [
-          ...NAV_ITEMS.map(({ path }) => ({ path, element: TABS[path] })),
-          ...Object.entries(EXTRAS).map(([path, element]) => ({ path, element })),
+          ...Object.entries({ ...PAGES, ...EXTRAS }).map(([path, element]) => ({ path, element })),
           { element: <RequireAdmin />, children: [{ path: "/admin" satisfies ExtraPath, element: <Admin /> }] },
           ...redirectRoutes,
           ...(import.meta.env.DEV ? [{ path: "/dev/viz", element: <DevViz /> }] : []),

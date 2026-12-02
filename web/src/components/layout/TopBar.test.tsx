@@ -34,7 +34,7 @@ function renderBar(entry: string) {
 
 describe("TopBar Ask box", () => {
   it("opens /ask?q= keeping league, team and week, dropping other page keys", async () => {
-    renderBar("/lineup?league=a&team=2&week=3&view=x");
+    renderBar("/team/lineup?league=a&team=2&week=3&view=x");
 
     await userEvent.type(screen.getByRole("textbox", { name: "Ask a question" }), "start Kelce or Kittle{Enter}");
 
@@ -48,15 +48,15 @@ describe("TopBar Ask box", () => {
   });
 
   it("does nothing for an empty question", async () => {
-    renderBar("/lineup?league=a");
+    renderBar("/team/lineup?league=a");
 
     await userEvent.type(screen.getByRole("textbox", { name: "Ask a question" }), "   {Enter}");
 
-    expect(screen.getByTestId("where").textContent).toBe("/lineup?league=a");
+    expect(screen.getByTestId("where").textContent).toBe("/team/lineup?league=a");
   });
 
   it("has an Ask icon link to /ask for phones, carrying league, team and week", () => {
-    renderBar("/lineup?league=a&team=2&week=3&view=x");
+    renderBar("/team/lineup?league=a&team=2&week=3&view=x");
 
     expect(screen.getByRole("link", { name: "Ask" })).toHaveAttribute("href", "/ask?league=a&team=2&week=3");
   });
@@ -64,7 +64,7 @@ describe("TopBar Ask box", () => {
 
 describe("TopBar week select", () => {
   it("writes ?week= when a week is chosen", async () => {
-    renderBar("/lineup?league=a");
+    renderBar("/team/lineup?league=a");
 
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Choose week" })).toBeEnabled());
     await userEvent.click(screen.getByRole("combobox", { name: "Choose week" }));
@@ -73,15 +73,18 @@ describe("TopBar week select", () => {
     expect(new URLSearchParams(screen.getByTestId("where").textContent?.split("?")[1]).get("week")).toBe("7");
   });
 
-  it.each(["/lineup", "/season"])("is enabled on %s", async (path) => {
+  it.each(["/team", "/team/lineup", "/league", "/league/odds", "/league/tables", "/team/lineup/"])("is enabled on %s", async (path) => {
     renderBar(`${path}?league=a`);
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Choose week" })).toBeEnabled());
   });
 
-  it.each(["/", "/moves", "/players", "/ask"])("is disabled on %s with a hint that it shows the current week", async (path) => {
-    renderBar(`${path}?league=a`);
-    const select = screen.getByRole("combobox", { name: "Choose week" });
-    expect(select).toBeDisabled();
-    expect(select).toHaveAttribute("title", "This page shows the current week");
-  });
+  it.each(["/", "/scores", "/team/weeks", "/team/roster", "/team/since", "/moves", "/moves/waivers", "/players/find", "/ask"])(
+    "is disabled on %s with a hint that it shows the current week",
+    async (path) => {
+      renderBar(`${path}?league=a`);
+      const select = screen.getByRole("combobox", { name: "Choose week" });
+      expect(select).toBeDisabled();
+      expect(select).toHaveAttribute("title", "This page shows the current week");
+    },
+  );
 });

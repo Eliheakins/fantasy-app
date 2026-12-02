@@ -54,7 +54,7 @@ describe("WeeksAheadGrid", () => {
   it("shows a visible text flag with a link to Moves filtered by position", () => {
     show();
     const link = screen.getByRole("link", { name: /Find a WR for week 14/ });
-    expect(link).toHaveAttribute("href", "/moves?league=colgate&pos=WR");
+    expect(link).toHaveAttribute("href", "/moves/waivers?league=colgate&pos=WR");
     expect(screen.getByText("Weak")).toBeVisible();
     expect(screen.getByText("Bye")).toBeVisible();
     expect(screen.getByText("Out")).toBeVisible();
@@ -62,7 +62,7 @@ describe("WeeksAheadGrid", () => {
   });
   it("links a flex slot to every skill position it takes", () => {
     show({ ...grid, rows: [cellRow(14, "FLEX", { flag: "weak" })] });
-    expect(screen.getByRole("link", { name: /Find a FLEX for week 14/ })).toHaveAttribute("href", "/moves?league=colgate");
+    expect(screen.getByRole("link", { name: /Find a FLEX for week 14/ })).toHaveAttribute("href", "/moves/waivers?league=colgate");
   });
   it("puts the scroll wrapper in the tab order with a label", () => {
     show();

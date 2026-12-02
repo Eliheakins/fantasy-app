@@ -65,7 +65,7 @@ describe("StartSitAnswer", () => {
     expect(screen.getByText(/-3\.5/).parentElement?.textContent).toMatch(/-3\.5 ▼ projected pts/);
     expect(screen.queryByText("toss-up")).toBeNull();
     expect(screen.getAllByRole("img")).toHaveLength(2);
-    expect(screen.getByRole("link", { name: /Lineup/ }).getAttribute("href")).toBe("/lineup?league=L1&team=2");
+    expect(screen.getByRole("link", { name: /Lineup/ }).getAttribute("href")).toBe("/team/lineup?league=L1&team=2");
   });
 
   it("shows a positive gap when the recommended player projects higher", async () => {
