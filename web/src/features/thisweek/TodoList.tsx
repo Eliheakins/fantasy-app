@@ -36,7 +36,7 @@ function TodoRow({ todo: t, n }: { todo: Todo; n: number }) {
         >
           {t.title}
         </Link>
-        {t.detail && <p className="text-[13px] leading-[18px] text-muted">{t.detail}</p>}
+        {t.detail && <p className="text-note text-muted">{t.detail}</p>}
         {t.fillIns && <FillIns fillIns={t.fillIns} />}
       </div>
       <div className="col-start-2 flex flex-wrap gap-1.5 md:row-start-2">

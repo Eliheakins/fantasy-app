@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { EXTRA_TITLES, NAV_TABS, pagePath, tabOf } from "@/nav";
 import { Sheet } from "./Sheet";
 
-const PILL = "inline-flex min-h-[44px] items-center rounded-full border px-3 text-[13px]";
+const PILL = "inline-flex min-h-[44px] items-center rounded-full border px-3 text-note leading-(--lh-body)";
 
 /** The phone bar's tab name; it opens "Go to", every page grouped by tab, and choosing one opens it and closes the list. */
 export function PageList() {

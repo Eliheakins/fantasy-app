@@ -1,13 +1,11 @@
-import type { ReactNode } from "react";
 import { PlayoffLabel } from "@/components/PlayoffLabel";
-import { StatStrip } from "@/components/StatStrip";
+import { type Stat, StatStrip } from "@/components/StatStrip";
 import { Explain, ExplainDelta, formatNumber, formatPercent } from "@/viz";
 import { SLEEPER_POINTS_WHY, winChanceWhy } from "./explain";
 import { cn } from "@/lib/utils";
 import { type WinProbability, gapIsNoise, oddsErrorText } from "./logic";
 
 type Option = WinProbability["options"][number];
-type Stat = { label: string; value: ReactNode; sub?: ReactNode };
 
 type Props = {
   /** Every game is final: no chance to win, the skill slots are points scored. */

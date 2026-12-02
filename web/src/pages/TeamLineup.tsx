@@ -1,7 +1,8 @@
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { PageHeader } from "@/components/PageHeader";
 import { LineupView } from "@/features/lineup/LineupView";
-import { readyOr, useLineup } from "@/features/lineup/useLineup";
+import { readyOr } from "@/api/envelope";
+import { useLineup } from "@/features/lineup/useLineup";
 import { useLeague } from "@/lib/league";
 import { useTeam } from "@/lib/teamContext";
 import { useWeek } from "@/lib/week";

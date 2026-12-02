@@ -1,4 +1,4 @@
-import { type ApiState, isPending } from "@/api/envelope";
+import { type ApiState, isPending, readyOr } from "@/api/envelope";
 import { useEnvelopeQuery } from "@/api/useEnvelope";
 import { useAllLeagues, useEachLeague } from "@/lib/league";
 import { phaseOf } from "@/features/effects/phase";
@@ -30,7 +30,7 @@ export function useTodos(): TodosState {
   const actions = useEachLeague(keys, "/api/leagues/{league}/actions", { stored_adds: true });
   const digests = useEachLeague(keys, "/api/leagues/{league}/digest");
   const holes = useEachLeague(keys, "/api/leagues/{league}/holes");
-  const calendar = calendarState.kind === "ready" ? calendarState.data : null;
+  const calendar = readyOr(calendarState);
   const now = useNow();
   const failed: string[] = [];
   const all = list.flatMap((l, i) => {

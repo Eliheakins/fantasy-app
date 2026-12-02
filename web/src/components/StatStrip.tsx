@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type Stat = { label: string; value: ReactNode; sub?: ReactNode };
+export type Stat = { label: string; value: ReactNode; sub?: ReactNode };
 
 type Props = { items: readonly Stat[] };
 

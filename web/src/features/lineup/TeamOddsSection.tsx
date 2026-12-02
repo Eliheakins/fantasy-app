@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { readyOr } from "@/api/envelope";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { Section } from "@/components/Section";
 import { StatStrip } from "@/components/StatStrip";
@@ -15,7 +16,7 @@ export function TeamOddsSection() {
   const { viewed } = useTeam();
   const league = useLeagueRow();
   const record = (viewed ?? league)?.record;
-  const change = digest.kind === "ready" ? (digest.data.odds_change.find((r) => r.is_me) ?? null) : null;
+  const change = readyOr(digest)?.odds_change.find((r) => r.is_me) ?? null;
   const subs: Partial<Record<OddsKey, ReactNode>> = {
     playoffs: change && <PlayoffSince row={change} />,
     wins: record && `${record} so far`,

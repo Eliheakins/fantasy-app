@@ -17,6 +17,3 @@ export function useLineup(week: number): LineupData {
     board: useLeagueApi("/api/leagues/{league}/scoreboard", { week }),
   };
 }
-
-/** The ready value of a state, else null. */
-export const readyOr = <T>(state: ApiState<T>): T | null => (state.kind === "ready" ? state.data : null);

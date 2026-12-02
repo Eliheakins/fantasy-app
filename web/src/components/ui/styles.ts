@@ -9,6 +9,9 @@ export const tableHeadRowClass = "border-b border-forest text-left text-caption 
 /** A text link (or a button that reads as one) with a 44 px touch height. */
 export const linkButtonClass = "inline-flex min-h-[44px] items-center underline";
 
+/** `linkButtonClass` inside dense rows: a closer underline, and the 44 px height only below lg. */
+export const compactLinkClass = `${linkButtonClass} underline-offset-2 lg:min-h-0`;
+
 /** A small rounded tag: a league, a game's status ("Final"), an action's kind ("Waiver"). */
 export const chipClass = "inline-block whitespace-nowrap rounded-full border border-panel-line bg-surface px-2 text-caption text-ink";
 

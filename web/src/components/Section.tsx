@@ -1,9 +1,10 @@
 import { type ReactNode, useId, useState } from "react";
+import { linkButtonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
 /** A section heading and its one-line caption, for a block that sits inside another panel and so cannot be a Section. */
 export const sectionHeadingClass = "text-section font-semibold";
-export const sectionCaptionClass = "measure mt-0.5 text-[13px] leading-[18px] text-muted";
+export const sectionCaptionClass = "measure mt-0.5 text-note text-muted";
 
 type Props = {
   title: string;
@@ -37,14 +38,14 @@ export function Section({ title, caption, howCalculated, action, children, level
           </Heading>
           {caption && <p className={sectionCaptionClass}>{caption}</p>}
         </div>
-        {action && <div className="shrink-0 text-[13px] whitespace-nowrap">{action}</div>}
+        {action && <div className="shrink-0 text-note leading-(--lh-body) whitespace-nowrap">{action}</div>}
         {howCalculated && (
           <button
             type="button"
             aria-expanded={open}
             aria-controls={open ? `${id}-method` : undefined}
             onClick={() => setOpen((o) => !o)}
-            className="-my-3 inline-flex min-h-[44px] shrink-0 items-center text-[13px] text-focus underline underline-offset-2 hover:text-forest"
+            className={cn(linkButtonClass, "-my-3 shrink-0 text-note leading-(--lh-body) text-focus underline-offset-2 hover:text-forest")}
           >
             How this is calculated
           </button>

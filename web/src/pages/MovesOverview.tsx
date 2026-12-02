@@ -84,15 +84,13 @@ export default function MovesOverview() {
           Trades close after week {best.closingWeek}.
         </Callout>
       )}
-      <div>
-        <Section
-          variant="key"
-          title={`Best ${BEST_COUNT} moves`}
-          caption={`Ranked by ${odds}-odds change, then fantasy points; the two are not converted. Points are net of the drop.`}
-        >
-          <BestMoves best={best} />
-        </Section>
-      </div>
+      <Section
+        variant="key"
+        title={`Best ${BEST_COUNT} moves`}
+        caption={`Ranked by ${odds}-odds change, then fantasy points; the two are not converted. Points are net of the drop.`}
+      >
+        <BestMoves best={best} />
+      </Section>
     </div>
   );
 }

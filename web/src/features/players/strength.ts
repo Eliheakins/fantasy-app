@@ -1,4 +1,5 @@
 import type { components } from "@/api/schema";
+import type { Stat } from "@/components/StatStrip";
 import { ordinal } from "@/features/season/league/logic";
 
 export type StrengthRow = components["schemas"]["StrengthRow"];
@@ -17,7 +18,7 @@ export const sortByPosition = (rows: readonly StrengthRow[]): StrengthRow[] =>
 export const rankText = (r: StrengthRow): string => `${ordinal(r.rank)} of ${r.teams}`;
 
 /** One key number per position: points a week over a free agent, with the league rank under it. */
-export function strengthStats(rows: readonly StrengthRow[]): { label: string; value: string; sub: string }[] {
+export function strengthStats(rows: readonly StrengthRow[]): Stat[] {
   return sortByPosition(rows).map((r) => ({
     label: r.position,
     value: r.vor_per_week.toFixed(1),

@@ -9,11 +9,9 @@ export default function Trades() {
   return (
     <div>
       <PageHeader visuallyHidden title="Trades" />
-      <div>
-        <TradeBuilder />
-        <TradeIdeas />
-        <StrengthSection />
-      </div>
+      <TradeBuilder />
+      <TradeIdeas />
+      <StrengthSection />
     </div>
   );
 }

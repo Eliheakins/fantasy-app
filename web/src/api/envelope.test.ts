@@ -1,4 +1,4 @@
-import { ApiFailure, elapsedSeconds, fetchEnvelope, pollInterval, resolveState, sendJson } from "./envelope";
+import { ApiFailure, elapsedSeconds, fetchEnvelope, pollInterval, readyOr, resolveState, sendJson } from "./envelope";
 import type { Envelope } from "./types";
 
 const ok: Envelope<number> = { status: "ok", data: 7, error: null, started_at: null };
@@ -48,6 +48,16 @@ describe("resolveState", () => {
   it("goes running to ready when the poll returns ok", () => {
     expect(resolveState(running, null).kind).toBe("running");
     expect(resolveState(ok, null).kind).toBe("ready");
+  });
+});
+
+describe("readyOr", () => {
+  it("gives the data of a ready state and null for every other state", () => {
+    expect(readyOr({ kind: "ready", data: 7 })).toBe(7);
+    expect(readyOr({ kind: "loading" })).toBeNull();
+    expect(readyOr({ kind: "running", startedAt: null })).toBeNull();
+    expect(readyOr({ kind: "no_data", message: "none" })).toBeNull();
+    expect(readyOr({ kind: "error", error: { message: "boom", code: null } })).toBeNull();
   });
 });
 

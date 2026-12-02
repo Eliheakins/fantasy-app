@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ApiState } from "@/api/envelope";
+import { type ApiState, readyOr } from "@/api/envelope";
 import { ApiBoundary, NoData } from "@/components/ApiBoundary";
 import { Section } from "@/components/Section";
 import { useLeagueApi, usePlayoffTeams } from "@/lib/league";
@@ -75,6 +75,6 @@ export function ScheduleSection() {
 /** The playoff bracket with my team marked; nothing until Sleeper has set it. */
 export function MyBracket() {
   const odds = useLeagueApi("/api/leagues/{league}/season-odds");
-  const myRosterId = odds.kind === "ready" ? (odds.data.find((r) => r.is_me)?.roster_id ?? null) : null;
+  const myRosterId = readyOr(odds)?.find((r) => r.is_me)?.roster_id ?? null;
   return <BracketSection myRosterId={myRosterId} />;
 }

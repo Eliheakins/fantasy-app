@@ -7,10 +7,8 @@ export default function Roster() {
   return (
     <div>
       <PageHeader title="Roster" visuallyHidden />
-      <div>
-        <StrengthStrip />
-        <PlayersView />
-      </div>
+      <StrengthStrip />
+      <PlayersView />
     </div>
   );
 }

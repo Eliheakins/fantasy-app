@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { LOCAL_EMAIL, useSession } from "@/lib/session";
 import { api } from "@/api/client";
-import type { ApiState } from "@/api/envelope";
+import { type ApiState, readyOr } from "@/api/envelope";
 import type { StatHealth, Status } from "@/api/types";
 import { apiKey, useEnvelopeQuery } from "@/api/useEnvelope";
 import { bannerMessages } from "@/lib/status";
@@ -32,7 +32,7 @@ function useStatHealth(enabled: boolean): StatHealth | null {
 export function useNotices(enabled = true): { status: ApiState<Status>; messages: string[] } {
   const status = useEnvelopeQuery("/api/status", enabled ? {} : null);
   const statHealth = useStatHealth(enabled);
-  return { status, messages: bannerMessages(status.kind === "ready" ? status.data : null, statHealth) };
+  return { status, messages: bannerMessages(readyOr(status), statHealth) };
 }
 
 /** Who can act on a data warning: the server's admin, and the laptop run (its one person, `LOCAL_EMAIL`). */

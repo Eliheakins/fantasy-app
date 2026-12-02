@@ -18,6 +18,9 @@ export type ApiState<T> =
 /** Still waiting: the request is in flight or the server is computing the answer. */
 export const isPending = (s: ApiState<unknown>): boolean => s.kind === "loading" || s.kind === "running";
 
+/** The ready value of a state, else null. */
+export const readyOr = <T>(state: ApiState<T>): T | null => (state.kind === "ready" ? state.data : null);
+
 export class ApiFailure extends Error {
   readonly code: string | null;
   constructor(message: string, code: string | null = null) {

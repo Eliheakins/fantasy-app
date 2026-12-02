@@ -11,6 +11,7 @@ import {
   sideName,
   sideScore,
   sortMineFirst,
+  winnerId,
 } from "@/lib/scoreboard";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { PlayoffLabel } from "@/components/PlayoffLabel";
@@ -18,7 +19,6 @@ import { Section } from "@/components/Section";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAllLeagues, useEachLeague, useRefreshScores } from "@/lib/league";
-import { winnerId } from "./scoreRules";
 import { leagueName } from "./weekLogic";
 
 /** Pulls live points from Sleeper now, then refetches every score; the live refresh does the same on its own timer. */

@@ -1,5 +1,4 @@
-import { shownPoints } from "@/features/thisweek/scoreRules";
-import { type ScoreboardRow, type ScoreboardSide, isMine, orderedSides } from "@/lib/scoreboard";
+import { type ScoreboardRow, type ScoreboardSide, isMine, orderedSides, shownPoints } from "@/lib/scoreboard";
 
 export type MatchupBar = {
   name: string;

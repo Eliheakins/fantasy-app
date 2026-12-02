@@ -20,6 +20,8 @@
   --measure: 75ch;
   --fs-body: 14px;
   --lh-body: 20px;
+  --fs-note: 13px;
+  --lh-note: 18px;
   --fs-caption: 12px;
   --lh-caption: 16px;
   --th-transform: none;
@@ -127,6 +129,8 @@
   --text-heading--line-height: var(--lh-heading);
   --text-body: var(--fs-body);
   --text-body--line-height: var(--lh-body);
+  --text-note: var(--fs-note);
+  --text-note--line-height: var(--lh-note);
   --text-caption: var(--fs-caption);
   --text-caption--line-height: var(--lh-caption);
   --font-sans: var(--font-body);
@@ -240,19 +244,20 @@ tr.mine-row > :only-child {
 
 @layer components {
   /* Page parts (Section, Pair): 40 px apart; two open parts in a row also get a 1 px rule with 36 px under it (28 and
-     24 on phones). No rule on the first part, on a key panel or on the part right after one. */
-  .page-part:not(:first-child) {
+     24 on phones). No rule on the first part, on a key panel or on the part right after one. `:where` keeps these at
+     the specificity the Pair reset below overrides. */
+  .page-part ~ .page-part {
     margin-top: 40px;
   }
-  .page-part:not(:first-child, .key-panel, .key-panel + *) {
+  .page-part ~ .page-part:where(:not(.key-panel, .key-panel + *)) {
     border-top: 1px solid var(--lf-rule);
     padding-top: 36px;
   }
   @media (max-width: 767px) {
-    .page-part:not(:first-child) {
+    .page-part ~ .page-part {
       margin-top: 28px;
     }
-    .page-part:not(:first-child, .key-panel, .key-panel + *) {
+    .page-part ~ .page-part:where(:not(.key-panel, .key-panel + *)) {
       padding-top: 24px;
     }
   }

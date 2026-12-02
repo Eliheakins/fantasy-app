@@ -10,9 +10,7 @@ export default function LeagueTablesPage() {
   return (
     <div>
       <PageHeader visuallyHidden title="League tables" />
-      <div>
-        <LeagueTables table={leagueTableOf(raw)} onTable={(next) => setTable(next === "power" ? null : next)} />
-      </div>
+      <LeagueTables table={leagueTableOf(raw)} onTable={(next) => setTable(next === "power" ? null : next)} />
     </div>
   );
 }

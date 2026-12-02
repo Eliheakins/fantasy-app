@@ -7,12 +7,10 @@ export default function LeagueOdds() {
   return (
     <div>
       <PageHeader visuallyHidden title="Odds" />
-      <div>
-        <OddsByWeek />
-        <SeasonOddsSection />
-        <SeedSection />
-        <MyBracket />
-      </div>
+      <OddsByWeek />
+      <SeasonOddsSection />
+      <SeedSection />
+      <MyBracket />
     </div>
   );
 }

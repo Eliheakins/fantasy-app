@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { components } from "@/api/schema";
 import { formatNumber } from "@/viz";
-import { linkButtonClass, warnChipClass } from "@/components/ui/styles";
+import { compactLinkClass, warnChipClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import type { PagePath } from "@/nav";
 
@@ -34,7 +34,7 @@ function Cell({ row, league }: { row: GridRow; league: string }) {
         <div className="mt-1 flex flex-wrap items-center gap-x-2 text-caption">
           <span className={warnChipClass}>{flag.label}</span>
           <span className="sr-only">{`: ${flag.reason}.`}</span>{" "}
-          <Link to={movesHref(league, row.slot)} className={cn(linkButtonClass, "underline-offset-2 lg:min-h-0")}>
+          <Link to={movesHref(league, row.slot)} className={compactLinkClass}>
             Find a {row.slot} <span className="sr-only">for week {row.week}</span>
           </Link>
         </div>

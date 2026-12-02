@@ -15,7 +15,7 @@ function Day({ d }: { d: StripDay }) {
         d.isToday && "rounded-lg border-transparent bg-panel first:pl-3.5 [&+li]:border-transparent",
       )}
     >
-      <span className="text-[13px] font-semibold text-ink">
+      <span className="text-note leading-(--lh-caption) font-semibold text-ink">
         {d.label} {d.dayOfMonth}
         {d.isPast && <span className="sr-only"> (past)</span>}
       </span>

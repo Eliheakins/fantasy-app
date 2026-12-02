@@ -37,7 +37,7 @@ export function useLeagueChoice(): LeagueChoice {
 }
 
 const TEXT: Record<Tone, string> = {
-  band: "text-[13px] font-semibold text-white",
+  band: "text-note leading-(--lh-body) font-semibold text-white",
   sheet: "text-body font-semibold text-ink",
 };
 
@@ -49,7 +49,9 @@ const optionClass = (tone: Tone) => (selected: boolean) =>
   cn(
     "relative min-w-0 overflow-x-clip px-3 text-ellipsis whitespace-nowrap first:rounded-l-full last:rounded-r-full",
     "focus-visible:outline-current! focus-visible:-outline-offset-2",
-    tone === "band" ? "min-h-8 text-[13px] after:absolute after:inset-x-0 after:-inset-y-[6px]" : "min-h-[44px] flex-1 text-body",
+    tone === "band"
+      ? "min-h-8 text-note leading-(--lh-body) after:absolute after:inset-x-0 after:-inset-y-[6px]"
+      : "min-h-[44px] flex-1 text-body",
     selected && "font-semibold",
     tone === "band" && (selected ? "bg-chrome-accent text-forest" : "text-chrome-text hover:text-white"),
     tone === "sheet" && (selected ? "bg-forest text-white" : "text-ink"),

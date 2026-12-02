@@ -8,10 +8,8 @@ export default function Home() {
   return (
     <div>
       <PageHeader title="What should I do this week?" />
-      <div>
-        <LeagueSummaries />
-        <ThisWeekBoard />
-      </div>
+      <LeagueSummaries />
+      <ThisWeekBoard />
     </div>
   );
 }

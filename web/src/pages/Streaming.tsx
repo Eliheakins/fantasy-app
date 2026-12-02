@@ -6,9 +6,7 @@ export default function Streaming() {
   return (
     <div>
       <PageHeader visuallyHidden title="Streaming" />
-      <div>
-        <StreamingContent />
-      </div>
+      <StreamingContent />
     </div>
   );
 }

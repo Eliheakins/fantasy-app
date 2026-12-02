@@ -4,6 +4,28 @@ import { formatNumber, formatPercent } from "@/viz";
 type Schemas = components["schemas"];
 export type ScoreboardRow = Schemas["ScoreboardRow"];
 export type ScoreboardSide = Schemas["ScoreboardSide"];
+type Status = ScoreboardRow["status"];
+type Points = Pick<ScoreboardSide, "points">;
+
+// The score rules every board and summary shares.
+
+export type Outcome = "won" | "lost" | "tied";
+
+/** How `me` did against `them` once the matchup is final; null while it is open. */
+export function finalOutcome(status: Status, me: Points, them: Points): Outcome | null {
+  if (status !== "Final") return null;
+  return me.points > them.points ? "won" : me.points < them.points ? "lost" : "tied";
+}
+
+/** The roster id that won a final, or null while the matchup is open or when it was tied. */
+export function winnerId(row: ScoreboardRow): number | null {
+  const outcome = finalOutcome(row.status, row.a, row.b);
+  return outcome === "won" ? row.a.roster_id : outcome === "lost" ? row.b.roster_id : null;
+}
+
+/** The number a side shows: its projection before kickoff, its points once the game is on or over. */
+export const shownPoints = (side: Pick<ScoreboardSide, "points" | "projected">, status: Status): number =>
+  status === "Not started" ? side.projected : side.points;
 
 /** The viewed team's side first, so the card reads "you, then them". */
 export function orderedSides(row: ScoreboardRow): [ScoreboardSide, ScoreboardSide] {
@@ -26,11 +48,12 @@ export const sortMineFirst = (rows: readonly ScoreboardRow[]): ScoreboardRow[] =
 export type SideScore = { value: string; unit: "final" | "so far" | "proj"; win: string | null; projected?: string };
 
 /** The number a side shows: final points, points so far plus the projected final, or the projection before kickoff. */
-export function sideScore(side: ScoreboardSide, status: ScoreboardRow["status"]): SideScore {
+export function sideScore(side: ScoreboardSide, status: Status): SideScore {
+  const value = formatNumber(shownPoints(side, status));
+  if (status === "Final") return { value, unit: "final", win: null };
   const win = side.win_prob === null ? null : formatPercent(side.win_prob);
-  if (status === "Final") return { value: formatNumber(side.points), unit: "final", win: null };
-  if (status === "Live") return { value: formatNumber(side.points), unit: "so far", win, projected: formatNumber(side.projected) };
-  return { value: formatNumber(side.projected), unit: "proj", win };
+  if (status === "Live") return { value, unit: "so far", win, projected: formatNumber(side.projected) };
+  return { value, unit: "proj", win };
 }
 
 /** Earliest timed kickoff of the week, or null. */
@@ -40,7 +63,7 @@ export function firstKickoff(kickoffs: readonly { kickoff: string | null }[]): D
 }
 
 /** "Final", "Live", or the week's first kickoff (New York time) for a matchup still to start. */
-export function matchupStatus(status: ScoreboardRow["status"], kickoff: Date | null): string {
+export function matchupStatus(status: Status, kickoff: Date | null): string {
   if (status !== "Not started" || kickoff === null) return status;
   return kickoff
     .toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" })

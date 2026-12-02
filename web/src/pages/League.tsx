@@ -8,10 +8,8 @@ export default function League() {
   return (
     <div>
       <SeasonHeader />
-      <div>
-        <NeedAndRoot />
-        <ScheduleSection />
-      </div>
+      <NeedAndRoot />
+      <ScheduleSection />
     </div>
   );
 }

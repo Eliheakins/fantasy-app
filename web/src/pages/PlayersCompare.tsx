@@ -1,5 +1,6 @@
 import { useEffect, useId } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
+import { readyOr } from "@/api/envelope";
 import { navSearch } from "@/components/layout/navLinks";
 import { PageHeader } from "@/components/PageHeader";
 import { PlayerPicker } from "@/features/players/PlayerPicker";
@@ -20,7 +21,7 @@ const GRID_BY_COUNT: Record<number, string> = { 1: "md:grid-cols-1", 2: "md:grid
 function Column({ gsisId, onRemove, domain }: { gsisId: string; onRemove: () => void; domain: Domain | null }) {
   const { pathname, search } = useLocation();
   const player = usePlayer(gsisId);
-  const info = player.kind === "ready" ? player.data : null;
+  const info = readyOr(player);
   const unknown = player.kind === "ready" && info === null;
   const name = unknown ? "Player not found" : (info?.full_name ?? gsisId);
   return (

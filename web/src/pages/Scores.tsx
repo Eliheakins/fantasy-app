@@ -11,7 +11,10 @@ export default function Scores() {
   const caption = allFinal ? "Every game is final. Winners in bold." : `Every matchup in both leagues.${live ? ` ${LIVE_NOTE}` : ""}`;
   return (
     <div>
-      <PageHeader title={week ? `Scores, week ${week}` : "Scores"} subtitle={caption} actions={<RefreshScores />} />
+      {/* a page part, so the first section below keeps its rule (.page-part ~ .page-part in index.css) */}
+      <div className="page-part">
+        <PageHeader title={week ? `Scores, week ${week}` : "Scores"} subtitle={caption} actions={<RefreshScores />} />
+      </div>
       <ApiBoundary state={leagues}>
         {(list) => {
           if (list.length === 0) return <p className="text-body text-muted">{NO_LEAGUES_TEXT}</p>;

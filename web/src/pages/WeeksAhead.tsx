@@ -11,15 +11,12 @@ export default function WeeksAhead() {
   return (
     <div>
       <PageHeader title="Weeks ahead" visuallyHidden />
-      {/* the first section opens the page: no rule above it */}
-      <div>
-        <Section
-          title="Weeks ahead"
-          caption="Your best lineup each remaining week, through the last playoff week, in expected points. Bye and Weak mark a slot worth filling."
-        >
-          <ApiBoundary state={grid}>{(g) => <WeeksAheadGrid grid={g} league={league ?? ""} />}</ApiBoundary>
-        </Section>
-      </div>
+      <Section
+        title="Weeks ahead"
+        caption="Your best lineup each remaining week, through the last playoff week, in expected points. Bye and Weak mark a slot worth filling."
+      >
+        <ApiBoundary state={grid}>{(g) => <WeeksAheadGrid grid={g} league={league ?? ""} />}</ApiBoundary>
+      </Section>
     </div>
   );
 }

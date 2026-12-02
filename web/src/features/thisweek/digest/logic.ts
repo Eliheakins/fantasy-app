@@ -1,3 +1,4 @@
+import type { Stat } from "@/components/StatStrip";
 import { formatNumber } from "@/viz";
 import type { ActionRow, IdeasInfo, LastWeekRow, OddsChangeRow, ProjectionMissRow } from "@/lib/digestTypes";
 
@@ -37,7 +38,7 @@ const VERB = { W: "Won", L: "Lost", T: "Tied" } as const;
 export function lastWeekStat(
   r: Pick<LastWeekRow, "week" | "result" | "points" | "opp_points" | "opponent"> | null,
   currentWeek: number | null,
-): { label: string; value: string; sub: string } {
+): Stat {
   if (r === null) {
     const sub = currentWeek !== null && currentWeek <= 1 ? "Week 1: there is no earlier week yet." : "No final score yet.";
     return { label: "Last week", value: "–", sub };

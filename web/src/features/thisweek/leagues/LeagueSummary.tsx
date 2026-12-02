@@ -93,7 +93,7 @@ function LeagueSummary({ league, live, intervalMs }: Props) {
       <Link
         to={{ pathname: "/team", search: `?league=${encodeURIComponent(key)}` }}
         onClick={() => setLeague(key)}
-        className={cn(linkButtonClass, "self-start text-[13px] text-focus underline-offset-2 hover:text-forest")}
+        className={cn(linkButtonClass, "self-start text-note leading-(--lh-body) text-focus underline-offset-2 hover:text-forest")}
       >
         Open {name} <span aria-hidden>›</span>
       </Link>

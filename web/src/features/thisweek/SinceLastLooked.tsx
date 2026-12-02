@@ -3,7 +3,7 @@ import type { League } from "@/api/types";
 import type { DigestData } from "@/lib/digestTypes";
 import { ExplainDelta, NOISE_PERCENT } from "@/viz";
 import type { components } from "@/api/schema";
-import { type ApiState, isPending } from "@/api/envelope";
+import { type ApiState, isPending, readyOr } from "@/api/envelope";
 import { useLeagueQuery } from "@/lib/league";
 import { type OddsRun, type Visit, asMs, newAdds, oddsSince, readVisit, writeVisit } from "./visit";
 
@@ -110,13 +110,7 @@ export function SinceLine({ league }: { league: League }) {
   return (
     <span>
       Since you last looked ({when(visit.at)}):{" "}
-      <Changes
-        visit={visit}
-        league={league}
-        history={history.kind === "ready" ? history.data : null}
-        changes={changes.kind === "ready" ? changes.data : null}
-        digest={digest.kind === "ready" ? digest.data : null}
-      />
+      <Changes visit={visit} league={league} history={readyOr(history)} changes={readyOr(changes)} digest={readyOr(digest)} />
     </span>
   );
 }

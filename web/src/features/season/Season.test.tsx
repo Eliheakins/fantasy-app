@@ -105,8 +105,8 @@ describe("What you need", () => {
         <RootFor />
       </>,
     );
-    expect(screen.getByText(/Playoff odds by wins in your next games/)).toHaveClass("text-[13px]", "leading-[18px]");
-    expect(screen.getByText(/This week's other games/)).toHaveClass("text-[13px]", "leading-[18px]");
+    expect(screen.getByText(/Playoff odds by wins in your next games/)).toHaveClass("text-note");
+    expect(screen.getByText(/This week's other games/)).toHaveClass("text-note");
   });
   it("says so when every win count has too few seasons behind it", () => {
     responder = by({ "win-needs": need.map((n) => ({ ...n, n_runs: 999 })) });

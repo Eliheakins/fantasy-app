@@ -7,9 +7,8 @@ import { ExternalLink } from "@/components/ExternalLink";
 import { RadioGroup } from "@/components/RadioGroup";
 import { navSearch, type PageUrl } from "@/components/layout/navLinks";
 import { Section } from "@/components/Section";
-import { linkButtonClass } from "@/components/ui/styles";
+import { compactLinkClass } from "@/components/ui/styles";
 import { sleeperLeagueUrl } from "@/lib/sleeper";
-import { cn } from "@/lib/utils";
 import type { Who } from "@/lib/who";
 import { AddsTable } from "./AddsTable";
 import {
@@ -59,10 +58,7 @@ function NoAdds({ pos, who, here }: Pick<AddsProps, "pos" | "who" | "here">) {
     <p className="py-6 text-muted">
       {noAddsText(pos, who.name)}
       {pos !== null && isStreamPos(pos) && (
-        <Link
-          to={{ pathname: STREAMING_PATH, search: navSearch(STREAMING_PATH, here.search, here.pathname) }}
-          className={cn(linkButtonClass, "underline-offset-2 lg:min-h-0")}
-        >
+        <Link to={{ pathname: STREAMING_PATH, search: navSearch(STREAMING_PATH, here.search, here.pathname) }} className={compactLinkClass}>
           See streaming picks
         </Link>
       )}
@@ -109,7 +105,7 @@ export function AddsSection(props: AddsProps) {
       {pos !== null && (
         <p className="mb-3 text-body">
           Showing {pos} only,{" "}
-          <button type="button" onClick={onShowAll} className={cn(linkButtonClass, "underline-offset-2 lg:min-h-0")}>
+          <button type="button" onClick={onShowAll} className={compactLinkClass}>
             Show all
           </button>
         </p>

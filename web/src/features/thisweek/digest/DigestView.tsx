@@ -51,7 +51,7 @@ function Body({ data, league }: { data: DigestData; league: League | null }) {
     <div>
       <section aria-label="Last week in numbers" className="page-part">
         <LastWeekStrip data={data} />
-        <div className="measure mt-4 space-y-1 text-[13px] leading-[18px] text-label">
+        <div className="measure mt-4 space-y-1 text-note text-label">
           {/* the stored visit and the odds it compares are your own team's: another team's view shows neither */}
           {league && team === null && (
             <p>

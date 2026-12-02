@@ -1,8 +1,8 @@
 import type { components } from "@/api/schema";
 import type { League } from "@/api/types";
-import { type ScoreboardRow, isMine, orderedSides } from "@/lib/scoreboard";
+import type { Stat } from "@/components/StatStrip";
 import { confidenceFromShare, formatNumber, formatPercent } from "@/viz";
-import { type Outcome, finalOutcome, shownPoints } from "../scoreRules";
+import { type Outcome, type ScoreboardRow, finalOutcome, isMine, orderedSides, shownPoints } from "@/lib/scoreboard";
 
 type Schemas = components["schemas"];
 export type SeasonOdds = Schemas["SeasonOddsRow"];
@@ -31,7 +31,7 @@ export function myOdds(rows: readonly SeasonOdds[]): SeasonOdds | null {
 export type OddsKey = "playoffs" | "bye" | "title" | "wins";
 
 /** The four season odds every summary shows, in order; dashes when my row is missing. */
-export function oddsStats(mine: SeasonOdds | null): { key: OddsKey; label: string; value: string }[] {
+export function oddsStats(mine: SeasonOdds | null): (Stat & { key: OddsKey })[] {
   return [
     { key: "playoffs", label: "Make playoffs", value: oddsPercent(mine?.p_playoffs) },
     { key: "bye", label: "First-round bye", value: oddsPercent(mine?.p_bye) },
