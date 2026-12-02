@@ -40,6 +40,7 @@ describe("waiverMoves", () => {
   it("shows the drop and says delta points are net of it", () => {
     const m = must(waiverMoves([waiver("Coleman", { playoff_delta: 0.023, delta_points: 4.2 })])[0]);
     expect(m.title).toBe("Add Coleman, drop Bernard");
+    expect(m.detail).toBe("Free agent · RB");
     expect(m.drop).toEqual({ name: "Bernard", netPoints: 4.2 });
     expect(m.effect).toEqual({ playoffPoints: 2.3, points: 4.2 });
   });
@@ -71,7 +72,7 @@ describe("tradeMoves", () => {
     expect(out).toHaveLength(1);
     const t = must(out[0]);
     expect(t.title).toBe("Trade A for B");
-    expect(t.detail).toContain("Rivals");
+    expect(t.detail).toBe("Trade with Rivals");
     expect(t.drop).toBeNull();
   });
 });

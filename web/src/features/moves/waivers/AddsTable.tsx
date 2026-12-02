@@ -1,6 +1,6 @@
 import { PlayerLink } from "@/components/PlayerLink";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
-import { Delta, formatNumber } from "@/viz";
+import { Delta } from "@/viz";
 import { classifyChange } from "@/features/effects/change";
 import type { WaiverRow } from "./logic";
 
@@ -44,11 +44,6 @@ function columns(selected: string | null, onSelect: (id: string) => void): Colum
     { label: "Extra points", numeric: true, render: (r) => <Delta points={r.delta_points} /> },
     { label: "Playoff odds change (% pts)", numeric: true, render: (r) => <Change change={r.playoff_delta} /> },
     { label: "Title odds change (% pts)", numeric: true, render: (r) => <Change change={r.title_delta} error={r.se_title} /> },
-    {
-      label: "Title error (± % pts)",
-      numeric: true,
-      render: (r) => (r.se_title == null ? "–" : `±${formatNumber(r.se_title * 100)}`),
-    },
     {
       label: "Sleeper adds",
       numeric: true,

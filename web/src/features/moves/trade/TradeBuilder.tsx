@@ -3,7 +3,7 @@ import { ApiBoundary } from "@/components/ApiBoundary";
 import { Evaluator } from "./Evaluator";
 import { useTradeScope } from "./useTradeScope";
 
-/** Under Moves: the live trade builder. */
+/** The Trades page's key panel: the live trade builder. */
 export function TradeBuilder() {
   const { league, scope } = useTradeScope();
   const partners = useEnvelopeQuery("/api/leagues/{league}/trade-partners", league === null ? null : { path: { league } });

@@ -19,16 +19,19 @@ const Admin = lazy(() => import("@/pages/Admin"));
 const Ask = lazy(() => import("@/pages/Ask"));
 const Explore = lazy(() => import("@/pages/Explore"));
 const Home = lazy(() => import("@/pages/Home"));
-const Moves = lazy(() => import("@/pages/Moves"));
+const MovesOverview = lazy(() => import("@/pages/MovesOverview"));
 const MyTeam = lazy(() => import("@/pages/MyTeam"));
 const Player = lazy(() => import("@/pages/Player"));
 const PlayersCompare = lazy(() => import("@/pages/PlayersCompare"));
 const Roster = lazy(() => import("@/pages/Roster"));
+const Streaming = lazy(() => import("@/pages/Streaming"));
 const Scorecard = lazy(() => import("@/pages/Scorecard"));
 const Scores = lazy(() => import("@/pages/Scores"));
 const Season = lazy(() => import("@/pages/Season"));
 const SinceLastLook = lazy(() => import("@/pages/SinceLastLook"));
+const Trades = lazy(() => import("@/pages/Trades"));
 const TeamLineup = lazy(() => import("@/pages/TeamLineup"));
+const Waivers = lazy(() => import("@/pages/Waivers"));
 const WeeksAhead = lazy(() => import("@/pages/WeeksAhead"));
 const WelcomeDialog = lazy(() => import("@/features/leagues/WelcomeDialog").then((m) => ({ default: m.WelcomeDialog })));
 
@@ -44,12 +47,12 @@ const PAGES: Record<PagePath, ReactNode> = {
   "/team/since": <SinceLastLook />,
   "/moves": (
     <LegacyView views={OLD_MOVES_VIEWS}>
-      <Moves />
+      <MovesOverview />
     </LegacyView>
   ),
-  "/moves/waivers": <Moves />,
-  "/moves/streaming": <Moves />,
-  "/moves/trades": <Moves />,
+  "/moves/waivers": <Waivers />,
+  "/moves/streaming": <Streaming />,
+  "/moves/trades": <Trades />,
   "/league": <Season />,
   "/league/odds": <Season />,
   "/league/tables": <Season />,

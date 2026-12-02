@@ -23,8 +23,6 @@ const add = {
 };
 const base = {
   adds: ready([add]),
-  def: ready([{ unit: "DEF", name: "Jets", team: "NYJ", is_mine: true, this_week: 8, next_three: 20, playoff_points: 24 }]),
-  kickers: { kind: "no_data", message: "x" } as ApiState<never[]>,
   weeks: { kind: "loading" } as ApiState<never[]>,
   stash: ready({ open_ir_slots: 0, rows: [] }),
   selected: null,
@@ -39,7 +37,12 @@ describe("WaiversView", () => {
     render(<WaiversView {...base} />);
     expect(screen.getAllByText("~0.4").length).toBeGreaterThan(0);
     expect(screen.getAllByText("+5.0 ▲").length).toBeGreaterThan(0);
-    expect(screen.getByText("Run the streaming stage to see this.")).toBeInTheDocument();
+  });
+  it("makes the adds the page's key panel and names the title error once in the caption, not per row", () => {
+    render(<WaiversView {...base} />);
+    expect(screen.getByRole("region", { name: "Adds" })).toHaveClass("key-panel");
+    expect(screen.getByText(/Title odds carry an error of up to ±0.5 pp\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Title error/)).toBeNull();
   });
   it("links the name to the player page", () => {
     render(<WaiversView {...base} />);
@@ -89,10 +92,10 @@ describe("WaiversView", () => {
       expect(screen.getAllByText("Rob Back").length).toBeGreaterThan(0);
       expect(screen.queryByRole("button", { name: "Show all" })).toBeNull();
     });
-    it("sends K and DEF to the streaming section", () => {
-      render(<WaiversView {...base} adds={rows} pos="K" />);
+    it("sends K and DEF to the streaming page, keeping the league", () => {
+      render(<WaiversView {...base} adds={rows} pos="K" here={{ pathname: "/moves/waivers", search: "?league=a&pos=K" }} />);
       expect(screen.queryByText("Jane Doe")).toBeNull();
-      expect(screen.getByRole("link", { name: /streaming/i })).toHaveAttribute("href", "#streaming");
+      expect(screen.getByRole("link", { name: /streaming/i })).toHaveAttribute("href", "/moves/streaming?league=a");
     });
   });
 
@@ -125,14 +128,6 @@ describe("WaiversView", () => {
     it("keeps the status region mounted while adds load", () => {
       render(<WaiversView {...base} adds={{ kind: "loading" }} />);
       expect(screen.getByText("Ranked by rest of season")).toHaveAttribute("role", "status");
-    });
-    it("shows the playoff column and the untested note only in playoff mode", () => {
-      const { unmount } = render(<WaiversView {...base} />);
-      expect(screen.queryByText(/Playoff weeks \(pts\)/)).toBeNull();
-      unmount();
-      render(<WaiversView {...base} rank="playoffs" />);
-      expect(screen.getAllByText("Playoff weeks (pts)").length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/untested/).length).toBeGreaterThan(0);
     });
   });
 });
@@ -200,5 +195,37 @@ describe("StashSection", () => {
       </MemoryRouter>,
     );
     expect(screen.queryByRole("complementary", { name: "Open IR slot" })).toBeNull();
+  });
+});
+
+describe("Stash filter", () => {
+  const mine = { ...injured, gsis_id: "g8", full_name: "My Man", is_mine: true, owner: "Mine" };
+  const stash = ready({ open_ir_slots: 0, rows: [injured, mine] });
+  it("offers All, Free agents and Yours with counts, and shows only the chosen rows", () => {
+    const { unmount } = render(<WaiversView {...base} stash={stash} stashFilter="mine" />);
+    const group = screen.getByRole("radiogroup", { name: "Show" });
+    expect(
+      within(group)
+        .getAllByRole("radio")
+        .map((r) => r.textContent),
+    ).toEqual(["All 2", "Free agents 1", "Yours 1"]);
+    expect(within(group).getByRole("radio", { name: "Yours 1" })).toBeChecked();
+    const table = screen.getByRole("table", { name: "Injured players to stash" });
+    expect(within(table).queryByText("Hurt Back")).toBeNull();
+    expect(within(table).getByText("My Man")).toBeInTheDocument();
+    unmount();
+    render(<WaiversView {...base} stash={stash} stashFilter="fa" />);
+    expect(screen.getByText("Hurt Back")).toBeInTheDocument();
+    expect(screen.queryByText("My Man")).toBeNull();
+  });
+  it("hands the choice to its page", async () => {
+    const onStashFilter = vi.fn();
+    render(<WaiversView {...base} stash={stash} onStashFilter={onStashFilter} />);
+    await userEvent.click(screen.getByRole("radio", { name: "Free agents 1" }));
+    expect(onStashFilter).toHaveBeenCalledWith("fa");
+  });
+  it("says when the chosen group is empty", () => {
+    render(<WaiversView {...base} stash={ready({ open_ir_slots: 0, rows: [injured] })} stashFilter="mine" />);
+    expect(screen.getByText("None of your injured players is worth stashing")).toBeInTheDocument();
   });
 });

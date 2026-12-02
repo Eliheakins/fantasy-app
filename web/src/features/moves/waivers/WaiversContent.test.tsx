@@ -17,8 +17,6 @@ vi.mock("@/lib/league", () => ({
     return onlyRoutes({
       waivers: none,
       "waivers?horizon=playoffs": none,
-      "streamers?kind=DEF": none,
-      "streamers?kind=K": none,
       stash: { kind: "ready", data: { open_ir_slots: 0, rows: [] } },
     })(path);
   },
@@ -28,7 +26,16 @@ vi.mock("@/api/useEnvelope", () => ({ useEnvelopeQuery: () => ({ kind: "loading"
 
 type Params = Parameters<typeof WaiversContent>[0];
 const renderWith = (params: Partial<Params> = {}) => {
-  const props: Params = { rank: "ros", onRank: vi.fn(), pos: null, onShowAll: vi.fn(), ...params };
+  const props: Params = {
+    rank: "ros",
+    onRank: vi.fn(),
+    pos: null,
+    onShowAll: vi.fn(),
+    stashFilter: "all",
+    onStashFilter: vi.fn(),
+    here: { pathname: "/moves/waivers", search: "" },
+    ...params,
+  };
   render(
     <MemoryRouter>
       <WaiversContent {...props} />
@@ -54,7 +61,7 @@ describe("WaiversContent rank", () => {
     expect(paths).toContain("waivers?horizon=playoffs");
     expect(within(toggle()).getByRole("radio", { name: "Playoff weeks" })).toBeChecked();
     expect(screen.getByText("Ranked by playoff weeks 15 to 17, 0 adds")).toBeInTheDocument();
-    expect(paths).toContain("streamers?kind=K");
+    expect(paths.some((p) => p.startsWith("streamers"))).toBe(false); // streaming has its own page
   });
   it("hands the choice to its page", async () => {
     const { onRank } = renderWith();

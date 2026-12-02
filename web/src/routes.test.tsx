@@ -20,7 +20,10 @@ vi.mock("@/pages/TeamLineup", async () => ({ default: (await import("@/test/stub
 vi.mock("@/pages/WeeksAhead", async () => ({ default: (await import("@/test/stubPage")).stubPage("WeeksAhead") }));
 vi.mock("@/pages/Roster", async () => ({ default: (await import("@/test/stubPage")).stubPage("Roster") }));
 vi.mock("@/pages/SinceLastLook", async () => ({ default: (await import("@/test/stubPage")).stubPage("SinceLastLook") }));
-vi.mock("@/pages/Moves", async () => ({ default: (await import("@/test/stubPage")).stubPage("Moves") }));
+vi.mock("@/pages/MovesOverview", async () => ({ default: (await import("@/test/stubPage")).stubPage("Moves") }));
+vi.mock("@/pages/Waivers", async () => ({ default: (await import("@/test/stubPage")).stubPage("Waivers") }));
+vi.mock("@/pages/Streaming", async () => ({ default: (await import("@/test/stubPage")).stubPage("Streaming") }));
+vi.mock("@/pages/Trades", async () => ({ default: (await import("@/test/stubPage")).stubPage("Trades") }));
 vi.mock("@/pages/Player", async () => ({ default: (await import("@/test/stubPage")).stubPage("Player") }));
 vi.mock("@/pages/PlayersCompare", async () => ({ default: (await import("@/test/stubPage")).stubPage("Compare") }));
 vi.mock("@/pages/Scorecard", async () => ({ default: (await import("@/test/stubPage")).stubPage("Model") }));
@@ -122,9 +125,9 @@ describe("route config", () => {
     ["/team/roster", "Roster"],
     ["/team/since", "SinceLastLook"],
     ["/moves", "Moves"],
-    ["/moves/waivers", "Moves"],
-    ["/moves/streaming", "Moves"],
-    ["/moves/trades", "Moves"],
+    ["/moves/waivers", "Waivers"],
+    ["/moves/streaming", "Streaming"],
+    ["/moves/trades", "Trades"],
     ["/league", "Season"],
     ["/league/odds", "Season"],
     ["/league/tables", "Season"],

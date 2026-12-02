@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { Evaluator } from "./Evaluator";
-import { FindTradesSection } from "./FindTrades";
+import { TradeIdeasSection } from "./TradeIdeas";
 import type { Asset, Partner } from "./types";
 import { type Call, stubApi } from "@/test/fakeApi";
 import { renderWithProviders } from "@/test/render";
@@ -39,17 +39,55 @@ const FOUND = {
   market: { give_value: 5000, get_value: 5700, hint: "you receive 14% more", fetched_at: "2026-10-25T08:00:00+00:00" },
 };
 
+const IDEA = {
+  kind: "trade" as const,
+  partner: "Saved Partner",
+  give: "C (RB)",
+  get: "D (WR)",
+  give_ids: ["c"],
+  get_ids: ["d"],
+  rank: 1,
+  playoff_delta: 0.025,
+  title_delta: null,
+  se_title: 0.003,
+  delta_points: 3,
+};
+const STORED = { kind: "ready" as const, data: [IDEA] };
+
+describe("trade ideas", () => {
+  it("shows the saved ideas until a search runs, with the run time note and the method toggle", async () => {
+    mockFetch(() => ({ status: "ok", data: [FOUND] }));
+    wrap(<TradeIdeasSection league="L" stored={STORED} />);
+    expect(screen.getByRole("heading", { name: "Trade ideas" })).toBeInTheDocument();
+    expect(screen.getByText("Saved Partner")).toBeInTheDocument();
+    expect(screen.getByText("+2.5 ▲")).toBeInTheDocument();
+    expect(screen.getByText(/Saved from the last refresh\..*up to a minute/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "How this is calculated" }));
+    expect(screen.getByText(/win-win/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Find new trades" }));
+    expect(await screen.findByText("Rivals")).toBeInTheDocument();
+    expect(screen.queryByText("Saved Partner")).toBeNull();
+    expect(screen.getByText(/From your search here\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Find trades again" })).toBeInTheDocument();
+  });
+  it("says when nothing is saved", () => {
+    stubApi(() => undefined);
+    wrap(<TradeIdeasSection league="L" stored={{ kind: "ready", data: [] }} />);
+    expect(screen.getByText(/No saved trade ideas/)).toBeInTheDocument();
+  });
+});
+
 describe("find trades", () => {
   it("shows the running job with elapsed time", async () => {
     mockFetch(() => ({ status: "running", started_at: new Date(Date.now() - 12000).toISOString() }));
-    wrap(<FindTradesSection league="L" />);
-    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    wrap(<TradeIdeasSection league="L" stored={STORED} />);
+    await userEvent.click(screen.getByRole("button", { name: "Find new trades" }));
     expect(await screen.findByText(/1\d s so far/)).toBeInTheDocument();
   });
   it("shows the table when done", async () => {
     mockFetch(() => ({ status: "ok", data: [FOUND] }));
-    wrap(<FindTradesSection league="L" />);
-    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    wrap(<TradeIdeasSection league="L" stored={STORED} />);
+    await userEvent.click(screen.getByRole("button", { name: "Find new trades" }));
     expect(await screen.findByText("Rivals")).toBeInTheDocument();
     expect(screen.getByText("0.31")).toBeInTheDocument();
     expect(screen.getByText("+2.1 ▲")).toBeInTheDocument();
@@ -62,15 +100,15 @@ describe("find trades", () => {
   });
   it("shows no market text when the values are missing", async () => {
     mockFetch(() => ({ status: "ok", data: [{ ...FOUND, market: null }] }));
-    wrap(<FindTradesSection league="L" />);
-    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    wrap(<TradeIdeasSection league="L" stored={STORED} />);
+    await userEvent.click(screen.getByRole("button", { name: "Find new trades" }));
     expect(await screen.findByText("Rivals")).toBeInTheDocument();
     expect(screen.queryByText(/gives \d/)).toBeNull();
   });
   it("says so when nothing helps both teams", async () => {
     mockFetch(() => ({ status: "ok", data: [] }));
-    wrap(<FindTradesSection league="L" />);
-    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    wrap(<TradeIdeasSection league="L" stored={STORED} />);
+    await userEvent.click(screen.getByRole("button", { name: "Find new trades" }));
     expect(await screen.findByText(/No trade fills a need for both teams right now/)).toBeInTheDocument();
   });
   it("offers a retry on busy, and retrying works", async () => {
@@ -80,16 +118,16 @@ describe("find trades", () => {
         ? { status: "error", error: { code: "busy", message: "The server is busy. Try again in a moment." } }
         : { status: "ok", data: [FOUND] },
     );
-    wrap(<FindTradesSection league="L" />);
-    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    wrap(<TradeIdeasSection league="L" stored={STORED} />);
+    await userEvent.click(screen.getByRole("button", { name: "Find new trades" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("The server is busy");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Rivals")).toBeInTheDocument();
   });
   it("shows the deadline message as an amber notice without retry", async () => {
     mockFetch(() => ({ status: "error", error: { code: "invalid", message: "The trade deadline has passed." } }));
-    wrap(<FindTradesSection league="L" />);
-    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    wrap(<TradeIdeasSection league="L" stored={STORED} />);
+    await userEvent.click(screen.getByRole("button", { name: "Find new trades" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("The trade deadline has passed.");
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });

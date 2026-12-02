@@ -46,6 +46,7 @@ export function Evaluator({ league, scope = league, partners, mine, debounceMs =
 
   return (
     <Section
+      variant="key"
       title="Build a trade"
       caption="Points are projected totals for the rest of the season. Each roster keeps its size: extra players are dropped and open spots filled with the best free agent. Odds assume current rosters."
     >

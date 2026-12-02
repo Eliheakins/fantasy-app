@@ -5,7 +5,8 @@ import { PlayerLink } from "@/components/PlayerLink";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
 import { Section } from "@/components/Section";
 import { formatNumber } from "@/viz";
-import { STASH_ANCHOR, STASH_CAPTION, type StashData, type StashRow } from "./logic";
+import { Segmented } from "@/components/Segmented";
+import { filterStash, STASH_ANCHOR, STASH_CAPTION, type StashData, type StashFilter, type StashRow, stashOptions } from "./logic";
 import { linkButtonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
@@ -44,24 +45,45 @@ export function OpenIrCallout({ data }: { data: StashData }) {
   );
 }
 
-export function StashSection({ state }: { state: ApiState<StashData> }) {
+type StashProps = {
+  state: ApiState<StashData>;
+  /** Which rows show (`?stash=`, read by the page). */
+  filter: StashFilter;
+  onFilter: (next: StashFilter) => void;
+};
+
+const EMPTY: Record<StashFilter, string> = {
+  all: "No injured players worth stashing",
+  fa: "No injured free agent worth stashing",
+  mine: "None of your injured players is worth stashing",
+};
+
+export function StashSection({ state, filter, onFilter }: StashProps) {
   return (
-    <div id={STASH_ANCHOR}>
+    <div id={STASH_ANCHOR} className="page-part">
       <Section title="Stash for playoffs" caption={STASH_CAPTION}>
         <ApiBoundary state={state}>
-          {(data) =>
-            data.rows.length === 0 ? (
-              <p className="py-6 text-muted">No injured players worth stashing</p>
-            ) : (
-              <ResponsiveTable
-                caption="Injured players to stash"
-                columns={COLUMNS}
-                rows={data.rows}
-                rowKey={(r) => r.gsis_id}
-                isStrong={(r) => r.is_mine}
-              />
-            )
-          }
+          {(data) => {
+            const rows = filterStash(data.rows, filter);
+            return (
+              <>
+                {data.rows.length > 0 && (
+                  <Segmented label="Show" options={stashOptions(data.rows)} value={filter} onChange={onFilter} className="mb-3" />
+                )}
+                {rows.length === 0 ? (
+                  <p className="py-6 text-muted">{EMPTY[filter]}</p>
+                ) : (
+                  <ResponsiveTable
+                    caption="Injured players to stash"
+                    columns={COLUMNS}
+                    rows={rows}
+                    rowKey={(r) => r.gsis_id}
+                    isStrong={(r) => r.is_mine}
+                  />
+                )}
+              </>
+            );
+          }}
         </ApiBoundary>
       </Section>
     </div>
