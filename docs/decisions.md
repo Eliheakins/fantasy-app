@@ -1534,7 +1534,7 @@ Designed over 14 mockup rounds; the spec is `docs/spec/navigation.md`, which rep
 - **Only My team > Overview and Lineup follow `?week=`**; the League pages never read it, so the week select is unavailable there.
 - **Home links drop a viewed team** (Home always shows your own teams), and Since last look writes your last visit only on your own team and never on a failed request.
 - **Silent states now say what happened:** the League headline, My team's win chance, Home's score, the week strip, Scores with no leagues, and a failed league list each show a loading, error or empty line.
-- **One single-choice control** (`RadioGroup` with `look="pill" | "capsule"`); Segmented was merged into it. The strength view moved to `features/players/`; score rules live in `features/thisweek/scoreRules.ts`.
+- **One single-choice control** (`RadioGroup` with `look="pill" | "capsule"`); Segmented was merged into it. The strength view moved to `features/players/`; score rules live in `lib/scoreboard.ts`.
 - **Accessibility:** focus rings at 8:1 or better on the league switch, 44 px hit areas on band chips, a `chrome-field-line` token (4.0:1) for field edges on the Forest band, aria-disabled buttons that keep focus, and no recharts tab stop inside charts.
 - **Not changed:** the played week in Weeks ahead stays unmuted (no played-week flag in the grid data), and the feature folders keep their old names (`thisweek`, `lineup`, `season`) until a separate rename.
 
