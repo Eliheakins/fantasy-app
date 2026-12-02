@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { PlayerPicker } from "@/features/players/PlayerPicker";
 import { CompareSummary } from "@/features/players/CompareSummary";
 import { PlayerSections } from "@/features/players/PlayerSections";
+import { RosterPicks } from "@/features/players/RosterPicks";
 import { MAX_COMPARE, parseCompareIds, withoutPlayer, withPlayer } from "@/features/players/profile";
 import { useKnownIds, usePlayer } from "@/features/players/usePlayer";
 import { useProfiles } from "@/features/players/useProfile";
@@ -47,6 +48,25 @@ function Column({ gsisId, onRemove, domain }: { gsisId: string; onRemove: () => 
   );
 }
 
+/** No one picked yet: what the page does, the search, and quick picks from your roster. */
+function EmptyState({ onPick }: { onPick: (gsisId: string) => void }) {
+  return (
+    <section
+      aria-labelledby="compare-empty"
+      className="flex flex-col items-center gap-2 border-y border-rule px-2 py-9 text-center md:px-4 md:py-14"
+    >
+      <h2 id="compare-empty" className="text-section font-semibold">
+        Pick two or three players to compare
+      </h2>
+      <p className="measure text-caption text-muted">Their stats, usage and outlook appear side by side.</p>
+      <div className="mt-3 w-full max-w-md text-left">
+        <PlayerPicker exclude={[]} onPick={onPick} />
+      </div>
+      <RosterPicks exclude={[]} onPick={onPick} />
+    </section>
+  );
+}
+
 /** Two or three players side by side with the player page's sections; the ids live in repeated ?p= params. */
 export default function PlayersCompare() {
   const [params, setParams] = useSearchParams();
@@ -75,8 +95,9 @@ export default function PlayersCompare() {
   const names = loaded.map((p) => p.full_name ?? p.gsis_id);
   return (
     <div className="space-y-6">
-      <PageHeader title="Compare players" eyebrow="Players" answer={ids.length < 2 ? "Pick two or three players to compare." : undefined} />
-      {ids.length < MAX_COMPARE && <PlayerPicker exclude={ids} onPick={(id) => setIds(withPlayer(ids, id))} />}
+      <PageHeader visuallyHidden title="Compare players" />
+      {ids.length === 0 && <EmptyState onPick={(id) => setIds([id])} />}
+      {ids.length > 0 && ids.length < MAX_COMPARE && <PlayerPicker exclude={ids} onPick={(id) => setIds(withPlayer(ids, id))} />}
       {allLoaded && <CompareSummary ids={known} names={names} profiles={loaded} domain={domain} />}
       {ids.length > 0 && (
         <div className={`grid grid-cols-1 gap-8 ${GRID_BY_COUNT[ids.length] ?? ""}`}>

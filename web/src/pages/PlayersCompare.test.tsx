@@ -7,9 +7,16 @@ import { TeamContext } from "@/lib/teamContext";
 import { fetchManifest } from "@/stat/lib/api";
 import { getPlayers, getPlayersByIds } from "@/stat/lib/players";
 import PlayersCompare from "./PlayersCompare";
+import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { expectPageShape } from "@/test/pageShape";
 import { renderWithProviders } from "@/test/render";
 
 vi.mock("@/api/useEnvelope", () => ({ useEnvelopeQuery: vi.fn() }));
+let roster: ApiState<unknown>;
+vi.mock("@/lib/league", () => ({
+  useLeagueApi: (route: string, query?: object) => onlyRoutes({ "outlook?scope=mine": roster })(leaguePath(route, query)),
+}));
+const mine = (gsis_id: string, full_name: string, next_ppg: number) => ({ gsis_id, full_name, position: "WR", next_ppg });
 vi.mock("@/stat/lib/api", () => ({ fetchManifest: vi.fn() }));
 vi.mock("@/stat/lib/players", async (orig) => ({
   ...(await orig<typeof import("@/stat/lib/players")>()),
@@ -49,6 +56,7 @@ const profileOf = (id: string) => ({
 const ready = <T,>(data: T): ApiState<T> => ({ kind: "ready", data }) as ApiState<T>;
 
 beforeEach(() => {
+  roster = ready([mine("a", "Ann Alpha", 12), mine("b", "Bob Beta", 15)]);
   vi.mocked(fetchManifest).mockResolvedValue({ built_at: "t" } as never);
   vi.mocked(getPlayers).mockResolvedValue(PEOPLE as never);
   vi.mocked(getPlayersByIds).mockImplementation((async (_m: unknown, ids: string[]) =>
@@ -102,9 +110,29 @@ describe("Players compare", () => {
     expect(within(columns[2]!).getByRole("link", { name: "Cy Gamma" })).toHaveAttribute("href", "/players/c");
   });
 
-  it("asks for players when none are chosen", () => {
+  it("asks for players when none are chosen: heading, caption, search and roster picks, under a hidden h1", () => {
     renderAt("/players/compare");
-    expect(screen.getByText(/pick two or three players/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Compare players" })).toHaveClass("sr-only");
+    expectPageShape(document.body, ["Pick two or three players to compare"]);
+    expect(screen.getByText("Their stats, usage and outlook appear side by side.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Add a player")).toBeInTheDocument();
+    const picks = within(screen.getByRole("list", { name: "From your roster" })).getAllByRole("button");
+    expect(picks.map((b) => b.textContent)).toEqual(["Bob Beta", "Ann Alpha"]);
+  });
+
+  it("adds a roster pick to ?p=", async () => {
+    const router = renderAt("/players/compare?league=a");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Bob Beta" }));
+    expect(router.state.location.search).toBe("?league=a&p=b");
+    expect(await screen.findByRole("group", { name: "Bob Beta" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Pick two or three players to compare" })).toBeNull();
+  });
+
+  it("keeps the empty state when the roster does not load, saying so", () => {
+    roster = { kind: "error", error: { code: "x", message: "boom" } } as ApiState<unknown>;
+    renderAt("/players/compare");
+    expect(screen.getByText("Your roster did not load: boom")).toBeInTheDocument();
+    expect(screen.getByLabelText("Add a player")).toBeInTheDocument();
   });
 
   it("removes a player, keeping league, team and the others in the URL", async () => {

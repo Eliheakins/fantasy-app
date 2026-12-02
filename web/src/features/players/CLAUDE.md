@@ -18,3 +18,4 @@
 ## Compare
 
 - `/players/compare?p=` (`pages/PlayersCompare.tsx`) shows two or three players side by side. `CompareSummary.tsx` (above the columns) has the verdict line, the best value per row (`compare.ts`), season totals (`useSeasonTotals`) and one range axis shared with the columns' bars. Profiles are fetched only for ids the stat data knows (`useKnownIds`).
+- With no `p`, an empty state offers the player search and quick picks from your roster (`RosterPicks.tsx`: the outlook route with `scope=mine`, best next-games projection first); a pick writes `?p=`.
