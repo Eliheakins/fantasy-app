@@ -2,7 +2,7 @@ import { act, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { createMemoryRouter, MemoryRouter, RouterProvider, useLocation } from "react-router";
-import { clampWeek, usePageEyebrow, useWeek } from "./week";
+import { clampWeek, useWeek } from "./week";
 
 vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "a", leagues: { kind: "ready", data: [{ league_key: "a", name: "Colgate ", current_week: 9 }] } }),
@@ -38,19 +38,6 @@ describe("useWeek", () => {
     expect(params.get("week")).toBe("12");
     expect(params.get("team")).toBe("2");
     expect(params.get("league")).toBe("a");
-  });
-});
-
-describe("usePageEyebrow", () => {
-  const eyebrow = (entry: string, followsWeek?: boolean) =>
-    renderHook(() => usePageEyebrow("Moves", followsWeek), { wrapper: wrap(entry) }).result.current;
-
-  it("shows the current week on a page that ignores ?week=", () => {
-    expect(eyebrow("/moves?week=4")).toBe("Moves · Week 9 · Colgate");
-  });
-
-  it("shows the selected week on a page that follows it", () => {
-    expect(eyebrow("/season?week=4", true)).toBe("Moves · Week 4 · Colgate");
   });
 });
 

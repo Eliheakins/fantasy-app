@@ -36,15 +36,3 @@ export function useWeek(): { week: number; setWeek: (week: number) => void } {
   );
   return { week, setWeek };
 }
-
-/**
- * "Moves · Week 9 · Colgate": the muted line above a page's h1. Pages that ignore ?week= (`followsWeek` false)
- * show the current week, the week their data is for.
- */
-export function usePageEyebrow(page: string, followsWeek = false): string {
-  const { week } = useWeek();
-  const current = useCurrentWeek();
-  const { league, leagues } = useLeague();
-  const name = leagues.kind === "ready" ? leagues.data.find((l) => l.league_key === league)?.name?.trim() : null;
-  return [page, `Week ${followsWeek ? week : current}`, name].filter(Boolean).join(" · ");
-}
