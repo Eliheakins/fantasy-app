@@ -5,11 +5,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ApiState } from "@/api/envelope";
 import { WaiversView } from "./WaiversView";
+import { ready } from "@/test/fakeApi";
 
 /** Player names link to Explore, which needs a router. */
 const render = (ui: ReactElement): RenderResult => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
-const ready = <T,>(data: T): ApiState<T> => ({ kind: "ready", data });
 const add = {
   gsis_id: "g1",
   full_name: "Jane Doe",

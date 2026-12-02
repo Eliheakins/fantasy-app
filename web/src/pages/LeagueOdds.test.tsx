@@ -1,14 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import type { ApiState } from "@/api/envelope";
-import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import LeagueOdds from "./LeagueOdds";
+import { SEASON_ODDS } from "@/test/seasonOdds";
 
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data }) as ApiState<unknown>;
-const odds = [
-  { roster_id: 1, team_name: "Lisan", p_playoffs: 0.44, p_bye: 0.06, p_title: 0.05, exp_wins: 7, is_me: true },
-  { roster_id: 2, team_name: "Rival", p_playoffs: 0.6, p_bye: 0.1, p_title: 0.05, exp_wins: 7, is_me: false },
-];
 const run = (run_at: string, week: number, mine: number) => [
   { run_at, roster_id: 1, team_name: "Lisan", p_playoffs: mine, p_title: 0.1, as_of_week: week },
   { run_at, roster_id: 2, team_name: "Rival", p_playoffs: 0.6, p_title: 0.1, as_of_week: week },
@@ -20,7 +16,7 @@ vi.mock("@/lib/league", () => ({
   usePlayoffTeams: () => 6,
   useLeagueApi: (route: string, query?: object) =>
     onlyRoutes({
-      "season-odds": ready(odds),
+      "season-odds": ready(SEASON_ODDS),
       "odds-history": ready([...run("r7", 7, 0.78), ...run("r8", 8, 0.75), ...run("r9", 9, 0.44)]),
       "season-events": ready([{ kind: "injury", when: "2026-11-01", run_at: "r9", label: "Rhamondre Stevenson listed Out" }]),
       seeds: ready([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((seed) => ({ seed, p: 0.1 }))),
@@ -35,8 +31,7 @@ beforeEach(() => {
 describe("League odds page", () => {
   it("opens on my odds by week as the key panel, then season odds and where I finish, under a hidden h1", () => {
     const { container } = render(<LeagueOdds />);
-    expect(screen.getByRole("heading", { level: 1, name: "Odds" })).toHaveClass("sr-only");
-    expectPageShape(container, ["Your playoff odds by week", "Season odds", "Where you finish"]);
+    expectPageShape(container, ["Your playoff odds by week", "Season odds", "Where you finish"], { hiddenH1: "Odds" });
     expect(screen.getByRole("region", { name: "Your playoff odds by week" })).toHaveClass("key-panel");
     expect(screen.queryByRole("heading", { name: "Playoff bracket" })).toBeNull();
   });

@@ -1,28 +1,22 @@
 import { screen } from "@testing-library/react";
 import Admin from "./Admin";
-import { okReply, stubApi } from "@/test/fakeApi";
+import { HEALTH, ME, STATUS_FINE, okReply, stubApi } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import { renderWithProviders } from "@/test/render";
 
-const STATUS = {
-  freshness: [],
-  missing_layers: ["odds"],
-  simulation_behind_inputs: null,
-  refresh_runs: [],
-  live_refresh: { enabled: false, active: false, last_ok_at: null },
-};
+const STATUS = { ...STATUS_FINE, missing_layers: ["odds"] };
 const REFRESH = { state: "idle", queued: 0, last_finished_at: null, last_run_failed: false, runs: [] };
 
 beforeEach(() => {
   stubApi(({ url }) =>
     url === "/api/stat/health"
-      ? Response.json({ status: "ok", data_ready: true, data_through: null, built_at: null, seasons: [] })
+      ? Response.json(HEALTH)
       : url === "/api/status"
         ? okReply(STATUS)
         : url === "/api/unmatched"
           ? okReply({ count: 0, names: [] })
           : url === "/api/auth/me"
-            ? okReply({ email: "admin@example.com", is_admin: true, sleeper_user_id: null })
+            ? okReply(ME.admin)
             : url === "/api/admin/accounts"
               ? okReply([])
               : url === "/api/admin/refresh"

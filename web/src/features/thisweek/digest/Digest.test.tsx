@@ -1,5 +1,5 @@
 import { type RenderResult, render as rtlRender, screen } from "@testing-library/react";
-import { leaguePath } from "@/test/fakeApi";
+import { leaguePath, ready } from "@/test/fakeApi";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import type { ApiState } from "@/api/envelope";
@@ -14,8 +14,6 @@ vi.mock("@/lib/league", () => ({
   useLeagueApi: (route: string, query?: object) => responder(leaguePath(route, query)),
   useLeague: () => ({ league: "t", leagues: { kind: "ready", data: [] } }),
 }));
-
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data });
 
 const ideas = {
   is_mine: true,

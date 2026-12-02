@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router";
+import { Outlet } from "react-router";
 import { Loading } from "@/components/ApiBoundary";
 import { Footer } from "./Footer";
 import { NoLeaguesNotice } from "./NoLeaguesNotice";
@@ -10,8 +10,7 @@ import { SubTabs } from "@/components/nav/SubTabs";
 import { TabRow } from "@/components/nav/TabRow";
 import { PageNameContext, useRouteAnnounce } from "@/hooks/useRouteAnnounce";
 import { TeamProvider } from "@/lib/TeamProvider";
-import { useTeam } from "@/lib/teamContext";
-import { isHome } from "@/nav";
+import { teamLabel, useShownTeam } from "@/lib/who";
 
 /** True once the page has scrolled, so the sticky header's shadow deepens over the content. */
 function useScrolled(): boolean {
@@ -26,11 +25,8 @@ function useScrolled(): boolean {
 }
 
 function Frame() {
-  const { viewed } = useTeam();
-  const { pathname } = useLocation();
-  // Home covers both leagues, so a team left in the URL is not the one shown
-  const shown = isHome(pathname) ? null : viewed;
-  const setPageName = useRouteAnnounce(shown ? (shown.team_name ?? `Team ${shown.roster_id}`) : null);
+  const shown = useShownTeam();
+  const setPageName = useRouteAnnounce(shown ? teamLabel(shown) : null);
   const scrolled = useScrolled();
   return (
     <div className="flex min-h-screen flex-col">

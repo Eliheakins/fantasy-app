@@ -1,11 +1,10 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useLocation } from "react-router";
-import type { ApiState } from "@/api/envelope";
-import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import { renderWithProviders } from "@/test/render";
 import Waivers from "./Waivers";
+import { Where } from "@/test/stubPage";
 
 const add = (name: string, position: string) => ({
   gsis_id: `id-${name}`,
@@ -31,7 +30,6 @@ const injured = (name: string, isMine: boolean) => ({
 });
 
 const paths: string[] = [];
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data }) as ApiState<unknown>;
 const ADDS = ready([add("Jane Doe", "WR"), add("Rob Back", "RB")]);
 vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "a", leagues: { kind: "ready", data: [] } }),
@@ -47,10 +45,6 @@ vi.mock("@/lib/league", () => ({
   },
 }));
 
-function Where() {
-  const { search } = useLocation();
-  return <p data-testid="where">{search}</p>;
-}
 const renderAt = (entry: string) =>
   renderWithProviders(
     <>
@@ -59,7 +53,7 @@ const renderAt = (entry: string) =>
     </>,
     { route: entry },
   );
-const where = () => screen.getByTestId("where").textContent ?? "";
+const where = () => new URL(screen.getByTestId("where").textContent ?? "", "http://x").search;
 
 beforeEach(() => {
   paths.length = 0;
@@ -68,8 +62,7 @@ beforeEach(() => {
 describe("Waivers page", () => {
   it("opens on the adds key panel under a hidden h1, then the stash, with the open IR note", () => {
     const { container } = renderAt("/moves/waivers?league=a");
-    expect(screen.getByRole("heading", { level: 1, name: "Waivers" })).toHaveClass("sr-only");
-    expectPageShape(container, ["Adds", "Stash for playoffs"]);
+    expectPageShape(container, ["Adds", "Stash for playoffs"], { hiddenH1: "Waivers" });
     expect(screen.getByRole("region", { name: "Adds" })).toHaveClass("key-panel");
     expect(screen.getByRole("complementary", { name: "Open IR slot" })).toBeInTheDocument();
     expect(paths.some((p) => p.startsWith("streamers"))).toBe(false);

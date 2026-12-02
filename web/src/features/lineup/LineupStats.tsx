@@ -1,3 +1,4 @@
+import { alertLineClass } from "@/components/ui/styles";
 import { PlayoffLabel } from "@/components/PlayoffLabel";
 import { type Stat, StatStrip } from "@/components/StatStrip";
 import { Explain, ExplainDelta, formatNumber, formatPercent } from "@/viz";
@@ -47,7 +48,7 @@ export function LineupStats({ final, option, win, shown, now, gap, playoffLabel,
         {simulating ? "Win probabilities are still being simulated. Showing expected points for now." : ""}
       </p>
       {oddsError !== null && (
-        <p role="alert" className="mb-3 text-caption text-warning">
+        <p role="alert" className={cn(alertLineClass, "mb-3")}>
           {oddsErrorText(oddsError)}
         </p>
       )}

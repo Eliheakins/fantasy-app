@@ -50,8 +50,7 @@ describe("Lineup page", () => {
   test("opens on its first section under a visually hidden h1, with the sections in order", () => {
     lineupState = twoPlayers;
     const { container } = show();
-    expect(screen.getByRole("heading", { level: 1, name: "Lineup" }).className).toBe("sr-only");
-    expectPageShape(container, ["Start", "Bench"]);
+    expectPageShape(container, ["Start", "Bench"], { hiddenH1: "Lineup" });
     expect(numbers()).toBeInTheDocument();
   });
   test("keeps its simulation status line mounted, and fills it while win chances run", () => {

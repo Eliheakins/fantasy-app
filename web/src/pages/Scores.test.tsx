@@ -151,15 +151,15 @@ describe("league boards", () => {
     renderScores();
     const alpha = (await screen.findByRole("heading", { name: "Alpha" })).closest("section")!;
     expect(await within(alpha).findByText("No scoreboard yet.")).toBeInTheDocument();
-    expect(within(alpha).queryByText("Loading scores…")).not.toBeInTheDocument();
+    expect(within(alpha).queryByText("Loading the scores…")).not.toBeInTheDocument();
   });
 
   it("says so while the server is still working on a league's scoreboard", async () => {
     routes["/api/leagues/a/scoreboard"] = { status: "running", data: null, error: null, started_at: null };
     renderScores();
     const alpha = (await screen.findByRole("heading", { name: "Alpha" })).closest("section")!;
-    expect(await within(alpha).findByText(/^Working/)).toBeInTheDocument();
-    expect(within(alpha).queryByText("Loading scores…")).not.toBeInTheDocument();
+    expect(await within(alpha).findByText("Still working on the scores.")).toBeInTheDocument();
+    expect(within(alpha).queryByText("Loading the scores…")).not.toBeInTheDocument();
   });
 
   it("groups every matchup by league with my matchup first", async () => {
@@ -167,9 +167,9 @@ describe("league boards", () => {
     const alpha = (await screen.findByRole("heading", { name: "Alpha" })).closest("section")!;
     const games = await within(alpha).findAllByRole("listitem");
     expect(games).toHaveLength(2);
-    expect(games[0]).toHaveAccessibleName("Lisan (you) 148.5, Flowers 160.0, Final");
+    expect(games[0]).toHaveAccessibleName("Lisan (you) 148.5 points, Flowers 160.0 points, Final");
     expect(games[0]!.className).toContain("mine-row");
-    expect(games[1]).toHaveAccessibleName("Seals 120.0, tsd 99.3, Final");
+    expect(games[1]).toHaveAccessibleName("Seals 120.0 points, tsd 99.3 points, Final");
     expect(await screen.findByRole("heading", { name: "Beta" })).toBeInTheDocument();
   });
 

@@ -1,7 +1,8 @@
 import { useEffect, useId } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { readyOr } from "@/api/envelope";
-import { navSearch } from "@/components/layout/navLinks";
+import { sectionHeadingClass } from "@/components/Section";
+import { navSearch } from "@/components/nav/links";
 import { PageHeader } from "@/components/PageHeader";
 import { PlayerPicker } from "@/features/players/PlayerPicker";
 import { CompareSummary } from "@/features/players/CompareSummary";
@@ -27,7 +28,7 @@ function Column({ gsisId, onRemove, domain }: { gsisId: string; onRemove: () => 
   return (
     <div role="group" aria-label={name} className="min-w-0 space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-section font-semibold">
+        <h2 className={sectionHeadingClass}>
           {unknown ? (
             name
           ) : (
@@ -58,7 +59,7 @@ function EmptyState({ onPick }: { onPick: (gsisId: string) => void }) {
       aria-labelledby={headingId}
       className="flex flex-col items-center gap-2 border-y border-rule px-2 py-9 text-center md:px-4 md:py-14"
     >
-      <h2 id={headingId} className="text-section font-semibold">
+      <h2 id={headingId} className={sectionHeadingClass}>
         Pick two or three players to compare
       </h2>
       <p className="measure text-caption text-muted">Their stats, usage and outlook appear side by side.</p>

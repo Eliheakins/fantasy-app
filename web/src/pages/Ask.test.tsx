@@ -1,11 +1,11 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useLocation } from "react-router";
 import Ask from "./Ask";
 import { fetchManifest } from "@/stat/lib/api";
 import { getPlayerDictionary } from "@/stat/lib/players";
 import { FIXTURE_SEASONS } from "@/stat/testing/seasons";
 import { renderWithProviders } from "@/test/render";
+import { Where } from "@/test/stubPage";
 
 vi.mock("@/stat/lib/api", () => ({ fetchManifest: vi.fn() }));
 vi.mock("@/stat/lib/players", () => ({ getPlayerDictionary: vi.fn(), getPlayersByIds: vi.fn(async () => []) }));
@@ -16,11 +16,6 @@ vi.mock("@/features/explore/useExploreQueryExecution", () => ({
 }));
 
 const MAHOMES = { gsis_id: "00-0033873", display_name: "Patrick Mahomes", search_key: "patrick mahomes", position: "QB", team: "KC" };
-
-function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
-}
 
 function renderAsk(entry = "/ask?league=a&team=2") {
   return renderWithProviders(

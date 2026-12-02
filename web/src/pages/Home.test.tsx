@@ -5,6 +5,7 @@ import { stubApi } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import { renderWithProviders } from "@/test/render";
 import Home from "./Home";
+import { SEASON_ODDS } from "@/test/seasonOdds";
 
 const ok = (data: unknown) => ({ status: "ok", data, error: null, started_at: null });
 const fail = (code: string, message: string) => ({ status: "error", data: null, error: { code, message }, started_at: null });
@@ -69,7 +70,7 @@ beforeEach(() => {
       row({ team_name: "Lisan", is_me: true, points: 119.8 }, { team_name: "Seals", points: 188.1 }, { status: "Final" }),
     ]),
     "/api/leagues/b/scoreboard": ok([]),
-    "/api/leagues/a/season-odds": ok([{ is_me: true, p_playoffs: 0.44, p_bye: 0.063, p_title: 0.047, exp_wins: 6.5 }]),
+    "/api/leagues/a/season-odds": ok(SEASON_ODDS),
     "/api/leagues/b/season-odds": ok([{ is_me: true, p_playoffs: 0.92, p_bye: 0.048, p_title: 0.086, exp_wins: 7.7 }]),
     "/api/leagues/a/game-day": ok({ week: 9, as_of: "2026-11-08T17:20:00Z", current, history: [] }),
     "/api/leagues/b/game-day": ok({ week: null, as_of: null, current: null, history: [] }),
@@ -126,7 +127,7 @@ describe("Home page", () => {
 
   it.each([
     ["did not load", fail("server", "boom"), "The score did not load: boom", "alert"],
-    ["is running", { status: "running", data: null, error: null, started_at: null }, "The score is still being worked out.", "status"],
+    ["is running", { status: "running", data: null, error: null, started_at: null }, "Still working on the score.", "status"],
     ["has no data", fail("no_data", "No scoreboard yet."), "No scoreboard yet.", null],
   ])("says so in the summary when the scoreboard %s", async (_, body, text, role) => {
     routes["/api/leagues/a/scoreboard"] = body;
@@ -193,7 +194,7 @@ describe("the week strip", () => {
     routes["/api/week-calendar"] = { status: "running", data: null, error: null, started_at: null };
     const first = renderHome();
     await screen.findByText("Add Coleman, drop Bernard");
-    expect(await within(week()).findByText(/^Working/)).toBeInTheDocument();
+    expect(await within(week()).findByText("Still working on the week calendar.")).toBeInTheDocument();
     first.unmount();
     routes["/api/week-calendar"] = fail("no_data", "No calendar yet.");
     const second = renderHome();
@@ -201,7 +202,7 @@ describe("the week strip", () => {
     second.unmount();
     routes["/api/week-calendar"] = fail("server", "boom");
     renderHome();
-    expect(await screen.findByText(/The week calendar did not load, so deadlines are not shown: boom/)).toHaveAttribute("role", "alert");
+    expect(await screen.findByText("The week calendar did not load: boom")).toHaveAttribute("role", "alert");
   });
 
   it("shows the leagues it could not place on a day without opening the method note", async () => {
@@ -254,14 +255,14 @@ describe("live numbers in the league summaries", () => {
     routes["/api/leagues/a/game-day"] = fail("server", "x");
     routes["/api/leagues/b/game-day"] = fail("no_data", "No game-day numbers yet.");
     const { unmount } = renderHome();
-    expect(await screen.findByText("Alpha: game-day numbers did not load: x")).toHaveAttribute("role", "alert");
+    expect(await screen.findByText("Alpha's game-day numbers did not load: x")).toHaveAttribute("role", "alert");
     expect(await screen.findByText("No game-day numbers yet.")).toBeInTheDocument();
-    expect(screen.queryByText("Beta: loading…")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading Beta's game-day numbers…")).not.toBeInTheDocument();
     unmount();
     routes["/api/leagues/a/game-day"] = { status: "running", data: null, error: null, started_at: null };
     renderHome();
     await screen.findByRole("heading", { level: 2, name: "Alpha" });
-    expect(await within(summary("Alpha")).findByText(/^Working/)).toBeInTheDocument();
+    expect(await within(summary("Alpha")).findByText("Still working on Alpha's game-day numbers.")).toBeInTheDocument();
   });
 
   it("keeps the last numbers with a note when a refetch fails", async () => {

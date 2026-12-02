@@ -1,9 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useLocation } from "react-router";
 import { LeagueSwitch } from "./LeagueSwitch";
 import { type Reply, okReply, stubApi } from "@/test/fakeApi";
 import { renderWithProviders } from "@/test/render";
+import { Where } from "@/test/stubPage";
 
 const TWO = [
   { league_key: "a", name: "Colgate Fantasy Football" },
@@ -13,11 +13,6 @@ const TEAMS = [
   { roster_id: 1, team_name: "Mine", is_me: true },
   { roster_id: 2, team_name: "Theirs", is_me: false },
 ];
-
-function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
-}
 
 function stub(leagues: Reply | Promise<Reply>) {
   stubApi(({ url }) => (url === "/api/leagues" ? leagues : url.match(/^\/api\/leagues\/[ab]\/teams$/) ? okReply(TEAMS) : undefined));
@@ -65,6 +60,18 @@ describe("LeagueSwitch", () => {
 
     expect(await screen.findByText("Colgate Fantasy Football")).toBeInTheDocument();
     expect(screen.queryByRole("radiogroup")).toBeNull();
+  });
+
+  it("names a league with a blank name by its key in the pill", async () => {
+    stub(okReply([{ league_key: "a", name: "" }, TWO[1]]));
+    renderAt("/team/lineup?league=a");
+    expect(await screen.findByRole("radio", { name: "a" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("names a lone league with a blank name by its key", async () => {
+    stub(okReply([{ league_key: "a", name: "  " }]));
+    renderAt("/team");
+    expect(await screen.findByText("a")).toBeInTheDocument();
   });
 
   it("keeps the switch's space with a placeholder while the leagues load", () => {

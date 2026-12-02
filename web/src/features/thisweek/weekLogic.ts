@@ -1,4 +1,6 @@
 import type { components } from "@/api/schema";
+import { leagueName } from "@/lib/league";
+import { NEW_YORK } from "@/lib/week";
 
 export type WeekCalendar = components["schemas"]["WeekCalendarData"];
 type Kickoff = WeekCalendar["kickoffs"][number];
@@ -6,21 +8,13 @@ type TimedKickoff = { team: string; kickoff: string };
 const timed = (ks: readonly Kickoff[]): TimedKickoff[] =>
   ks.flatMap((k) => (k.kickoff === null ? [] : [{ team: k.team, kickoff: k.kickoff }]));
 
-/** The NFL week is shown in New York time, the zone of the schedule. */
-const ZONE = "America/New_York";
-const DAY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
-const TIME_FORMAT = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hour: "numeric", minute: "2-digit" });
+const DAY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: NEW_YORK, year: "numeric", month: "2-digit", day: "2-digit" });
+const TIME_FORMAT = new Intl.DateTimeFormat("en-US", { timeZone: NEW_YORK, hour: "numeric", minute: "2-digit" });
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 const TUESDAY = 2;
 const DAYS_IN_WEEK = 7;
 const FRIDAY_POSITION = 3; // Tue Wed Thu Fri
 const MONDAY_ZERO_TO_STRIP = DAYS_IN_WEEK - 1; // Sleeper counts Monday as 0; the strip starts on Tuesday
-
-/** A league's display name: its trimmed name, or its key when the name is blank. */
-export const leagueName = (l: { league_key: string; name?: string | null }): string => l.name?.trim() || l.league_key;
-
-/** What a both-leagues view says before any league is added. */
-export const NO_LEAGUES_TEXT = "No leagues yet. Add one under My leagues.";
 
 /** The strip day (Tuesday first) of a Sleeper waiver day, which counts Monday as 0. */
 const stripDay = (days: readonly string[], dayOfWeek: number): string | undefined =>

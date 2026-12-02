@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { useNavTo } from "@/components/layout/navLinks";
+import { useNavTo } from "@/components/nav/links";
 import { cn } from "@/lib/utils";
 import { pagePath, tabOf } from "@/nav";
 
@@ -44,7 +44,7 @@ export function SubTabs({ variant, className }: Props) {
       )}
     >
       {band && <span aria-hidden className="h-6 w-px flex-none bg-chrome-line" />}
-      <ul className={band ? "flex flex-none items-center gap-1.5" : "flex gap-[22px] px-[var(--page-pad)]"}>
+      <ul className={band ? "flex flex-none items-center gap-1.5" : "flex gap-[22px] px-(--page-pad)"}>
         {tab.subs.map((sub) => {
           const current = sub.path === here;
           return (

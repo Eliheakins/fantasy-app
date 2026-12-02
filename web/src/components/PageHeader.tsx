@@ -15,11 +15,13 @@ type Props = {
   actions?: ReactNode;
   /** A sub-tab that opens directly on its first section: the h1 is there for screen readers and focus only. */
   visuallyHidden?: boolean;
+  /** A page part like the sections under it, so the first section is ruled off from the header (Admin, Scores). */
+  ruled?: boolean;
 };
 
 /** The page's one h1, with the same weight, size (the 28/36 display face) and spacing everywhere. Focus lands here on
  * navigation. */
-export function PageHeader({ title, eyebrow, answer, subtitle, actions, visuallyHidden = false }: Props) {
+export function PageHeader({ title, eyebrow, answer, subtitle, actions, visuallyHidden = false, ruled = false }: Props) {
   if (visuallyHidden) {
     return (
       <h1 id={PAGE_HEADING_ID} tabIndex={-1} className="sr-only">
@@ -28,7 +30,7 @@ export function PageHeader({ title, eyebrow, answer, subtitle, actions, visually
     );
   }
   return (
-    <div className="mb-8">
+    <div className={cn("mb-8", ruled && "page-part")}>
       {eyebrow && <p className={cn("mb-1", eyebrowClass)}>{eyebrow}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 id={PAGE_HEADING_ID} tabIndex={-1} className="text-display font-semibold text-ink outline-none">

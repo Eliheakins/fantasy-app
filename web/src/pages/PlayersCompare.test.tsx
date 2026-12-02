@@ -7,7 +7,7 @@ import { TeamContext } from "@/lib/teamContext";
 import { fetchManifest } from "@/stat/lib/api";
 import { getPlayers, getPlayersByIds } from "@/stat/lib/players";
 import PlayersCompare from "./PlayersCompare";
-import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import { renderWithProviders } from "@/test/render";
 
@@ -53,7 +53,6 @@ const profileOf = (id: string) => ({
   why: null,
   role_weeks: [],
 });
-const ready = <T,>(data: T): ApiState<T> => ({ kind: "ready", data }) as ApiState<T>;
 
 beforeEach(() => {
   roster = ready([mine("a", "Ann Alpha", 12), mine("b", "Bob Beta", 15)]);
@@ -112,8 +111,7 @@ describe("Players compare", () => {
 
   it("asks for players when none are chosen: heading, caption, search and roster picks, under a hidden h1", () => {
     renderAt("/players/compare");
-    expect(screen.getByRole("heading", { level: 1, name: "Compare players" })).toHaveClass("sr-only");
-    expectPageShape(document.body, ["Pick two or three players to compare"]);
+    expectPageShape(document.body, ["Pick two or three players to compare"], { hiddenH1: "Compare players" });
     expect(screen.getByText("Their stats, usage and outlook appear side by side.")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Pick two or three players to compare" })).toBeInTheDocument();
     expect(screen.getByLabelText("Add a player")).toBeInTheDocument();

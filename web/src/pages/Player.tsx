@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from "react-router";
 import { ApiBoundary } from "@/components/ApiBoundary";
-import { navSearch } from "@/components/layout/navLinks";
+import { navSearch } from "@/components/nav/links";
 import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
 import { PlayerGameLog } from "@/features/players/PlayerGameLog";

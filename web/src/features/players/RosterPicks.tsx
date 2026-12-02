@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ApiBoundary } from "@/components/ApiBoundary";
+import { StateLine } from "@/components/ApiBoundary";
 import { Button } from "@/components/ui/button";
 import { useLeagueApi } from "@/lib/league";
 
@@ -9,26 +9,12 @@ const PICKS = 6;
 type Props = { exclude: readonly string[]; onPick: (gsisId: string) => void };
 
 /** Quick picks for Compare: a chip per player on your roster, best projected first. Keeps its own small loading and error
- * lines so the empty state does not jump. */
+ * line so the empty state does not jump. */
 export function RosterPicks({ exclude, onPick }: Props) {
   const state = useLeagueApi("/api/leagues/{league}/outlook", { scope: "mine" });
   const labelId = useId();
-  if (state.kind === "loading") {
-    return (
-      <p role="status" className="text-caption text-muted">
-        Loading your roster…
-      </p>
-    );
-  }
-  if (state.kind === "error") {
-    return (
-      <p role="alert" className="text-caption text-warning">
-        Your roster did not load: {state.error.message}
-      </p>
-    );
-  }
   return (
-    <ApiBoundary state={state}>
+    <StateLine state={state} what="your roster">
       {(rows) => {
         const picks = rows
           .filter((r) => !exclude.includes(r.gsis_id))
@@ -52,6 +38,6 @@ export function RosterPicks({ exclude, onPick }: Props) {
           </div>
         );
       }}
-    </ApiBoundary>
+    </StateLine>
   );
 }

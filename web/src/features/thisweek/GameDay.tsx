@@ -1,12 +1,13 @@
 import { Suspense, lazy } from "react";
-import { ApiBoundary } from "@/components/ApiBoundary";
+import { alertLineClass } from "@/components/ui/styles";
+import { StateLine } from "@/components/ApiBoundary";
 import type { components } from "@/api/schema";
 import type { League } from "@/api/types";
 import { useEnvelopePolling, useEnvelopeQuery } from "@/api/useEnvelope";
 import { possessive } from "@/lib/text";
 import { Explain, formatNumber, formatPercent } from "@/viz";
 import { isDecided, neededLine, players } from "./gameDayText";
-import { leagueName } from "./weekLogic";
+import { leagueName } from "@/lib/league";
 
 // recharts loads only once a game is live, so Home does not ship it on every visit
 const WinChanceLine = lazy(() => import("./WinChanceLine").then((m) => ({ default: m.WinChanceLine })));
@@ -34,19 +35,11 @@ const winWhy = (c: Now) =>
 export function LeagueGameDay({ league, intervalMs }: { league: League; intervalMs: number }) {
   const { state, stale } = useEnvelopePolling("/api/leagues/{league}/game-day", { path: { league: league.league_key } }, intervalMs);
   const name = leagueName(league);
-  if (state.kind === "error")
-    return (
-      <p role="alert" className="text-body text-warning">
-        {name}: game-day numbers did not load: {state.error.message}
-      </p>
-    );
-  if (state.kind === "loading")
-    return (
-      <p role="status" className="text-muted">
-        {name}: loading…
-      </p>
-    );
-  return <ApiBoundary state={state}>{(data) => <LeagueNumbers name={name} data={data} stale={stale} />}</ApiBoundary>;
+  return (
+    <StateLine state={state} what={`${possessive(name)} game-day numbers`}>
+      {(data) => <LeagueNumbers name={name} data={data} stale={stale} />}
+    </StateLine>
+  );
 }
 
 function LeagueNumbers({ name, data, stale }: { name: string; data: GameDayData; stale: boolean }) {
@@ -55,7 +48,7 @@ function LeagueNumbers({ name, data, stale }: { name: string; data: GameDayData;
   return (
     <div>
       {stale && (
-        <p role="status" className="text-caption text-warning">
+        <p role="status" className={alertLineClass}>
           The last refresh failed; these are the previous numbers.
         </p>
       )}

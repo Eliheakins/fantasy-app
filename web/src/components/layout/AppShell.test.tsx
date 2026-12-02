@@ -1,43 +1,35 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes, useLocation } from "react-router";
+import { Route, Routes } from "react-router";
 import { AppShell } from "./AppShell";
 import { PageHeader } from "@/components/PageHeader";
 import { rememberExplore } from "@/stat/react/routeMemory";
 import { NAV_TABS } from "@/nav";
-import { errorReply, okReply, type Reply, stubApi } from "@/test/fakeApi";
+import { ME, STATUS_FINE, errorReply, okReply, stubRoutes } from "@/test/fakeApi";
+import { Where } from "@/test/stubPage";
 import { renderWithProviders } from "@/test/render";
 
 const FIVE = ["Home", "My team", "Adds & trades", "League", "Players"];
-const STATUS = {
-  freshness: [],
-  missing_layers: ["odds"],
-  simulation_behind_inputs: null,
-  refresh_runs: [],
-  live_refresh: { enabled: false, active: false, last_ok_at: null },
-};
-const ADMIN_ME = { "/api/auth/me": okReply({ email: "admin@example.com", is_admin: true, sleeper_user_id: null }) };
+const STATUS = { ...STATUS_FINE, missing_layers: ["odds"] };
+const body = (data: unknown) => okReply(data).body;
+const ADMIN_ME = { "/api/auth/me": body(ME.admin) };
 const LEAGUES = [
   { league_key: "a", name: "Colgate Fantasy Football" },
   { league_key: "b", name: "YinzBurgh" },
 ];
 
-/** Answer the shell's own GETs, with `replies` in place of any of them. */
-function stubShell(replies: Record<string, Reply | (() => Reply)> = {}) {
-  const shell: Record<string, Reply | (() => Reply)> = {
-    "/api/status": okReply(STATUS),
-    "/api/leagues": okReply(LEAGUES),
-    "/api/leagues/a/teams": okReply([
+/** Answer the shell's own GETs, with `bodies` in place of any of them. */
+function stubShell(bodies: Record<string, object | (() => object)> = {}) {
+  stubRoutes({
+    "/api/status": body(STATUS),
+    "/api/leagues": body(LEAGUES),
+    "/api/leagues/a/teams": body([
       { roster_id: 1, team_name: "Mine", is_me: true },
       { roster_id: 2, team_name: "Theirs", is_me: false },
     ]),
-    "/api/auth/me": okReply({ email: "me@example.com", is_admin: false, sleeper_user_id: null }),
-    "/api/stat/health": errorReply("no_data", "No stat data", 404), // the notices then read no stat health
-    ...replies,
-  };
-  stubApi(({ url }) => {
-    const reply = shell[url];
-    return typeof reply === "function" ? reply() : reply;
+    "/api/auth/me": body(ME.friend),
+    "/api/stat/health": errorReply("no_data", "No stat data").body, // the notices then read no stat health
+    ...bodies,
   });
 }
 
@@ -46,11 +38,6 @@ beforeEach(() => {
   window.localStorage.clear();
   rememberExplore("");
 });
-
-function Where() {
-  const { pathname } = useLocation();
-  return <p data-testid="where">{pathname}</p>;
-}
 
 function renderAt(entry: string) {
   renderWithProviders(
@@ -202,7 +189,7 @@ describe("viewed team on Home", () => {
 describe("league load failure", () => {
   it("says the leagues did not load, with the error and a retry, instead of leaving pages loading", async () => {
     let fail = true;
-    stubShell({ "/api/leagues": () => (fail ? errorReply("boom", "Server exploded", 500) : okReply(LEAGUES)) });
+    stubShell({ "/api/leagues": () => (fail ? errorReply("boom", "Server exploded").body : body(LEAGUES)) });
     renderAt("/team");
 
     const alert = await screen.findByRole("alert");
@@ -315,7 +302,7 @@ describe("phone league chip", () => {
   });
 
   it("has no marker when the data is fine", async () => {
-    stubShell({ ...ADMIN_ME, "/api/status": okReply({ ...STATUS, missing_layers: [] }) });
+    stubShell({ ...ADMIN_ME, "/api/status": body(STATUS_FINE) });
     renderAt("/team");
 
     await waitFor(async () => expect(await chip()).toHaveAccessibleName("Colgate Fantasy Football, league settings"));
@@ -324,8 +311,8 @@ describe("phone league chip", () => {
 
   it("names a league without a name by its key, the same text as the switch", async () => {
     stubShell({
-      "/api/leagues": okReply([{ league_key: "9876", name: null }]),
-      "/api/leagues/9876/teams": okReply([{ roster_id: 1, team_name: "Mine", is_me: true }]),
+      "/api/leagues": body([{ league_key: "9876", name: null }]),
+      "/api/leagues/9876/teams": body([{ roster_id: 1, team_name: "Mine", is_me: true }]),
     });
     renderAt("/team");
 

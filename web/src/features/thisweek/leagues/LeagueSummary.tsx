@@ -2,16 +2,17 @@ import { useId } from "react";
 import { Link } from "react-router";
 import type { ApiState } from "@/api/envelope";
 import type { League } from "@/api/types";
-import { ApiBoundary } from "@/components/ApiBoundary";
+import { ApiBoundary, StateLine } from "@/components/ApiBoundary";
+import { sectionHeadingClass } from "@/components/Section";
 import { StatStrip } from "@/components/StatStrip";
-import { chipClass, linkButtonClass } from "@/components/ui/styles";
-import { useAllLeagues, useLeague, useLeagueQuery } from "@/lib/league";
+import { accentLinkClass, chipClass } from "@/components/ui/styles";
+import { NO_LEAGUES_TEXT, leagueName, useAllLeagues, useLeague, useLeagueQuery } from "@/lib/league";
 import type { ScoreboardRow } from "@/lib/scoreboard";
 import { cn } from "@/lib/utils";
 import { formatNumber } from "@/viz";
 import { LeagueGameDay, useLiveStatus } from "../GameDay";
-import { NO_LEAGUES_TEXT, leagueName } from "../weekLogic";
-import { type MatchupScore, myMatchupScore, myOdds, oddsStats, teamLine } from "./logic";
+import { mine, oddsStats } from "@/lib/odds";
+import { type MatchupScore, myMatchupScore, teamLine } from "./logic";
 
 /** "Final · Lost 119.8–188.1 · vs Seals"; "Live · 30.0–22.0 so far"; "Not started · proj 118.0–104.0". */
 function Score({ score }: { score: MatchupScore }) {
@@ -32,36 +33,16 @@ function Score({ score }: { score: MatchupScore }) {
   );
 }
 
-const lineClass = "text-caption text-muted md:text-right";
-
 /** The score, or a short line for every state that has none, so the corner never sits empty. */
 function ScoreSlot({ board }: { board: ApiState<ScoreboardRow[]> }) {
-  switch (board.kind) {
-    case "loading":
-      return (
-        <p role="status" className={lineClass}>
-          Loading the score…
-        </p>
-      );
-    case "running":
-      return (
-        <p role="status" className={lineClass}>
-          The score is still being worked out.
-        </p>
-      );
-    case "no_data":
-      return <p className={lineClass}>{board.message}</p>;
-    case "error":
-      return (
-        <p role="alert" className={cn(lineClass, "text-warning")}>
-          The score did not load: {board.error.message}
-        </p>
-      );
-    case "ready": {
-      const score = myMatchupScore(board.data);
-      return score ? <Score score={score} /> : <p className={lineClass}>No matchup this week.</p>;
-    }
-  }
+  return (
+    <StateLine state={board} what="the score" className="md:text-right">
+      {(rows) => {
+        const score = myMatchupScore(rows);
+        return score ? <Score score={score} /> : <p className="text-caption text-muted md:text-right">No matchup this week.</p>;
+      }}
+    </StateLine>
+  );
 }
 
 type Props = { league: League; live: boolean; intervalMs: number };
@@ -81,7 +62,7 @@ function LeagueSummary({ league, live, intervalMs }: Props) {
     >
       <div className="flex flex-col gap-1.5 md:flex-row md:items-start md:justify-between md:gap-3">
         <div className="min-w-0">
-          <h2 id={id} className="text-[18px] leading-[26px] font-semibold">
+          <h2 id={id} className={sectionHeadingClass}>
             {name}
           </h2>
           <p className="text-caption text-muted">{teamLine(league)}</p>
@@ -89,11 +70,11 @@ function LeagueSummary({ league, live, intervalMs }: Props) {
         <ScoreSlot board={board} />
       </div>
       {live && <LeagueGameDay league={league} intervalMs={intervalMs} />}
-      <ApiBoundary state={odds}>{(rows) => <StatStrip items={oddsStats(myOdds(rows))} />}</ApiBoundary>
+      <ApiBoundary state={odds}>{(rows) => <StatStrip items={oddsStats(mine(rows))} />}</ApiBoundary>
       <Link
         to={{ pathname: "/team", search: `?league=${encodeURIComponent(key)}` }}
         onClick={() => setLeague(key)}
-        className={cn(linkButtonClass, "self-start text-note leading-(--lh-body) text-focus underline-offset-2 hover:text-forest")}
+        className={cn(accentLinkClass, "self-start")}
       >
         Open {name} <span aria-hidden>›</span>
       </Link>

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { alertLineClass } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { type ApiState, readyOr } from "@/api/envelope";
 import { PageHeader } from "@/components/PageHeader";
 import { Pair } from "@/components/Pair";
@@ -6,7 +8,7 @@ import { DoThisNow } from "@/features/lineup/DoThisNow";
 import { type LineupHeadline, lineupHeadline } from "@/features/lineup/Headline";
 import { type LineupRow, type WinProbability, oddsErrorText } from "@/features/lineup/logic";
 import { TeamOddsSection } from "@/features/lineup/TeamOddsSection";
-import { ThisWeekBars } from "@/features/lineup/ThisWeekBars";
+import { MatchupBars } from "@/features/lineup/MatchupBars";
 import { useLineup } from "@/features/lineup/useLineup";
 import { useLeague } from "@/lib/league";
 import { useWeek } from "@/lib/week";
@@ -34,7 +36,7 @@ function oddsNote(odds: ApiState<WinProbability>): ReactNode {
     );
   if (odds.kind === "error")
     return (
-      <span role="alert" className="block text-caption text-warning">
+      <span role="alert" className={cn(alertLineClass, "block")}>
         {oddsErrorText(odds.error.message)}
       </span>
     );
@@ -55,7 +57,7 @@ export default function MyTeam() {
       <DoThisNow odds={oddsData} />
       <Pair>
         <TeamOddsSection />
-        <ThisWeekBars board={board} />
+        <MatchupBars board={board} />
       </Pair>
     </div>
   );

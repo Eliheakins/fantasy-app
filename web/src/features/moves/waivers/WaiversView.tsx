@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ApiState } from "@/api/envelope";
 import { useEnvelopeQuery } from "@/api/useEnvelope";
-import type { PageUrl } from "@/components/layout/navLinks";
+import type { PageUrl } from "@/components/nav/links";
 import { Pair } from "@/components/Pair";
 import { useLeague, useLeagueApi, useLeagueRow } from "@/lib/league";
 import { useWho, whoFor } from "@/lib/who";

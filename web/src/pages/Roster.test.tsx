@@ -21,8 +21,7 @@ describe("Roster page", () => {
         <Roster />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("heading", { level: 1, name: "Roster" }).className).toBe("sr-only");
-    expectPageShape(container, ["Where your roster is strong or thin", "My roster"]);
+    expectPageShape(container, ["Where your roster is strong or thin", "My roster"], { hiddenH1: "Roster" });
   });
 
   test("the strength strip shows each position's points over a free agent with its league rank, QB first", () => {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ScrollRegion } from "@/components/ScrollRegion";
 import { tableHeadRowClass } from "@/components/ui/styles";
 import { Callout } from "@/components/Callout";
 import { Section } from "@/components/Section";
@@ -64,7 +65,7 @@ export function CompareSummary({
     <Section title="Side by side" level={2}>
       {verdict && <p className="mb-3 text-heading font-semibold">{verdict}</p>}
       {totals.isError && <Callout variant="warn">Season totals did not load: {totals.error.message}</Callout>}
-      <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Side by side">
+      <ScrollRegion label="Side by side">
         <table className="w-full border-collapse text-body">
           <thead>
             <tr className={tableHeadRowClass}>
@@ -109,7 +110,7 @@ export function CompareSummary({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </Section>
   );
 }

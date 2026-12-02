@@ -1,8 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
-import { useNavTo } from "@/components/layout/navLinks";
+import { useNavTo } from "@/components/nav/links";
 import { Button } from "@/components/ui/button";
+import { rowRuleClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import { EXTRA_TITLES, NAV_TABS, pagePath, tabOf } from "@/nav";
 import { Sheet } from "./Sheet";
@@ -17,7 +18,7 @@ export function PageList() {
   const here = pagePath(pathname);
   const label = tabOf(pathname)?.label ?? (EXTRA_TITLES as Readonly<Record<string, string>>)[here] ?? "Menu";
   const trigger = (
-    <Button className="min-h-[44px] min-w-0 flex-1 justify-start gap-1 rounded-md bg-transparent px-1 text-[17px] font-semibold hover:bg-transparent">
+    <Button variant="bare" className="min-h-[44px] min-w-0 flex-1 justify-start gap-1 rounded-md px-1 text-heading font-semibold">
       <span className="truncate">{label}</span> <span className="sr-only">pages</span>
       <ChevronDown aria-hidden size={18} className="flex-none" />
     </Button>
@@ -26,7 +27,7 @@ export function PageList() {
     <Sheet title="Go to" trigger={trigger} open={open} onOpenChange={setOpen}>
       <div>
         {NAV_TABS.map(({ label: tab, icon: Icon, subs }) => (
-          <div key={tab} className="border-t border-track py-2 first:border-t-0">
+          <div key={tab} className={cn(rowRuleClass, "py-2")}>
             <p aria-hidden className="flex items-center gap-2 font-semibold">
               <Icon aria-hidden size={18} />
               {tab}

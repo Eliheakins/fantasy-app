@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useLocation } from "react-router";
+import { Callout } from "@/components/Callout";
 import { Button } from "@/components/ui/button";
 import { linkButtonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
@@ -42,9 +43,9 @@ function Viewing({ warnings, onLeave }: { warnings: number; onLeave: () => void 
         <WeekSelect tone="sheet" />
       </Row>
       {warnings > 0 && (
-        <p className="mt-2 rounded-lg border border-warning-edge bg-warning-bg px-3 text-warning">
+        <Callout variant="warn" className="mt-2 py-0">
           <WarningsLink count={warnings} className={cn(linkButtonClass, "font-semibold")} onClick={onLeave} />
-        </p>
+        </Callout>
       )}
     </>
   );
@@ -59,8 +60,9 @@ export function LeagueSheet() {
   const label = choice.mode === "both" ? "Both leagues" : "name" in choice ? choice.name : "Leagues";
   const trigger = (
     <Button
+      variant="bare"
       size="sm"
-      className="relative max-w-[45vw] flex-none gap-0.5 border border-chrome-accent bg-transparent pr-2 pl-3 font-semibold text-chrome-accent after:absolute after:-inset-y-[8px] after:inset-x-0 hover:bg-transparent aria-expanded:bg-chrome-accent aria-expanded:text-forest min-h-[28px]"
+      className="relative max-w-[45vw] flex-none gap-0.5 border border-chrome-accent pr-2 pl-3 font-semibold text-chrome-accent after:absolute after:-inset-y-[8px] after:inset-x-0 aria-expanded:bg-chrome-accent aria-expanded:text-forest min-h-[28px]"
     >
       <span className="truncate">{label}</span>
       <span className="sr-only">, league settings</span>

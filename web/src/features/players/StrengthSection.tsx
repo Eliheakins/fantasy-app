@@ -1,4 +1,3 @@
-import { possessive } from "@/lib/text";
 import { ApiBoundary, NoData } from "@/components/ApiBoundary";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
 import { Section } from "@/components/Section";
@@ -6,7 +5,7 @@ import { StatStrip } from "@/components/StatStrip";
 import { barFraction } from "@/features/season/league/logic";
 import { HBar } from "@/features/season/league/PowerRankings";
 import { useLeagueApi } from "@/lib/league";
-import { useTeam } from "@/lib/teamContext";
+import { useWho } from "@/lib/who";
 import { rankText, sortByPosition, type StrengthRow, strengthStats } from "./strength";
 
 const STRENGTH_METHOD =
@@ -15,8 +14,7 @@ const NO_POSITIONS = "No position strength yet. It appears after the next data r
 
 /** "Where your roster is strong or thin", with the viewed team's name when it is not mine. */
 function useStrengthTitle(): string {
-  const { viewed } = useTeam();
-  const owner = viewed?.team_name ? possessive(viewed.team_name) : "your";
+  const owner = useWho().your;
   return `Where ${owner} roster is strong or thin`;
 }
 

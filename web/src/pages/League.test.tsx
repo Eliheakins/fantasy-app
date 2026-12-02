@@ -1,15 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import type { ApiState } from "@/api/envelope";
-import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import League from "./League";
+import { SEASON_ODDS } from "@/test/seasonOdds";
 
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data }) as ApiState<unknown>;
-const odds = [
-  { roster_id: 1, team_name: "Lisan", p_playoffs: 0.44, p_bye: 0.06, p_title: 0.05, exp_wins: 7, is_me: true },
-  { roster_id: 2, team_name: "Rival", p_playoffs: 0.4, p_bye: 0.1, p_title: 0.05, exp_wins: 7, is_me: false },
-];
 const need = [0, 1, 2, 3].map((wins) => ({ n_games: 3, wins, n_runs: 5000, p_condition: 0.25, p_playoffs: 0.1 + 0.3 * wins }));
 const outcome = (winner: number, loser: number, d: number) => ({
   winner_id: winner,
@@ -27,7 +23,7 @@ vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "a" }),
   useLeagueApi: (route: string, query?: object) =>
     onlyRoutes({
-      "season-odds": ready(odds),
+      "season-odds": ready(SEASON_ODDS),
       digest: ready({ odds_change: [{ is_me: true, d_playoffs: -0.305 }] }),
       "win-needs": ready(need),
       "what-if?week=0": ready([outcome(5, 6, 0.003), outcome(6, 5, -0.002)]),

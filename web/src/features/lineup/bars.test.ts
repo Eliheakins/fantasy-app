@@ -34,6 +34,14 @@ describe("matchupBars", () => {
     expect(theirs).toMatchObject({ value: 150, restFraction: 1 });
   });
 
+  it("words each bar for a screen reader by the team's name", () => {
+    const out = matchupBars([row(me, them, { status: "Live" })])!;
+    expect(out.bars.map((b) => b.spoken)).toEqual([
+      "Lisan 100.0 so far, 120.0 projected, 60% to win",
+      "Seals 50.0 so far, 150.0 projected, 40% to win",
+    ]);
+  });
+
   it("is null without my matchup, and draws nothing on an all-zero week", () => {
     expect(matchupBars([row(them, { ...them, team_name: "Other" })])).toBeNull();
     const zero = { points: 0, projected: 0 };

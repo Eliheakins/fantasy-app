@@ -1,3 +1,4 @@
+import { alertLineClass } from "@/components/ui/styles";
 import type { League } from "@/api/types";
 import type { ApiState } from "@/api/envelope";
 import { useEnvelopeQuery } from "@/api/useEnvelope";
@@ -11,15 +12,15 @@ import {
   sideName,
   sideScore,
   sortMineFirst,
+  spokenScore,
   winnerId,
 } from "@/lib/scoreboard";
-import { ApiBoundary } from "@/components/ApiBoundary";
+import { StateLine } from "@/components/ApiBoundary";
 import { PlayoffLabel } from "@/components/PlayoffLabel";
 import { Section } from "@/components/Section";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useAllLeagues, useEachLeague, useRefreshScores } from "@/lib/league";
-import { leagueName } from "./weekLogic";
+import { leagueName, useAllLeagues, useEachLeague, useRefreshScores } from "@/lib/league";
 
 /** Pulls live points from Sleeper now, then refetches every score; the live refresh does the same on its own timer. */
 export function RefreshScores() {
@@ -38,18 +39,12 @@ export function RefreshScores() {
         {refresh.isSuccess ? "Scores refreshed." : ""}
       </p>
       {refresh.isError && (
-        <p role="alert" className="text-caption text-warning">
+        <p role="alert" className={alertLineClass}>
           The scores did not refresh: {refresh.error.message}
         </p>
       )}
     </div>
   );
-}
-
-function spoken(side: ScoreboardSide, status: ScoreboardRow["status"]): string {
-  const s = sideScore(side, status);
-  const unit = s.unit === "final" ? "" : s.unit === "proj" ? " projected" : " so far";
-  return `${sideName(side)} ${s.value}${unit}${s.win ? `, ${s.win} to win` : ""}`;
 }
 
 /** One team's line: the winner of a final in bold, the loser muted. */
@@ -81,7 +76,7 @@ function Matchup({ row, kickoff }: { row: ScoreboardRow; kickoff: Date | null })
   const winner = winnerId(row);
   return (
     <li
-      aria-label={`${row.playoff_label ? `${row.playoff_label}: ` : ""}${spoken(first, row.status)}, ${spoken(second, row.status)}, ${status}`}
+      aria-label={`${row.playoff_label ? `${row.playoff_label}: ` : ""}${spokenScore(first, row.status)}, ${spokenScore(second, row.status)}, ${status}`}
       className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5", isMine(row) && "mine-row")}
     >
       <div className="space-y-0.5">
@@ -98,21 +93,11 @@ function Matchup({ row, kickoff }: { row: ScoreboardRow; kickoff: Date | null })
   );
 }
 
-function BoardRows({ state, kickoff }: { state: ApiState<ScoreboardRow[]> | undefined; kickoff: Date | null }) {
-  if (state?.kind === "error")
-    return (
-      <p role="alert" className="text-body text-warning">
-        The scores did not load: {state.error.message}
-      </p>
-    );
-  if (!state || state.kind === "loading")
-    return (
-      <p role="status" className="text-body text-muted">
-        Loading scores…
-      </p>
-    );
+const LOADING = { kind: "loading" } as const;
+
+function BoardRows({ state = LOADING, kickoff }: { state: ApiState<ScoreboardRow[]> | undefined; kickoff: Date | null }) {
   return (
-    <ApiBoundary state={state}>
+    <StateLine state={state} what="the scores">
       {(rows) =>
         rows.length ? (
           <ul className="divide-y divide-track">
@@ -124,7 +109,7 @@ function BoardRows({ state, kickoff }: { state: ApiState<ScoreboardRow[]> | unde
           <p className="text-body text-muted">No matchups are set for this week yet.</p>
         )
       }
-    </ApiBoundary>
+    </StateLine>
   );
 }
 

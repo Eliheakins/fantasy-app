@@ -99,8 +99,9 @@ describe("Since last look page", () => {
   it("opens on last week in numbers under a hidden h1, then the digest sections in order", async () => {
     const { container } = renderSince();
     const strip = await screen.findByRole("region", { name: "Last week in numbers" });
-    expect(screen.getByRole("heading", { level: 1, name: "Since last look" }).className).toBe("sr-only");
-    expectPageShape(container, ["Against projection", "Season odds change", "Players to watch", "Top waiver adds", "Trade ideas"]);
+    expectPageShape(container, ["Against projection", "Season odds change", "Players to watch", "Top waiver adds", "Trade ideas"], {
+      hiddenH1: "Since last look",
+    });
     expect(within(strip).getByText("Week 6").nextElementSibling).toHaveTextContent("Won");
     expect(within(strip).getByText("137.8–76.4 vs Eggplant")).toBeInTheDocument();
     expect(within(strip).getByText("86%")).toBeInTheDocument();

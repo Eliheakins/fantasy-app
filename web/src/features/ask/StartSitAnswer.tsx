@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { PlayerLink } from "@/components/PlayerLink";
 import { Callout } from "@/components/Callout";
-import { navSearch, type PageUrl } from "@/components/layout/navLinks";
+import { navSearch, type PageUrl } from "@/components/nav/links";
 import { compareHref } from "@/features/players/profile";
 import type { LineupRow } from "@/features/lineup/logic";
 import { useLeagueApi } from "@/lib/league";

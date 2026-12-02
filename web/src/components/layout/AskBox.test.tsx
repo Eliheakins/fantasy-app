@@ -1,13 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useLocation } from "react-router";
 import { AskBox, AskLink } from "./AskBox";
 import { renderWithProviders } from "@/test/render";
-
-function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
-}
+import { Where } from "@/test/stubPage";
 
 function renderAt(route: string) {
   renderWithProviders(

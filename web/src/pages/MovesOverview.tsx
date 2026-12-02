@@ -1,19 +1,19 @@
 import { Link } from "react-router";
 import { Callout } from "@/components/Callout";
-import { useNavTo } from "@/components/layout/navLinks";
+import { useNavTo } from "@/components/nav/links";
 import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
-import { linkButtonClass } from "@/components/ui/styles";
+import { alertLineClass, linkButtonClass } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { OUT_MESSAGE, SEASON_OVER, isDone } from "@/features/effects/phase";
 import { MoveList } from "@/features/moves/MoveList";
 import { filterMoves } from "@/features/moves/moves";
 import { type BestMove, useBestMove } from "@/features/moves/useBestMove";
+import { count } from "@/lib/text";
 import type { PagePath } from "@/nav";
 
 const BEST_COUNT = 5;
 const EMPTY = "No free agent or trade idea raises your odds right now.";
-
-const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
 /** "All 7 adds in Waivers" and "All 5 trade ideas in Trades", each counted once its part has loaded. */
 function MoreLinks({ best }: { best: BestMove }) {
@@ -58,12 +58,12 @@ function BestMoves({ best }: { best: BestMove }) {
         <MoveList moves={best.moves.slice(0, BEST_COUNT)} empty={EMPTY} />
       )}
       {best.addsError !== null && (
-        <p role="alert" className="mt-3 text-caption text-warning">
+        <p role="alert" className={cn(alertLineClass, "mt-3")}>
           The free agent list did not load: {best.addsError}
         </p>
       )}
       {best.tradesFailed && (
-        <p role="alert" className="mt-3 text-caption text-warning">
+        <p role="alert" className={cn(alertLineClass, "mt-3")}>
           Trade ideas did not load.
         </p>
       )}

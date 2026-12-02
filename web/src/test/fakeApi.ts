@@ -64,13 +64,34 @@ export function stubApi(answer: (call: Call) => Answer | Promise<Answer>): Call[
   return calls;
 }
 
-/** `stubApi` over a table of response bodies keyed by path (the query string is ignored); any other path is unexpected. */
-export function stubRoutes(routes: Readonly<Record<string, object>>): Call[] {
+/** `stubApi` over a table of response bodies keyed by path (the query string is ignored); any other path is unexpected.
+ * A function value is called on each request, for a route whose answer changes during the test. */
+export function stubRoutes(routes: Readonly<Record<string, object | (() => object)>>): Call[] {
   return stubApi((call) => {
     const body = routes[call.url.split("?")[0] ?? call.url];
-    return body === undefined ? undefined : { body };
+    if (body === undefined) return undefined;
+    return { body: typeof body === "function" ? body() : body };
   });
 }
+
+/** /api/status with nothing to warn about; spread it to add one: `{ ...STATUS_FINE, missing_layers: ["odds"] }`. */
+export const STATUS_FINE = {
+  freshness: [],
+  missing_layers: [],
+  simulation_behind_inputs: null,
+  refresh_runs: [],
+  live_refresh: { enabled: false, active: false, last_ok_at: null },
+};
+
+/** /api/stat/health (a plain body, not the envelope) with fresh stat data. */
+export const HEALTH = { status: "ok", data_ready: true, data_through: "2026 week 9", built_at: new Date().toISOString(), seasons: [2026] };
+
+/** Who /api/auth/me says is signed in: the server's admin, the laptop run (`LOCAL_EMAIL`) and a friend. */
+export const ME = {
+  admin: { email: "admin@example.com", is_admin: true, sleeper_user_id: null },
+  local: { email: "local", is_admin: true, sleeper_user_id: null },
+  friend: { email: "friend@example.com", is_admin: false, sleeper_user_id: null },
+};
 
 /** What the app shell fetches on its own (league list, data status, the account's leagues), answered empty. */
 const SHELL: Readonly<Record<string, Reply>> = {
@@ -102,6 +123,9 @@ export function leaguePath(route: string, query?: object): string {
     .join("&");
   return search ? `${path}?${search}` : path;
 }
+
+/** A ready ApiState, for tests that mock `useLeagueApi` or hand a component its state. */
+export const ready = <T>(data: T): ApiState<T> => ({ kind: "ready", data });
 
 /** A mocked `useLeagueApi` responder that answers only the listed `leaguePath`s; any other route fails the test. */
 export function onlyRoutes(table: Readonly<Record<string, ApiState<unknown>>>): (path: string) => ApiState<unknown> {

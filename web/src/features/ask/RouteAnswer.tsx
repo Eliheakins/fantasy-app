@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { navSearch, type PageUrl } from "@/components/layout/navLinks";
+import { navSearch, type PageUrl } from "@/components/nav/links";
 
 import type { FantasyRoute } from "./fantasyRoute";
 

@@ -12,7 +12,7 @@ export function StatStrip({ items }: Props) {
       {items.map((item) => (
         <div key={item.label} className="flex flex-col gap-0.5">
           <dt className="text-caption text-muted">{item.label}</dt>
-          <dd className="font-serif text-[26px] leading-8 font-semibold tabular-nums md:text-[30px] md:leading-9">{item.value}</dd>
+          <dd className="font-serif text-stat font-semibold tabular-nums">{item.value}</dd>
           {item.sub && <dd className="text-caption text-muted">{item.sub}</dd>}
         </div>
       ))}

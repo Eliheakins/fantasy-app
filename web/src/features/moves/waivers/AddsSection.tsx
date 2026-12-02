@@ -5,7 +5,7 @@ import type { ApiState } from "@/api/envelope";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { ExternalLink } from "@/components/ExternalLink";
 import { RadioGroup } from "@/components/RadioGroup";
-import { navSearch, type PageUrl } from "@/components/layout/navLinks";
+import { navSearch, type PageUrl } from "@/components/nav/links";
 import { Section } from "@/components/Section";
 import { compactLinkClass } from "@/components/ui/styles";
 import { sleeperLeagueUrl } from "@/lib/sleeper";

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
+import { ScrollRegion } from "@/components/ScrollRegion";
 import { type Breakpoint, useMinWidth } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
-import { tableHeadRowClass } from "@/components/ui/styles";
+import { rowRuleClass, tableHeadRowClass } from "@/components/ui/styles";
 
 /** primary: the row's identity (the row header, the stacked row's title). With no primary flag, column 1 is primary. */
 export type Column<T> = { label: string; render: (row: T) => ReactNode; numeric?: boolean; role?: "primary" };
@@ -21,8 +22,6 @@ type FormProps<T> = Omit<Props<T>, "breakpoint">;
 
 /** Tables with more columns than this stack on phones; narrower ones fit as they are. */
 const MAX_PHONE_COLUMNS = 3;
-/** Row rule on the page; `.key-panel .border-track` turns it panel-line inside the key panel. */
-const rowRuleClass = "border-b border-track last:border-b-0";
 
 function primaryIndex<T>(columns: readonly Column<T>[]): number {
   const flagged = columns.findIndex((c) => c.role === "primary");
@@ -34,7 +33,7 @@ function TableForm<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<T>
   const align = (c: Column<T>, ci: number) => c.numeric && ci !== head && "text-right tabular-nums whitespace-nowrap";
   // The scroller reaches into the margin by my row's bleed (bar included) and pads it back, so the bar is not clipped.
   return (
-    <div className="-mx-3 relative overflow-x-auto px-3 md:-mx-4 md:px-4" tabIndex={0} role="region" aria-label={caption}>
+    <ScrollRegion label={caption} className="-mx-3 px-3 md:-mx-4 md:px-4">
       <table className="w-full text-body">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -65,7 +64,7 @@ function TableForm<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<T>
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }
 
@@ -76,11 +75,11 @@ function StackedRows<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<
     <ul aria-label={caption}>
       {rows.map((row, i) => (
         <li key={rowKey(row, i)} className={cn(rowRuleClass, "py-3", isStrong?.(row) && "mine-row")}>
-          <p className="text-[14.5px] font-semibold">{head?.render(row)}</p>
+          <p className="text-body font-semibold">{head?.render(row)}</p>
           <dl className="mt-1.5 grid grid-cols-3 gap-x-3.5 gap-y-1.5">
             {rest.map((c) => (
               <div key={c.label} className="min-w-0">
-                <dt className="text-[11px] leading-4 font-normal text-muted">{c.label}</dt>
+                <dt className="text-caption font-normal text-muted">{c.label}</dt>
                 <dd className={cn(c.numeric && "tabular-nums")}>{c.render(row)}</dd>
               </div>
             ))}

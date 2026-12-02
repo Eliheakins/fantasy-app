@@ -6,6 +6,7 @@ import { TeamContext } from "@/lib/teamContext";
 import { PlayerSections } from "./PlayerSections";
 import type { PlayerProfile } from "./profile";
 import { renderWithProviders } from "@/test/render";
+import { ready } from "@/test/fakeApi";
 
 vi.mock("@/api/useEnvelope", () => ({ useEnvelopeQuery: vi.fn() }));
 
@@ -39,7 +40,6 @@ const profile: PlayerProfile = {
 };
 const market = [{ gsis_id: "a", value: 4200, overall_rank: 12, position_rank: 5, trend_30_day: -150, fetched_at: "2026-11-04" }];
 const owners = { rows: [{ gsis_id: "a", owner: "Theirs", roster_id: 3, is_mine: false }], unmatched: 0 };
-const ready = <T,>(data: T): ApiState<T> => ({ kind: "ready", data }) as ApiState<T>;
 
 const days = (n: number) => Array.from({ length: n }, (_, i) => ({ day: `2026-11-0${i + 1}`, value: 4000 + i * 100 }));
 

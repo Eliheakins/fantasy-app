@@ -1,6 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import type { ApiState } from "@/api/envelope";
-import { leaguePath, okReply, onlyRoutes, stubApi } from "@/test/fakeApi";
+import { leaguePath, okReply, onlyRoutes, stubApi, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import { renderWithProviders } from "@/test/render";
 import Trades from "./Trades";
@@ -25,7 +24,6 @@ const asset = (id: string, name: string) => ({
   ros_points: 100,
   label: `${name} (RB, 100 pts)`,
 });
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data }) as ApiState<unknown>;
 
 vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "a", leagues: { kind: "ready", data: [] } }),
@@ -52,8 +50,7 @@ describe("Trades page", () => {
   it("opens on the trade builder key panel under a hidden h1, then the trade ideas", async () => {
     const { container } = renderWithProviders(<Trades />, { route: "/moves/trades" });
     expect(await screen.findByRole("region", { name: "Build a trade" })).toHaveClass("key-panel");
-    expect(screen.getByRole("heading", { level: 1, name: "Trades" })).toHaveClass("sr-only");
-    expectPageShape(container, ["Build a trade", "Trade ideas"]);
+    expectPageShape(container, ["Build a trade", "Trade ideas"], { hiddenH1: "Trades" });
     expect(await screen.findByRole("checkbox", { name: /Theirs/ })).toBeInTheDocument();
   });
 

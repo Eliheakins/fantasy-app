@@ -2,9 +2,11 @@ import { useId, useState } from "react";
 import { useLocation } from "react-router";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLeague } from "@/lib/league";
+import { mine } from "@/lib/odds";
 import { useTeam } from "@/lib/teamContext";
 import { cn } from "@/lib/utils";
 import { FIRST_WEEK, LAST_WEEK, useWeek } from "@/lib/week";
+import { teamLabel } from "@/lib/who";
 import { pagePath, WEEK_PATHS } from "@/nav";
 
 /** Where a header control sits: on the Forest band (md up) or in the phone sheet. */
@@ -21,11 +23,11 @@ const TRIGGER: Record<Tone, string> = {
 /** Whose team the pages show: mine (the default, nothing in the URL) or another in the league. */
 export function TeamSelect({ tone }: { tone: Tone }) {
   const { team, teams, setTeam } = useTeam();
-  const mine = teams.find((t) => t.is_me)?.roster_id ?? null;
+  const myRosterId = mine(teams)?.roster_id ?? null;
   return (
     <Select
-      value={String(team ?? mine ?? "")}
-      onValueChange={(id) => setTeam(Number(id) === mine ? null : Number(id))}
+      value={String(team ?? myRosterId ?? "")}
+      onValueChange={(id) => setTeam(Number(id) === myRosterId ? null : Number(id))}
       disabled={teams.length === 0}
     >
       <SelectTrigger aria-label="View team" size="sm" className={cn(TRIGGER[tone], tone === "band" && "max-w-72")}>
@@ -34,7 +36,7 @@ export function TeamSelect({ tone }: { tone: Tone }) {
       <SelectContent>
         {teams.map((t) => (
           <SelectItem key={t.roster_id} value={String(t.roster_id)}>
-            {t.team_name ?? `Team ${t.roster_id}`}
+            {teamLabel(t)}
             {t.is_me ? " (My team)" : ""}
           </SelectItem>
         ))}

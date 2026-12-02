@@ -1,11 +1,11 @@
 import { type ApiState, isPending, readyOr } from "@/api/envelope";
 import { useEnvelopeQuery } from "@/api/useEnvelope";
-import { useAllLeagues, useEachLeague } from "@/lib/league";
+import { leagueName, useAllLeagues, useEachLeague } from "@/lib/league";
 import { phaseOf } from "@/features/effects/phase";
 import { deadlineWeekState } from "@/lib/deadline";
 import { useNow } from "./useNow";
 import { type Todo, holeTodos, leagueTodos, orderByDeadline, tradeDeadlineTodos } from "./todos";
-import { type WeekCalendar, leagueName, lineupDeadlineDay, waiverDeadlineDay } from "./weekLogic";
+import { type WeekCalendar, lineupDeadlineDay, waiverDeadlineDay } from "./weekLogic";
 
 export type TodosState = {
   /** Still waiting for any league's lists. */

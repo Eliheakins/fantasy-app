@@ -1,6 +1,6 @@
 import { PlayerLink } from "@/components/PlayerLink";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
-import { linkButtonClass } from "@/components/ui/styles";
+import { playerLinkClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import { Delta } from "@/viz";
 import { classifyChange } from "@/features/effects/change";
@@ -19,7 +19,7 @@ type Props = {
   onSelect: (gsisId: string) => void;
 };
 
-const BTN = cn(linkButtonClass, "text-left font-medium decoration-line underline-offset-4 hover:decoration-ink lg:min-h-0");
+const BTN = cn(playerLinkClass, "font-medium");
 
 function columns(selected: string | null, onSelect: (id: string) => void): Column<WaiverRow>[] {
   return [

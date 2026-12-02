@@ -1,12 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import userEvent from "@testing-library/user-event";
 import { PlayerLink } from "./PlayerLink";
+import { Where } from "@/test/stubPage";
 
-function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
-}
 const renderLink = (ui: React.ReactElement, entry = "/") =>
   render(
     <MemoryRouter initialEntries={[entry]}>

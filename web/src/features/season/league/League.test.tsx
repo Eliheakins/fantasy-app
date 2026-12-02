@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { leaguePath } from "@/test/fakeApi";
+import { leaguePath, ready } from "@/test/fakeApi";
 import userEvent from "@testing-library/user-event";
 import type { ApiState } from "@/api/envelope";
 import { useState } from "react";
@@ -18,7 +18,6 @@ vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "t", leagues: { kind: "ready", data: [{ league_key: "t", current_week: 7 }] } }),
 }));
 
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data });
 const team = (roster_id: number, team_name: string, is_me = false) => ({ roster_id, team_name, is_me });
 const power = [
   {

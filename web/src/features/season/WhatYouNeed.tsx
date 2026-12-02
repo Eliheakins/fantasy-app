@@ -1,6 +1,7 @@
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { sectionCaptionClass, sectionHeadingClass } from "@/components/Section";
 import { useLeagueApi } from "@/lib/league";
+import { oddsPercent } from "@/lib/odds";
 import { Explain, formatPercent } from "@/viz";
 import { needSentence, needTable } from "./logic";
 import type { WinNeedRow } from "./types";
@@ -29,7 +30,7 @@ function Line({ wins, games, row }: ReturnType<typeof needTable>[number]) {
             </svg>
             <span className="w-12 text-right font-semibold tabular-nums">
               <Explain row why={needWhy(wins, games, row)}>
-                {formatPercent(row.p_playoffs)}
+                {oddsPercent(row.p_playoffs)}
               </Explain>
             </span>
           </span>

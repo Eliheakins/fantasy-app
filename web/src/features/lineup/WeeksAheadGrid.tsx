@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { ScrollRegion } from "@/components/ScrollRegion";
 import type { components } from "@/api/schema";
 import { formatNumber } from "@/viz";
 import { compactLinkClass, warnChipClass } from "@/components/ui/styles";
@@ -16,7 +17,7 @@ const FLAG_TEXT: Record<Flag, { label: string; reason: string }> = {
 };
 const POSITION_SLOTS = new Set(["QB", "RB", "WR", "TE", "K", "DEF"]);
 const WAIVERS: PagePath = "/moves/waivers";
-const CELL = "min-w-[104px] border-r border-b border-track px-2.5 py-2 align-top text-[12.5px] last:border-r-0";
+const CELL = "min-w-[104px] border-r border-b border-track px-2.5 py-2 align-top text-note last:border-r-0";
 /** Playoff weeks get the mine tint, so the weeks that decide the title stand out. */
 const playoffTint = (grid: LineupGrid, week: number): string => (grid.playoff_weeks.includes(week) ? "bg-mine" : "");
 
@@ -50,7 +51,7 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
   const byWeek = new Map(grid.weeks.map((w) => [w, grid.rows.filter((r) => r.week === w)]));
   const slots = grid.rows.filter((r) => r.week === current).map((r) => r.slot);
   return (
-    <div className="-mr-[var(--page-pad)] relative overflow-x-auto md:mr-0" tabIndex={0} role="region" aria-label="Weeks ahead lineup">
+    <ScrollRegion label="Weeks ahead lineup" bleed>
       <table className="w-full border-collapse text-left text-body">
         <caption className="sr-only">
           Weeks ahead: your best lineup for each remaining week, through the last playoff week. Points are expected points.
@@ -80,7 +81,7 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
                     <span className="sr-only">this week</span>
                   </>
                 )}
-                {grid.playoff_weeks.includes(w) && <span className="block text-[11px] font-semibold text-forest">playoffs</span>}
+                {grid.playoff_weeks.includes(w) && <span className="block text-caption font-semibold text-forest">playoffs</span>}
               </th>
             ))}
           </tr>
@@ -90,7 +91,7 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
             <tr key={`${slot}-${i}`}>
               <th
                 scope="row"
-                className="sticky left-0 z-raised border-r border-b border-track bg-page py-2 pr-2.5 text-[12.5px] font-semibold whitespace-nowrap"
+                className="sticky left-0 z-raised border-r border-b border-track bg-page py-2 pr-2.5 text-note font-semibold whitespace-nowrap"
               >
                 {slot}
               </th>
@@ -106,6 +107,6 @@ export function WeeksAheadGrid({ grid, league }: { grid: LineupGrid; league: str
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

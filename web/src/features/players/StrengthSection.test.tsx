@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import type { ApiState } from "@/api/envelope";
-import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { StrengthSection, StrengthStrip } from "./StrengthSection";
 
 let strength: ApiState<unknown>;
@@ -10,7 +10,6 @@ vi.mock("@/lib/league", () => ({
 vi.mock("@/lib/teamContext", () => ({ useTeam: () => ({ viewed: null }) }));
 
 const row = (position: string, vor_per_week: number, rank: number) => ({ position, vor_per_week, rank, teams: 12 });
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data }) as ApiState<unknown>;
 
 describe("strength by position", () => {
   it("is a three-column table, QB first, full width under its heading", () => {

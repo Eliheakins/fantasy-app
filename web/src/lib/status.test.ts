@@ -1,5 +1,5 @@
 import type { StatHealth, Status } from "@/api/types";
-import { bannerMessages } from "./status";
+import { dataWarnings } from "./status";
 
 const base: Status = {
   freshness: [],
@@ -10,10 +10,10 @@ const base: Status = {
   live_refresh: { enabled: true, active: false, last_ok_at: null, last_error: null, interval_minutes: 10 },
 };
 
-describe("bannerMessages", () => {
+describe("dataWarnings", () => {
   it("is empty when fresh", () => {
     const fresh = { ...base, freshness: [{ source: "Sleeper", updated_at: "", age_hours: 3 }] };
-    expect(bannerMessages(fresh)).toEqual([]);
+    expect(dataWarnings(fresh)).toEqual([]);
   });
   it("copies the Streamlit wording", () => {
     const status: Status = {
@@ -24,7 +24,7 @@ describe("bannerMessages", () => {
       refresh_runs: [],
       simulation_behind_inputs: "Season odds are older than sleeper: the last refresh may have failed",
     };
-    expect(bannerMessages(status)).toEqual([
+    expect(dataWarnings(status)).toEqual([
       "Stale data: Sleeper (30 hours old).",
       "Running without: injury model, outlook.",
       "Season odds are older than sleeper: the last refresh may have failed.",
@@ -32,7 +32,7 @@ describe("bannerMessages", () => {
   });
 });
 
-describe("bannerMessages with refresh runs", () => {
+describe("dataWarnings with refresh runs", () => {
   const run = (stage: string, status: "ok" | "failed", error: string | null = null) => ({
     stage,
     finished_at: "2026-11-05T06:00:00+00:00",
@@ -44,27 +44,24 @@ describe("bannerMessages with refresh runs", () => {
       ...base,
       refresh_runs: [run("score", "ok"), run("digest", "failed", "RuntimeError('boom')"), run("market_values", "failed", "down")],
     };
-    expect(bannerMessages(status)).toEqual([
-      "Refresh step digest failed: RuntimeError('boom').",
-      "Refresh step market_values failed: down.",
-    ]);
+    expect(dataWarnings(status)).toEqual(["Refresh step digest failed: RuntimeError('boom').", "Refresh step market_values failed: down."]);
   });
   it("tolerates a server without refresh_runs", () => {
     const { refresh_runs: _omit, ...old } = base;
-    expect(bannerMessages(old as unknown as Status)).toEqual([]);
+    expect(dataWarnings(old as unknown as Status)).toEqual([]);
   });
   it("cuts a long multi-line error to its first line and handles a null error", () => {
     const long = `${"x".repeat(300)}\nTraceback line 2`;
-    const [a, b] = bannerMessages({ ...base, refresh_runs: [run("b_stage", "failed"), run("a_stage", "failed", long)] });
+    const [a, b] = dataWarnings({ ...base, refresh_runs: [run("b_stage", "failed"), run("a_stage", "failed", long)] });
     expect(a).toBe(`Refresh step a_stage failed: ${"x".repeat(200)}....`);
     expect(b).toBe("Refresh step b_stage failed.");
   });
   it("is quiet when every latest run is ok", () => {
-    expect(bannerMessages({ ...base, refresh_runs: [run("score", "ok")] })).toEqual([]);
+    expect(dataWarnings({ ...base, refresh_runs: [run("score", "ok")] })).toEqual([]);
   });
 });
 
-describe("bannerMessages with stat data", () => {
+describe("dataWarnings with stat data", () => {
   const now = new Date("2026-11-05T12:00:00Z");
   const health = (patch: Partial<StatHealth>): StatHealth => ({
     status: "ok",
@@ -75,18 +72,18 @@ describe("bannerMessages with stat data", () => {
     ...patch,
   });
   it("is quiet when the stat shards are recent or health is unknown", () => {
-    expect(bannerMessages(base, health({}), now)).toEqual([]);
-    expect(bannerMessages(base, null, now)).toEqual([]);
+    expect(dataWarnings(base, health({}), now)).toEqual([]);
+    expect(dataWarnings(base, null, now)).toEqual([]);
   });
   it("lists stale stat data next to the other stale sources", () => {
     const status: Status = { ...base, freshness: [{ source: "Sleeper", updated_at: "", age_hours: 3 }] };
     const old = health({ built_at: "2026-11-02T12:00:00Z" });
-    expect(bannerMessages(status, old, now)).toEqual(["Stale data: Stat data (72 hours old)."]);
-    expect(bannerMessages({ ...status, freshness: [{ source: "Sleeper", updated_at: "", age_hours: 60 }] }, old, now)).toEqual([
+    expect(dataWarnings(status, old, now)).toEqual(["Stale data: Stat data (72 hours old)."]);
+    expect(dataWarnings({ ...status, freshness: [{ source: "Sleeper", updated_at: "", age_hours: 60 }] }, old, now)).toEqual([
       "Stale data: Sleeper (60 hours old), Stat data (72 hours old).",
     ]);
   });
   it("says so when the stat shards were never built", () => {
-    expect(bannerMessages(base, health({ data_ready: false, built_at: null, seasons: [] }), now)).toEqual(["Stat data is not built."]);
+    expect(dataWarnings(base, health({ data_ready: false, built_at: null, seasons: [] }), now)).toEqual(["Stat data is not built."]);
   });
 });

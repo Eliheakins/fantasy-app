@@ -1,4 +1,5 @@
 import type { components } from "@/api/schema";
+import { NEW_YORK } from "@/lib/week";
 import { formatNumber, formatPercent } from "@/viz";
 
 type Schemas = components["schemas"];
@@ -34,6 +35,16 @@ export function orderedSides(row: ScoreboardRow): [ScoreboardSide, ScoreboardSid
 
 export const isMine = (row: ScoreboardRow): boolean => row.a.is_me || row.b.is_me;
 
+export type MyMatchup = { row: ScoreboardRow; me: ScoreboardSide; them: ScoreboardSide };
+
+/** My matchup this week with my side first, or null when I have none. */
+export function myMatchup(rows: readonly ScoreboardRow[]): MyMatchup | null {
+  const row = rows.find(isMine);
+  if (!row) return null;
+  const [me, them] = orderedSides(row);
+  return { row, me, them };
+}
+
 /** A team's name, marked "(you)" for the viewed team. */
 export function sideName(side: { team_name: string; is_me: boolean }): string {
   return side.is_me ? `${side.team_name} (you)` : side.team_name;
@@ -56,6 +67,13 @@ export function sideScore(side: ScoreboardSide, status: Status): SideScore {
   return { value, unit: "proj", win };
 }
 
+/** What a screen reader hears for one side: "Lisan (you) 98.4 so far, 120.0 projected, 62% to win". */
+export function spokenScore(side: ScoreboardSide, status: Status, name: string = sideName(side)): string {
+  const s = sideScore(side, status);
+  const unit = s.unit === "final" ? " points" : s.unit === "proj" ? " projected" : ` so far, ${s.projected ?? "–"} projected`;
+  return `${name} ${s.value}${unit}${s.win ? `, ${s.win} to win` : ""}`;
+}
+
 /** Earliest timed kickoff of the week, or null. */
 export function firstKickoff(kickoffs: readonly { kickoff: string | null }[]): Date | null {
   const times = kickoffs.flatMap((k) => (k.kickoff === null ? [] : [Date.parse(k.kickoff)])).filter(Number.isFinite);
@@ -65,9 +83,7 @@ export function firstKickoff(kickoffs: readonly { kickoff: string | null }[]): D
 /** "Final", "Live", or the week's first kickoff (New York time) for a matchup still to start. */
 export function matchupStatus(status: Status, kickoff: Date | null): string {
   if (status !== "Not started" || kickoff === null) return status;
-  return kickoff
-    .toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" })
-    .replace(",", "");
+  return kickoff.toLocaleString("en-US", { timeZone: NEW_YORK, weekday: "short", hour: "numeric", minute: "2-digit" }).replace(",", "");
 }
 
 export const LIVE_NOTE = "Live points are only as fresh as the last refresh; win chances count the points already scored.";

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, matchRoutes, RouterProvider } from "react-router";
 import { EXTRA_TITLES, PAGE_TITLES, PUBLIC_TITLES } from "./nav";
 import { routes } from "./routes";
-import { errorReply, okReply, stubApi } from "@/test/fakeApi";
+import { ME, STATUS_FINE, errorReply, okReply, stubApi } from "@/test/fakeApi";
 import { renderWithProviders } from "@/test/render";
 
 vi.mock("@/pages/Ask", async () => ({ default: (await import("@/test/stubPage")).stubPage("Ask") }));
@@ -32,23 +32,16 @@ vi.mock("@/pages/LeagueOdds", async () => ({ default: (await import("@/test/stub
 vi.mock("@/pages/LeagueTables", async () => ({ default: (await import("@/test/stubPage")).stubPage("Tables") }));
 
 beforeEach(() => {
-  const status = {
-    freshness: [],
-    missing_layers: [],
-    simulation_behind_inputs: null,
-    refresh_runs: [],
-    live_refresh: { enabled: false, active: false, last_ok_at: null },
-  };
   stubApi(({ url }) =>
     url.startsWith("/api/me/")
       ? // no account (login off), so the first-visit dialog stays shut and the nav can be clicked
         errorReply("unauthorized", "Sign in", 401)
       : url === "/api/status"
-        ? okReply(status)
+        ? okReply(STATUS_FINE)
         : url === "/api/leagues"
           ? okReply([])
           : url === "/api/auth/me"
-            ? okReply({ email: "me@example.com", is_admin: false, sleeper_user_id: null })
+            ? okReply(ME.friend)
             : url === "/api/stat/health"
               ? errorReply("no_data", "No stat data", 404) // the banner then reads no stat health
               : undefined,

@@ -1,9 +1,8 @@
-import { possessive } from "@/lib/text";
 import { useState } from "react";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { RadioGroup } from "@/components/RadioGroup";
 import { useLeague, useLeagueApi } from "@/lib/league";
-import { useTeam } from "@/lib/teamContext";
+import { useWho } from "@/lib/who";
 import { Delta, formatPercent, toPoints } from "@/viz";
 import { MIN_RUNS, type Matchup, groupMatchups, isThin } from "./logic";
 import type { WhatIfRow } from "./types";
@@ -80,8 +79,7 @@ function Picker({ matchups, owner }: { matchups: readonly Matchup[]; owner: stri
 
 export function WhatIf() {
   const { leagues, league } = useLeague();
-  const { viewed } = useTeam();
-  const owner = viewed?.team_name ? possessive(viewed.team_name) : "your";
+  const owner = useWho().your;
   const current = leagues.kind === "ready" ? leagues.data.find((l) => l.league_key === league)?.current_week : null;
   const [ahead, setAhead] = useState(0);
   const week = current == null ? 0 : current + ahead;

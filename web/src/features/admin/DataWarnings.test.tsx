@@ -1,19 +1,16 @@
 import { screen, waitFor } from "@testing-library/react";
-import { errorReply, okReply, type Reply, stubApi } from "@/test/fakeApi";
+import { HEALTH, ME, STATUS_FINE, errorReply, okReply, type Reply, stubApi } from "@/test/fakeApi";
 import { DataWarnings } from "./DataWarnings";
 import { renderWithProviders } from "@/test/render";
 
 const STATUS = {
+  ...STATUS_FINE,
   freshness: [{ source: "Sleeper", age_hours: 60, updated_at: "2026-11-01T00:00:00Z" }],
   missing_layers: ["odds"],
-  simulation_behind_inputs: null,
   refresh_runs: [{ stage: "digest", finished_at: "2026-11-05T06:00:00+00:00", status: "failed", error: "boom" }],
-  live_refresh: { enabled: false, active: false, last_ok_at: null },
 };
-const FINE = { ...STATUS, freshness: [], missing_layers: [], refresh_runs: [] };
-const HEALTH = { status: "ok", data_ready: true, data_through: "2026 week 9", built_at: new Date().toISOString(), seasons: [2026] };
-const ADMIN = { email: "admin@example.com", is_admin: true, sleeper_user_id: null };
-const LOCAL = { email: "local", is_admin: true, sleeper_user_id: null };
+
+const { admin: ADMIN, local: LOCAL } = ME;
 const NONE = { count: 0, names: [] };
 
 type Replies = { status?: Reply; unmatched?: Reply; me?: object };
@@ -45,7 +42,7 @@ describe("DataWarnings", () => {
   });
 
   it("adds the players with no nflverse history, by name", async () => {
-    stub({ status: okReply(FINE), unmatched: okReply({ count: 2, names: ["Rookie A (WR, PIT)", "Rookie B (RB, NYJ)"] }) });
+    stub({ status: okReply(STATUS_FINE), unmatched: okReply({ count: 2, names: ["Rookie A (WR, PIT)", "Rookie B (RB, NYJ)"] }) });
     open();
     expect(await screen.findByText("2 active players have no nflverse history yet.")).toBeInTheDocument();
     expect(screen.getByText("Rookie A (WR, PIT), Rookie B (RB, NYJ)")).toBeInTheDocument();
@@ -53,7 +50,7 @@ describe("DataWarnings", () => {
   });
 
   it("says so when there is nothing to warn about", async () => {
-    stub({ status: okReply(FINE) });
+    stub({ status: okReply(STATUS_FINE) });
     open();
     expect(await screen.findByText("No data warnings.")).toBeInTheDocument();
     expect(screen.queryByText(/nflverse history/)).toBeNull();

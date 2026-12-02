@@ -1,6 +1,7 @@
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { sectionCaptionClass, sectionHeadingClass } from "@/components/Section";
 import { useLeagueApi } from "@/lib/league";
+import { rowRuleClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import { Explain, formatNumber } from "@/viz";
 import { type RootFor as RootForRow, rootFor } from "./logic";
@@ -25,10 +26,7 @@ export function RootFor() {
           return (
             <ol>
               {list.map((r) => (
-                <li
-                  key={r.key}
-                  className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 border-t border-panel-line first:border-t-0"
-                >
+                <li key={r.key} className={cn(rowRuleClass, "flex min-h-[44px] flex-wrap items-center justify-between gap-x-3")}>
                   <span>
                     Root for <strong>{r.root}</strong> <span className="text-muted">over {r.against}</span>
                   </span>

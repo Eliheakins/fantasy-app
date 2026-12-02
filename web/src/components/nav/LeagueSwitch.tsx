@@ -2,7 +2,7 @@ import { useLocation } from "react-router";
 import type { League } from "@/api/types";
 import { isPending } from "@/api/envelope";
 import { RadioGroup } from "@/components/RadioGroup";
-import { useLeague } from "@/lib/league";
+import { leagueName, useLeague } from "@/lib/league";
 import { useTeam } from "@/lib/teamContext";
 import { cn } from "@/lib/utils";
 import { isHome } from "@/nav";
@@ -26,7 +26,7 @@ export function useLeagueChoice(): LeagueChoice {
   const list = leagues.data;
   const row = list.find((l) => l.league_key === league);
   if (!row || league === null) return { mode: "none" };
-  const name = row.name ?? row.league_key;
+  const name = leagueName(row);
   if (list.length === 1) return { mode: "one", name };
   if (isHome(pathname)) return { mode: "both" };
   const choose = (key: string) => {
@@ -79,7 +79,7 @@ export function LeagueSwitch({ tone }: { tone: Tone }) {
       return (
         <RadioGroup
           label="League"
-          options={choice.list.map((l) => ({ key: l.league_key, label: l.name ?? l.league_key }))}
+          options={choice.list.map((l) => ({ key: l.league_key, label: leagueName(l) }))}
           value={choice.league}
           onChange={choice.choose}
           className={cn("flex min-w-0 rounded-full border", tone === "band" ? "border-chrome-accent" : "w-full border-forest")}

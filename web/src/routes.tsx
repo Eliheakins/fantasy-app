@@ -21,7 +21,7 @@ const Explore = lazy(() => import("@/pages/Explore"));
 const Home = lazy(() => import("@/pages/Home"));
 const League = lazy(() => import("@/pages/League"));
 const LeagueOdds = lazy(() => import("@/pages/LeagueOdds"));
-const LeagueTables = lazy(() => import("@/pages/LeagueTables"));
+const LeagueTablesPage = lazy(() => import("@/pages/LeagueTables"));
 const MovesOverview = lazy(() => import("@/pages/MovesOverview"));
 const MyTeam = lazy(() => import("@/pages/MyTeam"));
 const Player = lazy(() => import("@/pages/Player"));
@@ -57,7 +57,7 @@ const PAGES: Record<PagePath, ReactNode> = {
   "/moves/trades": <Trades />,
   "/league": <League />,
   "/league/odds": <LeagueOdds />,
-  "/league/tables": <LeagueTables />,
+  "/league/tables": <LeagueTablesPage />,
   "/players/find": <Explore />,
   "/players/compare": <PlayersCompare />,
 };

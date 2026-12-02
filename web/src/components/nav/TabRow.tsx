@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { useNavTo } from "@/components/layout/navLinks";
+import { useNavTo } from "@/components/nav/links";
 import { cn } from "@/lib/utils";
 import { NAV_TABS, tabOf } from "@/nav";
 import { SubTabs } from "./SubTabs";
@@ -12,7 +12,7 @@ export function TabRow() {
   const current = tabOf(pathname);
   return (
     <div className="bg-chrome-tabs">
-      <div className="mx-auto flex h-[48px] w-full max-w-page items-stretch gap-5 px-[var(--page-pad)]">
+      <div className="mx-auto flex h-[48px] w-full max-w-page items-stretch gap-5 px-(--page-pad)">
         <nav aria-label="Main" className="flex-none">
           <ul className="flex h-full gap-[24px] lg:gap-[28px]">
             {NAV_TABS.map((tab) => (
@@ -21,7 +21,7 @@ export function TabRow() {
                   to={to(tab.subs[0].path)}
                   aria-current={tab === current ? "page" : undefined}
                   className={cn(
-                    "flex items-center border-b-[3px] pt-[3px] text-[15px] whitespace-nowrap lg:text-heading",
+                    "flex items-center border-b-[3px] pt-[3px] text-heading whitespace-nowrap",
                     tab === current
                       ? "border-chrome-accent font-semibold text-white"
                       : "border-transparent text-chrome-text hover:text-white",

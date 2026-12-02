@@ -3,7 +3,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { navSearch } from "./navLinks";
+import { navSearch } from "@/components/nav/links";
 
 /** The question limit the intent endpoint accepts (see NLQPanel). */
 const MAX_QUESTION_LENGTH = 2000;
@@ -50,10 +50,7 @@ export function AskBox() {
       <div className="hidden md:max-[1199px]:block">
         <Popover>
           <PopoverTrigger asChild>
-            <Button
-              size="sm"
-              className="border border-chrome-line bg-chrome-tabs text-chrome-text hover:bg-focus hover:text-white md:min-h-8"
-            >
+            <Button variant="chrome" size="sm" className="md:min-h-8">
               Ask…
             </Button>
           </PopoverTrigger>

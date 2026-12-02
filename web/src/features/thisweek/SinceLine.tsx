@@ -5,13 +5,14 @@ import { ExplainDelta, NOISE_PERCENT } from "@/viz";
 import type { components } from "@/api/schema";
 import { type ApiState, isPending, readyOr } from "@/api/envelope";
 import { useLeagueQuery } from "@/lib/league";
+import { NEW_YORK } from "@/lib/week";
 import { type OddsRun, type Visit, asMs, newAdds, oddsSince, readVisit, writeVisit } from "./visit";
 
 type StatusChange = components["schemas"]["StatusChangeRow"];
 const MIN_GAP_MS = 30 * 60_000; // a quick reload keeps showing the same changes
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-US", {
-    timeZone: "America/New_York",
+    timeZone: NEW_YORK,
     timeZoneName: "short",
     weekday: "short",
     month: "short",

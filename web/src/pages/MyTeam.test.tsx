@@ -3,10 +3,9 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { ApiState } from "@/api/envelope";
 import { row as matchup } from "@/lib/scoreboardFixtures";
-import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data });
 let routes: Record<string, ApiState<unknown>>;
 vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "x", leagues: { kind: "loading" } }),
@@ -14,6 +13,7 @@ vi.mock("@/lib/league", () => ({
   useLeagueApi: (route: string, query?: object) => onlyRoutes(routes)(leaguePath(route, query)),
 }));
 import MyTeam from "./MyTeam";
+import { SEASON_ODDS } from "@/test/seasonOdds";
 
 const player = (id: string, o: object = {}) => ({
   slot: "RB",
@@ -55,7 +55,7 @@ beforeEach(() => {
     "win-probability?week=1": { kind: "running", startedAt: null },
     "scoreboard?week=1": ready([live]),
     actions: ready([{ kind: "Waiver", text: "Add Geno Smith, drop Germie Bernard (+4.6 points)", delta_points: 4.6 }]),
-    "season-odds": ready([{ is_me: true, p_playoffs: 0.44, p_bye: 0.063, p_title: 0.047, exp_wins: 6.5 }]),
+    "season-odds": ready(SEASON_ODDS),
     digest: ready(digest),
   };
 });
@@ -105,8 +105,8 @@ describe("My team overview", () => {
     show();
     const week = screen.getByRole("region", { name: "This week" });
     expect(within(week).getByText("Points so far, with the projected rest lighter.")).toBeInTheDocument();
-    expect(within(week).getByRole("img", { name: "Lisan: 40.0 so far, 70.0 more projected" })).toBeInTheDocument();
-    expect(within(week).getByRole("img", { name: "Seals: 60.0 so far, 60.0 more projected" })).toBeInTheDocument();
+    expect(within(week).getByRole("img", { name: "Lisan 40.0 so far, 110.0 projected, 60% to win" })).toBeInTheDocument();
+    expect(within(week).getByRole("img", { name: "Seals 60.0 so far, 120.0 projected, 40% to win" })).toBeInTheDocument();
   });
 
   test("a finished week states the result as the headline", () => {

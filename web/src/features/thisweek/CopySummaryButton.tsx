@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { phaseOf } from "@/features/effects/phase";
 import { copyText } from "@/lib/clipboard";
-import { useAllLeagues, useEachLeague } from "@/lib/league";
+import { leagueName, useAllLeagues, useEachLeague } from "@/lib/league";
+import { mine } from "@/lib/odds";
 import { summaryText, type SummaryLeague } from "./summary";
 import type { Todo } from "./todos";
-import { leagueName } from "./weekLogic";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -22,11 +22,10 @@ export function CopySummaryButton({ todos, pending }: { todos: readonly Todo[]; 
   const rows: SummaryLeague[] = list.map((l, i) => {
     const d = digests[i];
     const data = d?.kind === "ready" ? d.data : null;
-    const odds = data?.odds_change ?? [];
     return {
       name: leagueName(l),
       lastWeek: data?.last_week ?? null,
-      odds: odds.find((o) => o.is_me) ?? null,
+      odds: mine(data?.odds_change ?? []),
       phase: phaseOf(l),
       label: l.playoff_label ?? null,
       failed: d?.kind === "error",

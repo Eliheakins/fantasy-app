@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { FilterChipGroup } from "@/stat/config/queryBuilderOptions";
 import { Link } from "react-router";
 
-import type { PageUrl } from "@/components/layout/navLinks";
+import type { PageUrl } from "@/components/nav/links";
 import { Button } from "@/components/ui/button";
 import { copyShared } from "@/lib/sharedParams";
 import { getStatById } from "@/stat/config/statDictionary";

@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { leaguePath } from "@/test/fakeApi";
+import { leaguePath, ready } from "@/test/fakeApi";
 import { MemoryRouter } from "react-router";
 import type { ApiState } from "@/api/envelope";
 import { OddsByWeek } from "./OddsByWeek";
@@ -13,7 +13,6 @@ vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "a" }),
 }));
 
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data });
 const odds = [
   { roster_id: 1, team_name: "Lisan", p_playoffs: 0.68, p_bye: 0.18, p_title: 0.1, exp_wins: 7, is_me: true },
   { roster_id: 2, team_name: "Rival", p_playoffs: 0.4, p_bye: 0.1, p_title: 0.05, exp_wins: 7, is_me: false },

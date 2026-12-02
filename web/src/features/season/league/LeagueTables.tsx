@@ -1,8 +1,7 @@
-import { possessive } from "@/lib/text";
 import type { ReactNode } from "react";
 import { Section } from "@/components/Section";
 import { RadioGroup } from "@/components/RadioGroup";
-import { useTeam } from "@/lib/teamContext";
+import { useWho } from "@/lib/who";
 import type { ApiState } from "@/api/envelope";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { useLeagueApi } from "@/lib/league";
@@ -97,8 +96,7 @@ function EfficiencySection() {
 }
 
 function WhatIfSection() {
-  const { viewed } = useTeam();
-  const owner = viewed?.team_name ? possessive(viewed.team_name) : "your";
+  const owner = useWho().your;
   return (
     <Section
       title="What if"

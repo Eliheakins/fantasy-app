@@ -1,22 +1,15 @@
 import { screen, waitFor } from "@testing-library/react";
 import { NoticeChip } from "./NoticeChip";
 import { apiKey } from "@/api/useEnvelope";
-import { okReply, stubApi } from "@/test/fakeApi";
+import { HEALTH, ME, STATUS_FINE, okReply, stubApi } from "@/test/fakeApi";
 import { renderWithProviders } from "@/test/render";
 
 const STATUS = {
+  ...STATUS_FINE,
   freshness: [{ source: "Sleeper", age_hours: 60, updated_at: "2026-11-01T00:00:00Z" }],
   missing_layers: ["odds"],
-  simulation_behind_inputs: null,
-  refresh_runs: [],
-  live_refresh: { enabled: false, active: false, last_ok_at: null },
 };
-
-const HEALTH = { status: "ok", data_ready: true, data_through: "2026 week 9", built_at: new Date().toISOString(), seasons: [2026] };
-
-const ADMIN = { email: "admin@example.com", is_admin: true, sleeper_user_id: null };
-const LOCAL = { email: "local", is_admin: true, sleeper_user_id: null };
-const FRIEND = { email: "friend@example.com", is_admin: false, sleeper_user_id: null };
+const { admin: ADMIN, local: LOCAL, friend: FRIEND } = ME;
 
 /** Answers /api/stat/health with a plain body and every other route with the envelope; `me` is who is signed in. */
 function stubFetch(status: unknown, health: unknown = HEALTH, me: unknown = ADMIN) {

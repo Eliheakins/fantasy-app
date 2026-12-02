@@ -10,6 +10,7 @@ import { fetchManifest } from "@/stat/lib/api";
 import { getPlayersByIds } from "@/stat/lib/players";
 import Player from "./Player";
 import { renderWithProviders } from "@/test/render";
+import { ready } from "@/test/fakeApi";
 
 vi.mock("@/api/useEnvelope", () => ({ useEnvelopeQuery: vi.fn() }));
 vi.mock("@/stat/engine/statQuery", () => ({ runStatQuery: vi.fn() }));
@@ -32,7 +33,6 @@ const gameLog = {
     { player_id: "00-1", season: 2026, week: 2, m_rec_tgt: 6, m_rec_receptions: 5, m_rec_yards: 64, m_rec_tds: 0 },
   ],
 };
-const ready = <T,>(data: T): ApiState<T> => ({ kind: "ready", data }) as ApiState<T>;
 const failed = { kind: "error", error: { message: "boom", code: null }, retry: () => {} } as ApiState<never>;
 
 const profile = {

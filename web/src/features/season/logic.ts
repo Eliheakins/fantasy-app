@@ -2,7 +2,7 @@ import { type Matchup, groupMatchups, isThin } from "@/features/season/league/lo
 import { runWeeks, weeklyHistory } from "@/features/season/outlook/logic";
 import type { OddsHistoryRow } from "@/lib/outlookTypes";
 import type { WhatIfRow } from "@/features/season/league/types";
-import { formatPercent } from "@/viz";
+import { oddsPercent } from "@/lib/odds";
 import type { SeasonEventRow, WinNeedRow } from "./types";
 
 /** The odds we call "in good shape" for the headline sentence. */
@@ -24,8 +24,8 @@ export function needSentence(rows: readonly WinNeedRow[]): string | null {
   const last = known[known.length - 1];
   if (!last) return null;
   const good = known.find((r) => r.p_playoffs >= GOOD_ODDS);
-  if (good) return `Win ${good.wins} of your next ${good.n_games} and you are at ${formatPercent(good.p_playoffs)} to make the playoffs.`;
-  return `Even winning ${last.wins} of your next ${last.n_games} leaves you at ${formatPercent(last.p_playoffs)} to make the playoffs.`;
+  if (good) return `Win ${good.wins} of your next ${good.n_games} and you are at ${oddsPercent(good.p_playoffs)} to make the playoffs.`;
+  return `Even winning ${last.wins} of your next ${last.n_games} leaves you at ${oddsPercent(last.p_playoffs)} to make the playoffs.`;
 }
 
 export type RootFor = { key: string; root: string; against: string; gain: number; swing: number; runs: number };

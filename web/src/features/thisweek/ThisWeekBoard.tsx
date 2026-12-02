@@ -1,3 +1,5 @@
+import { alertLineClass } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { Section } from "@/components/Section";
 import { CopySummaryButton } from "./CopySummaryButton";
 import { TodoList } from "./TodoList";
@@ -25,7 +27,7 @@ export function ThisWeekBoard() {
           <TodoList todos={todos} />
         )}
         {failed.length > 0 && (
-          <p role="alert" className="mt-3 text-caption text-warning">
+          <p role="alert" className={cn(alertLineClass, "mt-3")}>
             Some to-dos did not load for: {failed.join(", ")}.
           </p>
         )}

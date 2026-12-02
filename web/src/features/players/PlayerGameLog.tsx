@@ -1,5 +1,6 @@
 import { Link } from "react-router";
-import type { PageUrl } from "@/components/layout/navLinks";
+import { ScrollRegion } from "@/components/ScrollRegion";
+import type { PageUrl } from "@/components/nav/links";
 import { Callout } from "@/components/Callout";
 import { useEnvelopeQuery } from "@/api/useEnvelope";
 import { useTeam } from "@/lib/teamContext";
@@ -10,8 +11,7 @@ import { formatQueryValue } from "@/stat/lib/formatQueryValue";
 import { formatNumber } from "@/viz";
 import { useGameLog } from "./useGameLog";
 import { useProfile } from "./useProfile";
-import { linkButtonClass, tableHeadRowClass } from "@/components/ui/styles";
-import { cn } from "@/lib/utils";
+import { playerLinkClass, tableHeadRowClass } from "@/components/ui/styles";
 
 type Props = { gsisId: string; position: string; season: number; here: PageUrl };
 
@@ -57,7 +57,7 @@ export function PlayerGameLog({ gsisId, position, season, here: { search } }: Pr
           <p className="text-body text-muted">No games this season.</p>
         )
       ) : (
-        <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Game log">
+        <ScrollRegion label="Game log">
           <table className="w-full border-collapse text-body">
             <thead>
               <tr className={tableHeadRowClass}>
@@ -107,10 +107,10 @@ export function PlayerGameLog({ gsisId, position, season, here: { search } }: Pr
               )}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
       {href && (
-        <Link to={href} className={cn(linkButtonClass, "decoration-line underline-offset-4 hover:decoration-ink")}>
+        <Link to={href} className={playerLinkClass}>
           Open in Find players
         </Link>
       )}

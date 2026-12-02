@@ -1,5 +1,5 @@
 import { type ReactNode, useId, useState } from "react";
-import { linkButtonClass } from "@/components/ui/styles";
+import { accentLinkClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
 /** A section heading and its one-line caption, for a block that sits inside another panel and so cannot be a Section. */
@@ -45,7 +45,7 @@ export function Section({ title, caption, howCalculated, action, children, level
             aria-expanded={open}
             aria-controls={open ? `${id}-method` : undefined}
             onClick={() => setOpen((o) => !o)}
-            className={cn(linkButtonClass, "-my-3 shrink-0 text-note leading-(--lh-body) text-focus underline-offset-2 hover:text-forest")}
+            className={cn(accentLinkClass, "-my-3 shrink-0")}
           >
             How this is calculated
           </button>

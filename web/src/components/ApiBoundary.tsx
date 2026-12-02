@@ -1,6 +1,9 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { type ApiState, elapsedSeconds } from "@/api/envelope";
 import { Button } from "@/components/ui/button";
+import { alertLineClass } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
+import { capitalize } from "@/lib/who";
 
 /** Plain muted line, for states that have no extra chrome. */
 function Message({ children, role }: { children: ReactNode; role?: "status" | "alert" }) {
@@ -69,5 +72,45 @@ export function ApiBoundary<T>({ state, children }: ApiBoundaryProps<T>) {
       return <ErrorState message={state.error.message} onRetry={state.retry} />;
     case "ready":
       return <>{children(state.data)}</>;
+  }
+}
+
+type StateLineProps<T> = {
+  state: ApiState<T>;
+  /** What is loading, with its article: "the score", "your roster". */
+  what: string;
+  className?: string;
+  /** The ready data; leave it out where the block renders its data elsewhere and only needs the other lines. */
+  children?: (data: T) => ReactNode;
+};
+
+const LINE = "text-caption text-muted";
+
+/** `ApiBoundary` as one small line, for a block that should not jump or show a skeleton (a score corner, a row of
+ * chips): "Loading the score…", "Still working on the score.", the no-data message, or "The score did not load: …". */
+export function StateLine<T>({ state, what, className, children }: StateLineProps<T>) {
+  switch (state.kind) {
+    case "loading":
+      return (
+        <p role="status" className={cn(LINE, className)}>
+          Loading {what}…
+        </p>
+      );
+    case "running":
+      return (
+        <p role="status" className={cn(LINE, className)}>
+          Still working on {what}.
+        </p>
+      );
+    case "no_data":
+      return <p className={cn(LINE, className)}>{state.message}</p>;
+    case "error":
+      return (
+        <p role="alert" className={cn(alertLineClass, className)}>
+          {capitalize(what)} did not load: {state.error.message}
+        </p>
+      );
+    case "ready":
+      return <>{children?.(state.data)}</>;
   }
 }

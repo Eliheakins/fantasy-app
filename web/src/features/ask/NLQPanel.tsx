@@ -1,5 +1,5 @@
 import { PlayerLink } from "@/components/PlayerLink";
-import type { PageUrl } from "@/components/layout/navLinks";
+import type { PageUrl } from "@/components/nav/links";
 import { type KeyboardEvent, useMemo } from "react";
 import { Link } from "react-router";
 

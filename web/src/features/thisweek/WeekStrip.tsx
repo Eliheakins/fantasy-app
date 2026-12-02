@@ -1,5 +1,7 @@
+import { ScrollRegion } from "@/components/ScrollRegion";
+import { alertLineClass } from "@/components/ui/styles";
 import type { ApiState } from "@/api/envelope";
-import { ApiBoundary } from "@/components/ApiBoundary";
+import { StateLine } from "@/components/ApiBoundary";
 import { Section } from "@/components/Section";
 import { cn } from "@/lib/utils";
 import { type StripDay, type WeekCalendar, buildStrip, stripNotes, unplacedWaivers } from "./weekLogic";
@@ -33,16 +35,16 @@ function Days({ calendar, now }: { calendar: WeekCalendar; now: Date }) {
   const unplaced = unplacedWaivers(calendar);
   return (
     <>
-      <div tabIndex={0} role="region" aria-label="Days of the week" className="-mr-[var(--page-pad)] relative overflow-x-auto md:mr-0">
+      <ScrollRegion label="Days of the week" bleed>
         <ol className="grid grid-cols-[repeat(7,104px)] md:grid-cols-7">
           {buildStrip(now, calendar).map((d) => (
             <Day key={d.day} d={d} />
           ))}
         </ol>
-      </div>
+      </ScrollRegion>
       {unplaced.length > 0 && <p className="measure mt-2 text-caption text-muted">Not available: {unplaced.join("; ")}.</p>}
       {stripNotes(now, calendar).map((n) => (
-        <p key={n} role="status" className="measure mt-2 text-caption text-warning">
+        <p key={n} role="status" className={cn(alertLineClass, "measure mt-2")}>
           {n}
         </p>
       ))}
@@ -57,13 +59,9 @@ type Props = { state: ApiState<WeekCalendar>; now: Date };
 export function WeekStrip({ state, now }: Props) {
   return (
     <Section title="The week" howCalculated={METHOD}>
-      {state.kind === "error" ? (
-        <p role="alert" className="text-caption text-warning">
-          The week calendar did not load, so deadlines are not shown: {state.error.message}
-        </p>
-      ) : (
-        <ApiBoundary state={state}>{(calendar) => <Days calendar={calendar} now={now} />}</ApiBoundary>
-      )}
+      <StateLine state={state} what="the week calendar">
+        {(calendar) => <Days calendar={calendar} now={now} />}
+      </StateLine>
     </Section>
   );
 }

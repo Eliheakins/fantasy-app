@@ -1,3 +1,5 @@
+import { ScrollRegion } from "@/components/ScrollRegion";
+import { sectionHeadingClass } from "@/components/Section";
 import { PlayerLink } from "@/components/PlayerLink";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router";
@@ -100,7 +102,7 @@ export function ExploreResultsCanvas({ result, error, details, running, pinnedPl
     <section aria-labelledby="explore-results-heading" className="min-h-[160px] space-y-3 overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 id="explore-results-heading" className="text-section font-semibold">
+          <h2 id="explore-results-heading" className={sectionHeadingClass}>
             {rowCount > 0
               ? `${rowCount} ${forTeams ? (rowCount === 1 ? "team" : "teams") : rowCount === 1 ? "player" : "players"}`
               : "Results"}
@@ -154,7 +156,7 @@ export function ExploreResultsCanvas({ result, error, details, running, pinnedPl
               <StatScatterChart points={scatterPoints} xLabel={axisLabel(xId)} yLabel={axisLabel(yId)} />
             </div>
           ) : (
-            <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Results table">
+            <ScrollRegion label="Results table">
               <table className="w-full border-collapse text-left text-body">
                 <thead>
                   <tr className="border-b-[1.5px] border-forest">
@@ -225,7 +227,7 @@ export function ExploreResultsCanvas({ result, error, details, running, pinnedPl
                   })}
                 </tbody>
               </table>
-            </div>
+            </ScrollRegion>
           )
         ) : result && result.rows.length === 0 && !running ? (
           <p className="text-muted">Query returned no rows for this combination of filters.</p>

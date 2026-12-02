@@ -10,6 +10,7 @@ import { FoundTradesTable, oddsChange } from "./FindTrades";
 import type { StoredIdea } from "./types";
 import { useKeptState } from "./useKeptState";
 import { useTradeScope } from "./useTradeScope";
+import { count } from "@/lib/text";
 
 const CAPTION =
   "Find new trades looks for one or two players each way that fill a position where each team is thin. A run takes up to a minute and the result is kept if you leave this page.";
@@ -68,7 +69,7 @@ function StoredIdeasTable({ state }: { state: ApiState<StoredIdea[]> }) {
 function searchStatus(requested: boolean, running: boolean, state: ApiState<readonly unknown[]> | null): string {
   if (!requested || state === null) return "";
   if (running) return "Searching for trades.";
-  if (state.kind === "ready") return `Search done: ${state.data.length} ${state.data.length === 1 ? "trade" : "trades"} found.`;
+  if (state.kind === "ready") return `Search done: ${count(state.data.length, "trade", "trades")} found.`;
   if (state.kind === "error") return "The search failed.";
   if (state.kind === "no_data") return "The search has nothing to show.";
   return "";

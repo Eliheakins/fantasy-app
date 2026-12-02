@@ -1,5 +1,5 @@
 import { type RenderResult, render as rtlRender, screen } from "@testing-library/react";
-import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import userEvent from "@testing-library/user-event";
@@ -24,7 +24,6 @@ vi.mock("@/lib/league", () => ({
   usePlayoffTeams: () => 6,
 }));
 
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data });
 const odds = [
   { roster_id: 1, team_name: "Lisan", p_playoffs: 0.71, p_bye: 0.2, p_title: 0.14, exp_wins: 8.46, is_me: true },
   { roster_id: 2, team_name: "Rival", p_playoffs: 0.4, p_bye: 0.1, p_title: 0.05, exp_wins: 7, is_me: false },

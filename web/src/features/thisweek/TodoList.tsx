@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import { EffectText } from "@/features/effects/EffectText";
 import { ExternalLink } from "@/components/ExternalLink";
-import { chipClass, warnChipClass } from "@/components/ui/styles";
+import { chipClass, rowRuleClass, warnChipClass } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { FILL_IN_LABEL, NO_FILL_IN, type Todo } from "./todos";
 import { dayLabel } from "./weekLogic";
 
@@ -25,7 +26,12 @@ function FillIns({ fillIns }: { fillIns: readonly string[] }) {
 function TodoRow({ todo: t, n }: { todo: Todo; n: number }) {
   const due = deadlineText(t);
   return (
-    <li className="grid grid-cols-[20px_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-1 border-t border-track py-3.5 first:border-t-0 first:pt-1 md:grid-cols-[24px_minmax(0,1fr)_auto_auto] md:gap-x-4">
+    <li
+      className={cn(
+        rowRuleClass,
+        "grid grid-cols-[20px_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-1 py-3.5 first:pt-1 md:grid-cols-[24px_minmax(0,1fr)_auto_auto] md:gap-x-4",
+      )}
+    >
       <span aria-hidden className="text-caption text-muted tabular-nums">
         {n}
       </span>

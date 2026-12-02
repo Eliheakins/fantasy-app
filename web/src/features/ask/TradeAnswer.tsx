@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { Callout } from "@/components/Callout";
-import { navSearch, type PageUrl } from "@/components/layout/navLinks";
+import { navSearch, type PageUrl } from "@/components/nav/links";
 import { FailureNotice } from "@/features/moves/trade/FailureNotice";
 import { tradeKey } from "@/features/moves/trade/logic";
 import { TradeResult } from "@/features/moves/trade/TradeResult";

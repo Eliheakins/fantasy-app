@@ -24,6 +24,9 @@
   --lh-note: 18px;
   --fs-caption: 12px;
   --lh-caption: 16px;
+  /* a key number in a StatStrip */
+  --fs-stat: 30px;
+  --lh-stat: 36px;
   --th-transform: none;
   --th-tracking: 0;
   --th-size: var(--fs-caption);
@@ -78,6 +81,8 @@
     --lh-h1: 36px;
     --fs-section: 18px;
     --lh-section: 26px;
+    --fs-stat: 26px;
+    --lh-stat: 32px;
     --chrome-h: 52px; /* the phone bar */
   }
 }
@@ -133,6 +138,8 @@
   --text-note--line-height: var(--lh-note);
   --text-caption: var(--fs-caption);
   --text-caption--line-height: var(--lh-caption);
+  --text-stat: var(--fs-stat);
+  --text-stat--line-height: var(--lh-stat);
   --font-sans: var(--font-body);
   /* Newsreader, as `font-serif` (key numbers) */
   --font-serif: var(--font-display);

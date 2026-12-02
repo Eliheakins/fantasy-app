@@ -3,8 +3,11 @@ import { Confidence, Explain, formatPercent } from "@/viz";
 import { slotShareWhy } from "./explain";
 import { type SlotCall, REASON_OF, callText, scratchFallbacks, splitCalls, winnerShare } from "./calls";
 import { type LineupRow, type ObjectiveKey, slotLabel } from "./logic";
+import { rowRuleClass } from "@/components/ui/styles";
+import { count } from "@/lib/text";
+import { cn } from "@/lib/utils";
 
-const LIST_ITEM = "flex min-h-[44px] flex-wrap items-center gap-x-3 border-b border-track py-2 last:border-b-0";
+const LIST_ITEM = cn(rowRuleClass, "flex min-h-[44px] flex-wrap items-center gap-x-3 py-2");
 
 /** The slots that are genuinely close, then the clear ones in one muted list, then what to do if a starter is scratched. */
 export function CloseCalls({
@@ -45,9 +48,7 @@ export function CloseCalls({
       )}
       {clear.length > 0 && (
         <div className="mt-2 text-caption text-muted">
-          <p>
-            {clear.length} {clear.length === 1 ? "slot is" : "slots are"} clear
-          </p>
+          <p>{count(clear.length, "slot is", "slots are")} clear</p>
           <ul>
             {clear.map((c) => (
               <li key={`${c.slot}|${c.starter}`}>{callText(c, names)}</li>

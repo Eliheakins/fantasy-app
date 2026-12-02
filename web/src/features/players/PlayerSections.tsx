@@ -3,7 +3,7 @@ import type { components } from "@/api/schema";
 import { useEnvelopeQuery } from "@/api/useEnvelope";
 import { Link } from "react-router";
 import { ApiBoundary } from "@/components/ApiBoundary";
-import { navSearch, type PageUrl } from "@/components/layout/navLinks";
+import { navSearch, type PageUrl } from "@/components/nav/links";
 import { Section } from "@/components/Section";
 import { useLeagueOwners } from "@/features/explore/useLeagueOwners";
 import { useTeam } from "@/lib/teamContext";

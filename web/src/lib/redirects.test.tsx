@@ -1,11 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { LegacyView, redirectRoutes } from "./redirects";
-
-function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
-}
+import { Where } from "@/test/stubPage";
 
 function landing(entry: string): URL {
   const router = createMemoryRouter([...redirectRoutes, { path: "*", element: <Where /> }], { initialEntries: [entry] });

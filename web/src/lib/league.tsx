@@ -24,6 +24,12 @@ function store(key: string): void {
   }
 }
 
+/** A league's display name: its trimmed name, or its key when the name is blank. */
+export const leagueName = (l: { league_key: string; name?: string | null }): string => l.name?.trim() || l.league_key;
+
+/** What a both-leagues view says before any league is added. */
+export const NO_LEAGUES_TEXT = "No leagues yet. Add one under My leagues.";
+
 /** Sleeper pads some league names with a trailing space; trim for display. */
 export function trimLeagueNames(state: ApiState<League[]>): ApiState<League[]> {
   if (state.kind !== "ready") return state;

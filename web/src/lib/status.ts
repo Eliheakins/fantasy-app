@@ -18,8 +18,8 @@ function shortError(error: string | null): string {
   return line.length > MAX_ERROR_CHARS ? `${line.slice(0, MAX_ERROR_CHARS)}...` : line;
 }
 
-/** Banner lines, in words any signed-in user can read; the banner itself says how to refresh to those who can. */
-export function bannerMessages(status: Status | null, statHealth: StatHealth | null = null, now = new Date()): string[] {
+/** The data warnings, in words any signed-in user can read; the Admin page says how to refresh to those who can. */
+export function dataWarnings(status: Status | null, statHealth: StatHealth | null = null, now = new Date()): string[] {
   const rows = [...(status?.freshness ?? [])];
   const built = statHealth?.built_at ? Date.parse(statHealth.built_at) : Number.NaN;
   if (Number.isFinite(built)) {

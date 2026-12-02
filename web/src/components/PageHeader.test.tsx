@@ -13,6 +13,15 @@ describe("PageHeader", () => {
   });
 });
 
+describe("PageHeader ruled", () => {
+  it("is a page part only when ruled, so the first section under it gets the rule", () => {
+    const { container, rerender } = render(<PageHeader title="Admin" />);
+    expect(container.querySelector(".page-part")).toBeNull();
+    rerender(<PageHeader title="Admin" ruled />);
+    expect(container.firstElementChild).toHaveClass("page-part", "mb-8");
+  });
+});
+
 describe("PageHeader eyebrow and answer", () => {
   it("shows the eyebrow above the h1 and the answer sentence below it", () => {
     render(

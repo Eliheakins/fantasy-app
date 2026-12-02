@@ -1,16 +1,16 @@
 import type { components } from "@/api/schema";
 import type { Stat } from "@/components/StatStrip";
 import { ordinal } from "@/features/season/league/logic";
+import { POSITION_ORDER } from "@/lib/positions";
 
 export type StrengthRow = components["schemas"]["StrengthRow"];
 
-const POSITION_ORDER = ["QB", "RB", "WR", "TE"];
 const orderOf = (position: string): number => {
   const i = POSITION_ORDER.indexOf(position);
   return i === -1 ? POSITION_ORDER.length : i;
 };
 
-/** QB, RB, WR, TE first, then the rest as given; returns a new array. */
+/** In the usual position order (QB, RB, WR, TE, K, DEF), then the rest as given; returns a new array. */
 export const sortByPosition = (rows: readonly StrengthRow[]): StrengthRow[] =>
   [...rows].sort((a, b) => orderOf(a.position) - orderOf(b.position));
 

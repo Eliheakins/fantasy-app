@@ -10,7 +10,7 @@ import { AskBox } from "./AskBox";
 export function TopBar() {
   const { pathname } = useLocation();
   return (
-    <div className="mx-auto flex h-[40px] w-full max-w-page items-center gap-3 px-[var(--page-pad)]">
+    <div className="mx-auto flex h-[40px] w-full max-w-page items-center gap-3 px-(--page-pad)">
       <LeagueSwitch tone="band" />
       {!isHome(pathname) && <TeamSelect tone="band" />}
       <div className="ml-auto flex items-center gap-3">

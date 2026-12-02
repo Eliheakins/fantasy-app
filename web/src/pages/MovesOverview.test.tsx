@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import type { ApiState } from "@/api/envelope";
-import { leaguePath, onlyRoutes } from "@/test/fakeApi";
+import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 import MovesOverview from "./MovesOverview";
 
@@ -49,7 +49,6 @@ vi.mock("@/lib/league", () => ({
   useLeagueApi: (route: string, query?: object) => onlyRoutes({ waivers, digest })(leaguePath(route, query)),
 }));
 
-const ready = (data: unknown): ApiState<unknown> => ({ kind: "ready", data }) as ApiState<unknown>;
 const failed = { kind: "error", error: { code: "x", message: "boom" } } as ApiState<unknown>;
 const digestWith = (trades: unknown[], odds_change: unknown[] = []) =>
   ready({ waivers: [], trades, odds_change, ideas: { is_mine: true } });

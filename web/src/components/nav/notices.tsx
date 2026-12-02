@@ -5,7 +5,8 @@ import { api } from "@/api/client";
 import { type ApiState, readyOr } from "@/api/envelope";
 import type { StatHealth, Status } from "@/api/types";
 import { apiKey, useEnvelopeQuery } from "@/api/useEnvelope";
-import { bannerMessages } from "@/lib/status";
+import { dataWarnings } from "@/lib/status";
+import { count } from "@/lib/text";
 
 const STAT_HEALTH_REFETCH_MS = 5 * 60_000;
 /** Where the warnings are listed: the Admin page's "Data warnings" section. */
@@ -32,7 +33,7 @@ function useStatHealth(enabled: boolean): StatHealth | null {
 export function useNotices(enabled = true): { status: ApiState<Status>; messages: string[] } {
   const status = useEnvelopeQuery("/api/status", enabled ? {} : null);
   const statHealth = useStatHealth(enabled);
-  return { status, messages: bannerMessages(readyOr(status), statHealth) };
+  return { status, messages: dataWarnings(readyOr(status), statHealth) };
 }
 
 /** Who can act on a data warning: the server's admin, and the laptop run (its one person, `LOCAL_EMAIL`). */
@@ -46,7 +47,7 @@ export function useHeaderWarnings(): number {
   return useNotices(useCanAct()).messages.length;
 }
 
-export const warningLabel = (count: number): string => `${count} ${count === 1 ? "warning" : "warnings"}`;
+export const warningLabel = (n: number): string => count(n, "warning", "warnings");
 
 /** "2 warnings", linking to the list on the Admin page. */
 export function WarningsLink({ count, className, onClick }: { count: number; className?: string; onClick?: () => void }) {
@@ -54,36 +55,5 @@ export function WarningsLink({ count, className, onClick }: { count: number; cla
     <Link to={WARNINGS_PATH} className={className} onClick={onClick}>
       {warningLabel(count)}
     </Link>
-  );
-}
-
-/** How to fix stale data, for whoever can: the command on a laptop run, the Refresh section below for the server's admin. */
-function RefreshHint() {
-  const session = useSession();
-  if (session.kind !== "signedIn") return null;
-  if (session.me.email === LOCAL_EMAIL) {
-    return (
-      <p className="mt-2">
-        Run <code>make refresh</code>.
-      </p>
-    );
-  }
-  if (!session.me.is_admin) return null;
-  return <p className="mt-2">Use Refresh now, below.</p>;
-}
-
-/** Each warning on its own line, then how to refresh for whoever can. */
-export function NoticeDetails({ messages }: { messages: readonly string[] }) {
-  return (
-    <>
-      <ul className="list-disc space-y-1 pl-5">
-        {messages.map((m) => (
-          <li key={m} className="break-words">
-            {m}
-          </li>
-        ))}
-      </ul>
-      <RefreshHint />
-    </>
   );
 }

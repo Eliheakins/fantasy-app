@@ -1,7 +1,8 @@
 import { sideName } from "@/lib/scoreboard";
 import { PlayerLink } from "@/components/PlayerLink";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
-import { Delta, ExplainDelta, NOISE_PERCENT, NOISE_POINTS, NOISE_WINS, formatNumber, formatPercent, toPoints } from "@/viz";
+import { mine, oddsPercent } from "@/lib/odds";
+import { Delta, ExplainDelta, NOISE_PERCENT, NOISE_POINTS, NOISE_WINS, formatNumber, toPoints } from "@/viz";
 import { StatStrip } from "@/components/StatStrip";
 import { barSpan, lastWeekStat, maxAbsDiff, oddsComparison } from "./logic";
 import type { DigestData, OddsChangeRow, ProjectionMissRow } from "@/lib/digestTypes";
@@ -29,15 +30,15 @@ export function PlayoffSince({ row }: { row: OddsChangeRow }) {
 /** Last week in key numbers: the result, my playoff odds and their change, the bench points left and the luck. */
 export function LastWeekStrip({ data }: { data: DigestData }) {
   const row = data.last_week;
-  const mine = data.odds_change.find((r) => r.is_me) ?? null;
+  const odds = mine(data.odds_change);
   return (
     <StatStrip
       items={[
         lastWeekStat(row, data.ideas.current_week),
         {
           label: "Playoff odds",
-          value: mine ? formatPercent(mine.p_playoffs) : NO_VALUE,
-          sub: mine ? <PlayoffSince row={mine} /> : "No simulation run yet",
+          value: odds ? oddsPercent(odds.p_playoffs) : NO_VALUE,
+          sub: odds ? <PlayoffSince row={odds} /> : "No simulation run yet",
         },
         {
           label: "Bench points left",
@@ -113,9 +114,9 @@ function Change({ fraction }: { fraction: number | null }) {
 
 const ODDS_COLUMNS: Column<OddsChangeRow>[] = [
   { label: "Team", role: "primary", render: (r) => sideName(r) },
-  { label: "Playoff odds", numeric: true, render: (r) => formatPercent(r.p_playoffs) },
+  { label: "Playoff odds", numeric: true, render: (r) => oddsPercent(r.p_playoffs) },
   { label: "Playoff change (% pts)", numeric: true, render: (r) => <Change fraction={r.d_playoffs} /> },
-  { label: "Title odds", numeric: true, render: (r) => formatPercent(r.p_title) },
+  { label: "Title odds", numeric: true, render: (r) => oddsPercent(r.p_title) },
   { label: "Title change (% pts)", numeric: true, render: (r) => <Change fraction={r.d_title} /> },
 ];
 

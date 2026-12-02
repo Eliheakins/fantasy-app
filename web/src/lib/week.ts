@@ -2,6 +2,9 @@ import { useCallback } from "react";
 import { useSearchParams } from "react-router";
 import { useLeague } from "@/lib/league";
 
+/** The NFL schedule's time zone: every kickoff, deadline and day is shown in New York time. */
+export const NEW_YORK = "America/New_York";
+
 export const FIRST_WEEK = 1;
 export const LAST_WEEK = 18;
 

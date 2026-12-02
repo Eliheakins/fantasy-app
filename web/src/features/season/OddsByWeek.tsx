@@ -1,8 +1,11 @@
+import { alertLineClass } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import type { ApiState } from "@/api/envelope";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { Section } from "@/components/Section";
 import type { OddsHistoryRow, SeasonOddsRow } from "@/lib/outlookTypes";
 import { useLeagueApi } from "@/lib/league";
+import { NO_ODDS_ROW, mine } from "@/lib/odds";
 import { oddsByWeek } from "./logic";
 import { OddsByWeekChart } from "./OddsByWeekChart";
 import type { SeasonEventRow } from "./types";
@@ -10,18 +13,17 @@ import type { SeasonEventRow } from "./types";
 const METHOD =
   "Each column is the chance to make the playoffs from the last simulation run of that week. Written under a week: your trades, injuries to your starters (Sleeper's Out, IR or Doubtful, from the daily snapshots) and weeks far above your average. Not written: waiver moves, and anything before the first saved run. Every team's current odds are in the Season odds table.";
 const WAITING = "Your odds by week appear after the first saved simulation run.";
-const NO_ROW_FOR_ME = "The saved odds have no row for your team, so there is nothing to chart.";
 
 function Body({ odds, history, events }: { odds: SeasonOddsRow[]; history: OddsHistoryRow[]; events: ApiState<SeasonEventRow[]> }) {
-  const mine = odds.find((o) => o.is_me)?.roster_id;
-  if (mine === undefined) return <p className="measure text-caption text-muted">{NO_ROW_FOR_ME}</p>;
-  const weeks = oddsByWeek(history, mine, events.kind === "ready" ? events.data : []);
+  const myRosterId = mine(odds)?.roster_id;
+  if (myRosterId === undefined) return <p className="measure text-caption text-muted">{NO_ODDS_ROW}</p>;
+  const weeks = oddsByWeek(history, myRosterId, events.kind === "ready" ? events.data : []);
   if (weeks.length === 0) return <p className="measure text-caption text-muted">{WAITING}</p>;
   return (
     <>
       <OddsByWeekChart weeks={weeks} />
       {events.kind === "error" && (
-        <p role="alert" className="mt-2 text-caption text-warning">
+        <p role="alert" className={cn(alertLineClass, "mt-2")}>
           Your season events are unavailable: {events.error.message}
         </p>
       )}

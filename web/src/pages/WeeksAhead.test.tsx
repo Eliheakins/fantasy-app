@@ -33,8 +33,7 @@ describe("Weeks ahead page", () => {
     gridState = { kind: "ready", data: { weeks: [3], playoff_weeks: [], rows: [] } };
     const { container } = show();
     expect(new Set(requested)).toEqual(new Set(["lineup-grid"]));
-    expect(screen.getByRole("heading", { level: 1, name: "Weeks ahead" }).className).toBe("sr-only");
-    expectPageShape(container, ["Weeks ahead"]);
+    expectPageShape(container, ["Weeks ahead"], { hiddenH1: "Weeks ahead" });
     expect(screen.getByRole("table", { name: /weeks ahead/i })).toBeInTheDocument();
   });
 

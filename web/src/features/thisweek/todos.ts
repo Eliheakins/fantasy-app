@@ -1,13 +1,13 @@
 import type { components } from "@/api/schema";
-import { actionGain, actionSentence, worthActing } from "@/features/thisweek/leagues/logic";
-import type { ActionRow } from "@/features/thisweek/leagues/logic";
+import { actionGain, actionSentence, worthActing } from "@/features/lineup/actions";
+import type { ActionRow } from "@/lib/digestTypes";
 import { compareEffect, type Effect, effectOf, MIN_PLAYOFF_GAIN } from "@/features/effects/effect";
 import { type EffectWhy, lineupWhy, tradeWhy, waiverWhy } from "@/features/effects/explain";
 import { type Phase, isDone } from "@/features/effects/phase";
 import type { DeadlineWeekState } from "@/lib/deadline";
 import { sleeperLeagueUrl } from "@/lib/sleeper";
 import type { PagePath } from "@/nav";
-import { leagueName } from "./weekLogic";
+import { leagueName } from "@/lib/league";
 
 type MoveIdea = components["schemas"]["MoveIdeaRow"];
 

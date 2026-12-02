@@ -8,6 +8,7 @@ import { Section } from "@/components/Section";
 import { formatNumber } from "@/viz";
 import { filterStash, STASH_ANCHOR, STASH_CAPTION, type StashData, type StashFilter, type StashRow, stashOptions } from "./logic";
 import { compactLinkClass } from "@/components/ui/styles";
+import { count } from "@/lib/text";
 
 const COLUMNS: Column<StashRow>[] = [
   {
@@ -29,7 +30,7 @@ export function OpenIrCallout({ data }: { data: StashData }) {
   return (
     <aside aria-label="Open IR slot" className="mb-4">
       <Callout variant="info">
-        You have {slots} open IR {slots === 1 ? "slot" : "slots"}.{" "}
+        You have {count(slots, "open IR slot", "open IR slots")}.{" "}
         <a href={`#${STASH_ANCHOR}`} className={compactLinkClass}>
           See injured players to stash
         </a>

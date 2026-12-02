@@ -1,14 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useLocation } from "react-router";
 import { TopBar } from "./TopBar";
-import { okReply, stubApi } from "@/test/fakeApi";
+import { HEALTH, ME, STATUS_FINE, okReply, stubApi } from "@/test/fakeApi";
 import { renderWithProviders } from "@/test/render";
-
-function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
-}
+import { Where } from "@/test/stubPage";
 
 const LEAGUES = [
   { league_key: "a", name: "Colgate" },
@@ -20,24 +15,17 @@ const TEAMS = [
 ];
 
 beforeEach(() => {
-  const status = {
-    freshness: [],
-    missing_layers: [],
-    simulation_behind_inputs: null,
-    refresh_runs: [],
-    live_refresh: { enabled: false, active: false, last_ok_at: null },
-  };
   stubApi(({ url }) =>
     url === "/api/status"
-      ? okReply(status)
+      ? okReply(STATUS_FINE)
       : url === "/api/leagues"
         ? okReply(LEAGUES)
         : url === "/api/leagues/a/teams"
           ? okReply(TEAMS)
           : url === "/api/stat/health"
-            ? Response.json({ status: "ok", data_ready: true, data_through: null, built_at: null, seasons: [] })
+            ? Response.json(HEALTH)
             : url === "/api/auth/me" // the warnings chip asks who is signed in
-              ? okReply({ email: "friend@example.com", is_admin: false, sleeper_user_id: null })
+              ? okReply(ME.friend)
               : undefined,
   );
   window.localStorage.clear();

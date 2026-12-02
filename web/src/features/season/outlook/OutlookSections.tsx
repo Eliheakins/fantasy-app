@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { type ApiState, readyOr } from "@/api/envelope";
-import { ApiBoundary, NoData } from "@/components/ApiBoundary";
+import { ApiBoundary, NoData, StateLine } from "@/components/ApiBoundary";
 import { Section } from "@/components/Section";
 import { useLeagueApi, usePlayoffTeams } from "@/lib/league";
+import { mine } from "@/lib/odds";
 import { capitalize, useWho } from "@/lib/who";
 import { BracketSection } from "./BracketSection";
 import { seedCaption } from "./logic";
@@ -11,14 +12,8 @@ import { ScheduleTable } from "./ScheduleTable";
 import { SeedChart } from "./SeedChart";
 
 /** Optional blocks (seeds, bracket) show only when they have rows; an error says so. */
-function Optional<T>({ state, children }: { state: ApiState<T[]>; children: (rows: T[]) => ReactNode }) {
-  if (state.kind === "error") {
-    return (
-      <p role="alert" className="page-part text-caption text-warning">
-        Could not load this section: {state.error.message}
-      </p>
-    );
-  }
+function Optional<T>({ state, what, children }: { state: ApiState<T[]>; what: string; children: (rows: T[]) => ReactNode }) {
+  if (state.kind === "error") return <StateLine state={state} what={what} className="page-part" />;
   if (state.kind !== "ready" || state.data.length === 0) return null;
   return <>{children(state.data)}</>;
 }
@@ -45,7 +40,7 @@ export function SeedSection() {
   const playoffTeams = usePlayoffTeams();
   const seeds = useLeagueApi("/api/leagues/{league}/seeds");
   return (
-    <Optional state={seeds}>
+    <Optional state={seeds} what="the seed chances">
       {(rows) => (
         <Section title={who.name ? `Where ${who.name} finishes` : "Where you finish"} caption={seedCaption(playoffTeams)}>
           <SeedChart rows={rows} playoffTeams={playoffTeams} />
@@ -75,6 +70,6 @@ export function ScheduleSection() {
 /** The playoff bracket with my team marked; nothing until Sleeper has set it. */
 export function MyBracket() {
   const odds = useLeagueApi("/api/leagues/{league}/season-odds");
-  const myRosterId = readyOr(odds)?.find((r) => r.is_me)?.roster_id ?? null;
+  const myRosterId = mine(readyOr(odds) ?? [])?.roster_id ?? null;
   return <BracketSection myRosterId={myRosterId} />;
 }

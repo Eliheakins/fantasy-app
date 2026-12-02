@@ -3,11 +3,13 @@ import {
   finalOutcome,
   firstKickoff,
   matchupStatus,
+  myMatchup,
   orderedSides,
   shownPoints,
   sideName,
   sideScore,
   sortMineFirst,
+  spokenScore,
   winnerId,
 } from "./scoreboard";
 import { row, side } from "./scoreboardFixtures";
@@ -90,5 +92,29 @@ describe("score rules", () => {
     expect(shownPoints(me, "Not started")).toBe(130);
     expect(shownPoints(me, "Live")).toBe(120);
     expect(shownPoints(me, "Final")).toBe(120);
+  });
+});
+
+describe("myMatchup", () => {
+  test("finds my matchup and puts my side first", () => {
+    const r = row({ team_name: "Seals" }, { team_name: "Lisan", is_me: true });
+    const m = myMatchup([row({ team_name: "X" }, { team_name: "Y" }), r]);
+    expect(m?.row).toBe(r);
+    expect([m?.me.team_name, m?.them.team_name]).toEqual(["Lisan", "Seals"]);
+  });
+  test("is null without my matchup", () => {
+    expect(myMatchup([row()])).toBeNull();
+  });
+});
+
+describe("spokenScore", () => {
+  const me = side({ team_name: "Lisan", is_me: true, points: 98.4, projected: 120, win_prob: 0.62 });
+  test("reads the final points, points so far with the projected final, or the projection, with the chance to win", () => {
+    expect(spokenScore(me, "Final")).toBe("Lisan (you) 98.4 points");
+    expect(spokenScore(me, "Live")).toBe("Lisan (you) 98.4 so far, 120.0 projected, 62% to win");
+    expect(spokenScore(me, "Not started")).toBe("Lisan (you) 120.0 projected, 62% to win");
+  });
+  test("takes another name for the side", () => {
+    expect(spokenScore({ ...me, win_prob: null }, "Not started", "Lisan")).toBe("Lisan 120.0 projected");
   });
 });

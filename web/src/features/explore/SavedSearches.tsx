@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { addSaved, MAX_NAME_LENGTH, MAX_SAVED, queryWithoutShell, readSaved, removeSaved, savedHref, writeSaved } from "./savedSearchStore";
-import { linkButtonClass } from "@/components/ui/styles";
+import { alertLineClass, linkButtonClass } from "@/components/ui/styles";
 
 /** Name the query in the URL, keep it in this browser, run it again or delete it. */
 export function SavedSearches() {
@@ -50,7 +50,7 @@ export function SavedSearches() {
         {full && <p className="text-caption text-muted">You can keep {MAX_SAVED} searches. Delete one to save another.</p>}
         {empty && <p className="text-caption text-muted">Pick players or stats first; the current query is empty.</p>}
         {!kept && (
-          <p role="status" className="text-caption text-warning">
+          <p role="status" className={alertLineClass}>
             This browser blocked storage, so the search could not be stored and will be gone after you leave.
           </p>
         )}

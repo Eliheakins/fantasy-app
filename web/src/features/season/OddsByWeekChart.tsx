@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { useMinWidth } from "@/hooks/useMediaQuery";
+import { oddsPercent } from "@/lib/odds";
 import { DataTableFallback, formatPercent } from "@/viz";
 import { AXIS, MY_LINE, TICK_COLOR } from "@/viz/chartTheme";
 import { type WeekOdds, wrapNote } from "./logic";
@@ -63,7 +64,7 @@ export function OddsByWeekChart({ weeks }: { weeks: readonly WeekOdds[] }) {
               <LabelList
                 dataKey="odds"
                 position="top"
-                formatter={(v: unknown) => formatPercent(typeof v === "number" ? v : null)}
+                formatter={(v: unknown) => oddsPercent(typeof v === "number" ? v : null)}
                 fill="var(--lf-ink)"
                 fontSize={13}
                 fontWeight={600}
@@ -85,7 +86,7 @@ export function OddsByWeekChart({ weeks }: { weeks: readonly WeekOdds[] }) {
         summary="Show odds by week as a table"
         caption="Your playoff odds at the end of each week, with your season events"
         columns={["Week", "Playoff odds", "Events"]}
-        rows={weeks.map((w) => [`Week ${w.week}`, formatPercent(w.odds), w.notes.join("; ") || "–"])}
+        rows={weeks.map((w) => [`Week ${w.week}`, oddsPercent(w.odds), w.notes.join("; ") || "–"])}
       />
     </div>
   );
