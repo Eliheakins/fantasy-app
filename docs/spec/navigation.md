@@ -23,22 +23,22 @@ The player page `/players/:gsisId`, Ask, the model scorecard, My leagues and Adm
 ## Desktop header (768 px and up)
 
 - One Forest band, 88 px, sticky.
-- Top row, 40 px: league switch (a segmented pill, the selected league filled `chrome-accent`) and team picker on the left; week select, Ask field and the data-notice chip on the right.
+- Top row, 40 px: league switch (a segmented pill, the selected league filled `chrome-accent`) and team picker on the left; week select, Ask field and, for the admin only, a warnings chip on the right.
 - Second row, 48 px, `chrome-tabs`: the five tabs, a divider, then the open tab's sub-tabs as chips (selected chip filled `chrome-accent`).
-- Removed: the 24 px team name, the "Updated" line (the footer shows data age) and the full-width amber notice bar (now a chip that opens the details).
+- Removed: the 24 px team name, the "Updated" line (the footer shows data age) and the full-width amber notice bar. Data warnings (stale data, failed refresh steps, missing layers, players with no nflverse history) live on the Admin page under "Data warnings"; the admin's header chip ("N warnings") links there, and other users see no warnings.
 - Switching league keeps the current page and sub-tab.
 
 ## Phone header (below 768 px)
 
 - One 52 px Forest bar, pinned. No bottom bar.
 - The tab name is a button that opens a list of all 16 pages, grouped by tab.
-- A league chip opens one sheet with the league switch, team, week and data notices. On Home it reads "Both leagues" and holds week and notices only.
+- A league chip opens one sheet with the league switch, team and week (and, for the admin, the warnings link). On Home it reads "Both leagues" and holds the week only.
 - Ask is an icon button.
 - Each page starts with its sub-tabs as an underlined row that scrolls with the page.
 
 ## Page rules
 
-- Overview pages open with an answer headline (Newsreader 28/36). Other sub-tabs open directly on their content.
+- Overview pages open with an answer headline (Newsreader 28/36); Home's Overview keeps the question "What should I do this week?" with no answer line, because its to-do list is the answer. Other sub-tabs open directly on their content behind a visually hidden h1, except Scores, which keeps the visible "Scores, week N" headline of the approved mockup.
 - Sections are open: a 20/28 px semibold heading with an optional one-line caption and a right-aligned link, separated by a rule and 36 px of space. No cards.
 - One green key panel per page, holding the thing to act on. A key panel is never placed beside an open column.
 - Two sections share a row only when they are a matched pair (Start and Bench, Defenses and Kickers, the two scoreboards, Season odds and This week, Against projection and Season odds change, Waiver adds and Trade ideas).
@@ -52,13 +52,13 @@ The player page `/players/:gsisId`, Ask, the model scorecard, My leagues and Adm
 - **Home > Scores:** one scoreboard per league, side by side; winners bold; your game tinted.
 - **My team > Overview:** headline is the lineup answer; Do this now is the key panel; Season odds (stat strip) paired with This week (one bar per team; bars only once the week is final).
 - **My team > Lineup:** stat strip (your lineup, Sleeper's, the difference); Start and Bench as a pair.
-- **My team > Weeks ahead:** one grid; Bye and Weak as chips; playoff weeks tinted; the played week muted.
+- **My team > Weeks ahead:** one grid; Bye and Weak as chips; playoff weeks tinted.
 - **My team > Roster:** strong-or-thin stat strip; roster table without the "Usage worth" column.
 - **My team > Since last look:** stat strip (result, playoff odds and change, bench points left, luck) with the since-you-looked and next-lineup-action line; Against projection and Season odds change; Players to watch; Top waiver adds and Trade ideas.
 - **Adds & trades > Overview:** headline is the best move; Best 5 moves is the key panel, with links to Waivers and Trades.
 - **Adds & trades > Waivers:** Adds is the key panel (the constant title-odds error moves into the caption); Stash for playoffs with All, Free agents and Yours filters.
 - **Adds & trades > Streaming:** Defenses and Kickers as a pair, yours highlighted.
-- **Adds & trades > Trades:** Build a trade is the key panel; Trade ideas table with "Find new trades" in its heading.
+- **Adds & trades > Trades:** Build a trade is the key panel; Trade ideas table with "Find new trades" in its heading; then "Where your roster is strong or thin" (also the stat strip on My team > Roster).
 - **League > Overview:** headline is the playoff odds; What you need and Who to root for share the key panel; remaining schedule with win-chance bars.
 - **League > Odds:** your playoff odds by week (one column per week, events noted under their week) is the key panel; Season odds; Where you finish.
 - **League > Tables:** the six tables behind one segmented control.
@@ -76,19 +76,23 @@ The player page `/players/:gsisId`, Ask, the model scorecard, My leagues and Adm
 
 1. Given two leagues, when you switch league on a My team, Adds & trades or League page, then the page and sub-tab stay the same.
 2. Given any tab, when it opens, then its first sub-tab is selected, and no page has a closed disclosure except "How this is calculated" and table fallbacks.
-3. Given 1280 px on Adds & trades > Overview, then the header is 88 px and the moves list starts within 200 px of the top.
+3. Given 1280 px on Adds & trades > Overview with no trade-deadline notice, then the header is 88 px and the moves key panel starts within 200 px of the top.
 4. Given any page, then it has at most one key panel, and side-by-side sections are a matched pair.
 5. Given your team in a table, then its row is tinted with a forest bar, on desktop and in phone stacked rows.
 6. Given a 320 px phone, when any page loads, then nothing scrolls sideways except the week grid, the week strip and segmented controls, and only the 52 px bar is pinned.
 7. Given a phone, when you tap the tab name, then the list of all 16 pages opens, and choosing one opens it and closes the list.
-8. Given a phone, when you tap the league chip, then league, team, week and notices open in one sheet; on Home, week and notices only.
+8. Given a phone, when you tap the league chip, then league, team and week open in one sheet (plus the warnings link for the admin); on Home, the week only.
 9. Given a phone table with more than three columns, then each row shows the first column as a title and the rest as labeled values.
 10. Given a final week, then My team > Overview gives the result in the headline and only bars in This week.
 11. Given keyboard only, then every tab, sub-tab, switch, sheet and page-list item is reachable with a visible focus ring.
-12. Given an old link (`/lineup`, `/moves`, `/moves?view=trades`, `/season`, `/players`, `/waivers`, `/trades`, `/outlook`, `/scoreboard`, `/league`, `/digest`), when you open it, then it lands on the matching new page with its query kept.
+12. Given an old link (`/lineup`, `/moves`, `/moves?view=trades`, `/season`, `/players`, `/waivers`, `/trades`, `/outlook`, `/scoreboard`, `/digest`), when you open it, then it lands on the matching new page with its query kept (`/players`, once "Your players", opens My team > Roster).
+13. Given a non-admin user, then no data warning shows anywhere; given the admin, the header chip counts the warnings and links to the Admin page's "Data warnings".
 
 ## Open questions
 
 - How the "Ask..." button opens, what the notice chip shows, and the phone Ask screen are not designed; keep today's behavior.
 - Viewing another team keeps today's behavior.
 - Opening Stash on "Free agents" on phones was suggested, not decided.
+- Muting the already-played week in Weeks ahead needs a played-week flag the lineup grid does not send yet.
+- Two parts predate the redesign and keep their old patterns: Positional strength's grade cells are `<details>`, and Compare shows a key panel per player.
+- Only My team > Overview and Lineup follow the global `?week=`; League pages show the current state.

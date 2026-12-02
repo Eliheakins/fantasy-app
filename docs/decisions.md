@@ -1525,3 +1525,16 @@ Designed over 14 mockup rounds; the spec is `docs/spec/navigation.md`, which rep
 - **Open sections instead of cards:** one green key panel per page for the thing to act on, pairs only when matched, stat strips for key numbers. Rejected: a card per section, one white sheet per page, cards only for pairs.
 - **Content moves:** Since last look goes under My team (it is per league); the schedule joins League > Overview; League > Odds shows only your odds by week (every team stays in the Season odds table); This week on My team drops the range bars; the roster table drops "Usage worth"; Stash gains All, Free agents and Yours filters.
 - **Mockups are not committed:** they embed league data from Sleeper, and third-party data is never committed.
+
+## 2026-12-02: Navigation redesign review (optimize-code, eight passes)
+
+- **Data warnings move to the Admin page.** Stale data, failed refresh steps, missing layers and the players with no nflverse history are listed under Admin > Data warnings; only the admin sees a header chip ("N warnings") linking there. Friends see none. Reason (user): warnings are for whoever can act on them.
+- **`/players` opens My team > Roster**, the content the old page showed. Rejected: Find players.
+- **Trades keeps "Where your roster is strong or thin"** as a third section, also shown on Roster (user: useful while building a trade).
+- **Only My team > Overview and Lineup follow `?week=`**; the League pages never read it, so the week select is unavailable there.
+- **Home links drop a viewed team** (Home always shows your own teams), and Since last look writes your last visit only on your own team and never on a failed request.
+- **Silent states now say what happened:** the League headline, My team's win chance, Home's score, the week strip, Scores with no leagues, and a failed league list each show a loading, error or empty line.
+- **One single-choice control** (`RadioGroup` with `look="pill" | "capsule"`); Segmented was merged into it. The strength view moved to `features/players/`; score rules live in `features/thisweek/scoreRules.ts`.
+- **Accessibility:** focus rings at 8:1 or better on the league switch, 44 px hit areas on band chips, a `chrome-field-line` token (4.0:1) for field edges on the Forest band, aria-disabled buttons that keep focus, and no recharts tab stop inside charts.
+- **Not changed:** the played week in Weeks ahead stays unmuted (no played-week flag in the grid data), and the feature folders keep their old names (`thisweek`, `lineup`, `season`) until a separate rename.
+
