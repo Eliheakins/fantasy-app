@@ -1,7 +1,7 @@
 import type { components } from "@/api/schema";
 import { MIN_PLAYOFF_GAIN, effectOf, rankTodos, type Effect } from "@/features/effects/effect";
 import { type EffectWhy, tradeWhy, waiverWhy } from "@/features/effects/explain";
-import type { Phase } from "@/features/effects/phase";
+import { OUT_MESSAGE, type Phase, SEASON_OVER, isDone } from "@/features/effects/phase";
 
 type Waiver = components["schemas"]["WaiverRow"];
 type Idea = components["schemas"]["MoveIdeaRow"];
@@ -68,3 +68,26 @@ export const worthMove = (m: Move): boolean => m.effect.playoffPoints !== null &
 /** `partial`: one source failed, so "none worth it" only covers what loaded. */
 export const moveHeadline = (top: Move | undefined, partial = false): string =>
   top && worthMove(top) ? top.title : partial ? "No move is worth it in what loaded" : NONE_WORTH_IT;
+
+export const LOOKING_TITLE = "Looking for your best move…";
+
+type TitleInput = {
+  phase: Phase;
+  /** The league's own word for a finished season ("Eliminated", "Champion"), when it has one. */
+  playoffLabel: string | null | undefined;
+  /** Adds or trades are still loading. */
+  pending: boolean;
+  /** The best move so far. */
+  top: Move | undefined;
+  addsFailed: boolean;
+  tradesFailed: boolean;
+};
+
+/** The Adds & trades overview's h1: why there is no move (out, over), loading, both halves failed, or the best move. */
+export function bestMoveTitle({ phase, playoffLabel, pending, top, addsFailed, tradesFailed }: TitleInput): string {
+  if (phase === "out") return OUT_MESSAGE;
+  if (isDone(phase)) return playoffLabel ?? SEASON_OVER;
+  if (pending && !top) return LOOKING_TITLE;
+  if (addsFailed && tradesFailed) return "Moves did not load";
+  return moveHeadline(top, addsFailed || tradesFailed || pending);
+}

@@ -65,6 +65,26 @@ describe("Season header", () => {
     responder = by({}, { "season-odds": { kind: "loading" }, digest: { kind: "loading" } });
     view(<SeasonHeader />);
     expect(screen.getByRole("heading", { level: 1, name: "League" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+  it("says why there are no odds under the h1: error, running, no data, no row for me", () => {
+    const digest = { kind: "loading" } as const;
+    const cases: [ApiState<unknown>, RegExp][] = [
+      [{ kind: "running", startedAt: new Date(Date.now() - 12_000).toISOString() }, /Working, 1\d s so far/],
+      [{ kind: "no_data", message: "No odds yet." }, /No odds yet/],
+      [ready([]), /next data refresh/],
+      [ready(odds.map((r) => ({ ...r, is_me: false }))), /no row for your team/],
+    ];
+    for (const [state, text] of cases) {
+      responder = by({}, { "season-odds": state, digest });
+      const { unmount } = view(<SeasonHeader />);
+      expect(screen.getByRole("heading", { level: 1, name: "League" })).toBeInTheDocument();
+      expect(screen.getByText(text)).toBeInTheDocument();
+      unmount();
+    }
+    responder = by({}, { "season-odds": { kind: "error", error: { message: "boom", code: null } }, digest });
+    view(<SeasonHeader />);
+    expect(screen.getByRole("alert")).toHaveTextContent("boom");
   });
 });
 
@@ -76,6 +96,17 @@ describe("What you need", () => {
     expect(screen.getByRole("button", { name: /70%.*what drives this/ })).toBeInTheDocument();
     expect(screen.getByText(/Win 4 of 4/)).toBeInTheDocument();
     expect(screen.getByText(/never happened/)).toBeInTheDocument();
+  });
+  it("captions both halves of the key panel the way Section does", () => {
+    responder = by({ "win-needs": need, "what-if?week=0": [] });
+    view(
+      <>
+        <WhatYouNeed />
+        <RootFor />
+      </>,
+    );
+    expect(screen.getByText(/Playoff odds by wins in your next games/)).toHaveClass("text-[13px]", "leading-[18px]");
+    expect(screen.getByText(/This week's other games/)).toHaveClass("text-[13px]", "leading-[18px]");
   });
   it("says so when every win count has too few seasons behind it", () => {
     responder = by({ "win-needs": need.map((n) => ({ ...n, n_runs: 999 })) });
@@ -171,5 +202,11 @@ describe("Your playoff odds by week", () => {
     responder = by({ "season-odds": odds, "odds-history": [], "season-events": [] });
     view(<OddsByWeek />);
     expect(screen.getByText(/appear after the first saved simulation run/)).toBeInTheDocument();
+  });
+  it("says the odds have no row for me instead of waiting for a run", () => {
+    responder = by({ "season-odds": odds.map((r) => ({ ...r, is_me: false })), "odds-history": history, "season-events": [] });
+    view(<OddsByWeek />);
+    expect(screen.getByText(/no row for your team/)).toBeInTheDocument();
+    expect(screen.queryByText(/first saved simulation run/)).toBeNull();
   });
 });

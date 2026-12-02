@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { Button } from "@/components/ui/button";
 import { useLeagueApi } from "@/lib/league";
@@ -11,6 +12,7 @@ type Props = { exclude: readonly string[]; onPick: (gsisId: string) => void };
  * lines so the empty state does not jump. */
 export function RosterPicks({ exclude, onPick }: Props) {
   const state = useLeagueApi("/api/leagues/{league}/outlook", { scope: "mine" });
+  const labelId = useId();
   if (state.kind === "loading") {
     return (
       <p role="status" className="text-caption text-muted">
@@ -18,7 +20,13 @@ export function RosterPicks({ exclude, onPick }: Props) {
       </p>
     );
   }
-  if (state.kind === "error") return <p className="text-caption text-warning">Your roster did not load: {state.error.message}</p>;
+  if (state.kind === "error") {
+    return (
+      <p role="alert" className="text-caption text-warning">
+        Your roster did not load: {state.error.message}
+      </p>
+    );
+  }
   return (
     <ApiBoundary state={state}>
       {(rows) => {
@@ -29,10 +37,10 @@ export function RosterPicks({ exclude, onPick }: Props) {
         if (picks.length === 0) return null;
         return (
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span id="roster-picks" className="text-caption text-muted">
+            <span id={labelId} className="text-caption text-muted">
               From your roster
             </span>
-            <ul aria-labelledby="roster-picks" className="flex flex-wrap justify-center gap-2">
+            <ul aria-labelledby={labelId} className="flex flex-wrap justify-center gap-2">
               {picks.map((r) => (
                 <li key={r.gsis_id}>
                   <Button variant="outline" size="sm" onClick={() => onPick(r.gsis_id)}>

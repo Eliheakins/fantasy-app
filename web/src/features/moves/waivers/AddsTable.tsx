@@ -1,5 +1,7 @@
 import { PlayerLink } from "@/components/PlayerLink";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
+import { linkButtonClass } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { Delta } from "@/viz";
 import { classifyChange } from "@/features/effects/change";
 import type { WaiverRow } from "./logic";
@@ -17,7 +19,7 @@ type Props = {
   onSelect: (gsisId: string) => void;
 };
 
-const BTN = "min-h-[44px] text-left font-medium underline decoration-line underline-offset-4 hover:decoration-ink lg:min-h-0";
+const BTN = cn(linkButtonClass, "text-left font-medium decoration-line underline-offset-4 hover:decoration-ink lg:min-h-0");
 
 function columns(selected: string | null, onSelect: (id: string) => void): Column<WaiverRow>[] {
   return [
@@ -26,8 +28,7 @@ function columns(selected: string | null, onSelect: (id: string) => void): Colum
       role: "primary",
       render: (r) => (
         <>
-          <PlayerLink gsisId={r.gsis_id} name={r.full_name} position={r.position} />{" "}
-          <span className="text-caption font-normal text-muted">{r.position}</span>{" "}
+          <PlayerLink gsisId={r.gsis_id} name={r.full_name} position={r.position} showPosition />{" "}
           <button
             type="button"
             className={BTN}

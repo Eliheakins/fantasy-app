@@ -1,3 +1,4 @@
+import { ApiBoundary, NoData } from "@/components/ApiBoundary";
 import { PageHeader } from "@/components/PageHeader";
 import { useWho } from "@/lib/who";
 import { useLeague, useLeagueApi } from "@/lib/league";
@@ -5,6 +6,7 @@ import { useHeld } from "@/lib/useHeld";
 import { Explain, ExplainDelta, NOISE_PERCENT, formatPercent } from "@/viz";
 
 const TITLE_WAITING = "League";
+const NO_ROW_FOR_ME = "The saved odds have no row for your team.";
 const SIM_WHY =
   "Share of the stored simulated seasons in which your team earns this, from the latest saved run. Playoff odds, bye and title come from the same seasons.";
 const changeWhy = (week: number | undefined, prev: number | null | undefined) =>
@@ -47,9 +49,16 @@ export function SeasonHeader() {
         </>
       }
     />
-  ) : (
-    <PageHeader title={TITLE_WAITING} />
-  );
+  ) : null;
   // a refetch must not unmount the numbers the reader has open
-  return useHeld(header, !mine, String(league));
+  const held = useHeld(header, !mine, String(league));
+  if (held) return held;
+  return (
+    <>
+      <PageHeader title={TITLE_WAITING} />
+      {odds.kind !== "loading" && (
+        <ApiBoundary state={odds}>{(rows) => <NoData message={rows.length > 0 ? NO_ROW_FOR_ME : undefined} />}</ApiBoundary>
+      )}
+    </>
+  );
 }

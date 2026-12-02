@@ -10,7 +10,7 @@ import { formatQueryValue } from "@/stat/lib/formatQueryValue";
 import { formatNumber } from "@/viz";
 import { useGameLog } from "./useGameLog";
 import { useProfile } from "./useProfile";
-import { linkButtonClass } from "@/components/ui/styles";
+import { linkButtonClass, tableHeadRowClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
 type Props = { gsisId: string; position: string; season: number; here: PageUrl };
@@ -57,10 +57,10 @@ export function PlayerGameLog({ gsisId, position, season, here: { search } }: Pr
           <p className="text-body text-muted">No games this season.</p>
         )
       ) : (
-        <div className="relative overflow-x-auto">
-          <table className="w-full max-w-2xl border-collapse text-body">
+        <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Game log">
+          <table className="w-full border-collapse text-body">
             <thead>
-              <tr className="border-b border-line text-muted">
+              <tr className={tableHeadRowClass}>
                 <th scope="col" className={CELL}>
                   Week
                 </th>

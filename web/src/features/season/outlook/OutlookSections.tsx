@@ -10,7 +10,7 @@ import { OddsTable } from "./OddsTable";
 import { ScheduleTable } from "./ScheduleTable";
 import { SeedChart } from "./SeedChart";
 
-/** Optional blocks show only when they have rows; an error says so. */
+/** Optional blocks (seeds, bracket) show only when they have rows; an error says so. */
 function Optional<T>({ state, children }: { state: ApiState<T[]>; children: (rows: T[]) => ReactNode }) {
   if (state.kind === "error") {
     return (
@@ -34,17 +34,7 @@ export function SeasonOddsSection() {
   const odds = useLeagueApi("/api/leagues/{league}/season-odds");
   return (
     <Section title="Season odds" caption="Ranked by chance to make the playoffs." howCalculated={ODDS_METHOD}>
-      <ApiBoundary state={odds}>
-        {(rows) =>
-          rows.length === 0 ? (
-            <NoData />
-          ) : (
-            <div className="max-w-4xl">
-              <OddsTable rows={rows} who={who} />
-            </div>
-          )
-        }
-      </ApiBoundary>
+      <ApiBoundary state={odds}>{(rows) => (rows.length === 0 ? <NoData /> : <OddsTable rows={rows} who={who} />)}</ApiBoundary>
     </Section>
   );
 }
@@ -69,20 +59,16 @@ export function SeedSection() {
 export function ScheduleSection() {
   const who = useWho();
   const schedule = useLeagueApi("/api/leagues/{league}/schedule");
+  // no weeks left: the section goes, as the season is over
+  if (schedule.kind === "ready" && schedule.data.length === 0) return null;
   return (
-    <Optional state={schedule}>
-      {(rows) => (
-        <Section
-          title={`${capitalize(who.your)} remaining schedule`}
-          caption="Best-lineup points each side, and the chance to win."
-          howCalculated={SCHEDULE_METHOD}
-        >
-          <div className="max-w-4xl">
-            <ScheduleTable rows={rows} who={who} />
-          </div>
-        </Section>
-      )}
-    </Optional>
+    <Section
+      title={`${capitalize(who.your)} remaining schedule`}
+      caption="Best-lineup points each side, and the chance to win."
+      howCalculated={SCHEDULE_METHOD}
+    >
+      <ApiBoundary state={schedule}>{(rows) => <ScheduleTable rows={rows} who={who} />}</ApiBoundary>
+    </Section>
   );
 }
 

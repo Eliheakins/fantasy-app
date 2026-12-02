@@ -1,5 +1,5 @@
 import type { components } from "@/api/schema";
-import { filterMoves, moveHeadline, rankMoves, tradeMoves, waiverMoves, worthMove } from "./moves";
+import { LOOKING_TITLE, bestMoveTitle, filterMoves, moveHeadline, rankMoves, tradeMoves, waiverMoves, worthMove } from "./moves";
 
 type Waiver = components["schemas"]["WaiverRow"];
 type Idea = components["schemas"]["MoveIdeaRow"];
@@ -103,5 +103,27 @@ describe("worthMove and moveHeadline", () => {
     expect(moveHeadline(big)).toBe("Add Big, drop Bernard");
     expect(moveHeadline(small)).toBe("No move is worth it this week");
     expect(moveHeadline(undefined)).toBe("No move is worth it this week");
+  });
+});
+
+describe("bestMoveTitle", () => {
+  const worth = must(waiverMoves([waiver("Coleman", { playoff_delta: 0.05 })])[0]);
+  const tiny = must(waiverMoves([waiver("Tiny", { playoff_delta: 0 })])[0]);
+  const base = { phase: "season" as const, playoffLabel: null, pending: false, top: worth, addsFailed: false, tradesFailed: false };
+  it("done: out says so, over shows the league's label or a plain line", () => {
+    expect(bestMoveTitle({ ...base, phase: "out", playoffLabel: "Eliminated" })).toBe("You are out of the playoffs");
+    expect(bestMoveTitle({ ...base, phase: "over", playoffLabel: "Champion" })).toBe("Champion");
+    expect(bestMoveTitle({ ...base, phase: "over" })).toBe("Your season is over");
+  });
+  it("pending: looking until a move is in, then the move so far, hedged while the rest loads", () => {
+    expect(bestMoveTitle({ ...base, pending: true, top: undefined })).toBe(LOOKING_TITLE);
+    expect(bestMoveTitle({ ...base, pending: true })).toBe("Add Coleman, drop Bernard");
+    expect(bestMoveTitle({ ...base, pending: true, top: tiny })).toBe("No move is worth it in what loaded");
+  });
+  it("failed halves: both say the moves did not load, one hedges 'none worth it'", () => {
+    expect(bestMoveTitle({ ...base, top: undefined, addsFailed: true, tradesFailed: true })).toBe("Moves did not load");
+    expect(bestMoveTitle({ ...base, top: undefined, tradesFailed: true })).toBe("No move is worth it in what loaded");
+    expect(bestMoveTitle({ ...base, addsFailed: true })).toBe("Add Coleman, drop Bernard");
+    expect(bestMoveTitle({ ...base, top: undefined })).toBe("No move is worth it this week");
   });
 });

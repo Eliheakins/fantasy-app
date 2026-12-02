@@ -46,14 +46,14 @@ function Marks({ count, playoffTeams }: { count: number; playoffTeams: number })
 export function SeedChart({ rows, playoffTeams }: { rows: readonly SeedRow[]; playoffTeams: number }) {
   const data = rows.map((r) => ({ seed: String(r.seed), p: r.p, fill: seedFill(r.seed, playoffTeams) }));
   return (
-    <div className="max-w-3xl">
+    <div>
       <div
         className="h-72 w-full"
         role="img"
         aria-label={`Chance of each regular-season seed, bar chart; seeds 1 to ${playoffTeams} make the playoffs`}
       >
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 60, right: 8, bottom: 0, left: 8 }} barCategoryGap="20%">
+          <BarChart accessibilityLayer={false} data={data} margin={{ top: 60, right: 8, bottom: 0, left: 8 }} barCategoryGap="20%">
             <XAxis
               dataKey="seed"
               {...AXIS}

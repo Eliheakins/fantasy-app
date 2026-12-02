@@ -16,7 +16,7 @@ vi.mock("@/features/thisweek/leagues/LeagueSummary", async () => ({
 }));
 vi.mock("@/features/thisweek/ThisWeekBoard", async () => ({ ThisWeekBoard: (await import("@/test/stubPage")).stubSection("board") }));
 vi.mock("@/features/players/PlayersView", async () => ({ PlayersView: (await import("@/test/stubPage")).stubSection("My roster") }));
-vi.mock("@/features/moves/trade/StrengthSection", async () => ({
+vi.mock("@/features/players/StrengthSection", async () => ({
   StrengthStrip: (await import("@/test/stubPage")).stubSection("Where your roster is strong or thin"),
 }));
 

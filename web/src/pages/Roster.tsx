@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/PageHeader";
-import { StrengthStrip } from "@/features/moves/trade/StrengthSection";
+import { StrengthStrip } from "@/features/players/StrengthSection";
 import { PlayersView } from "@/features/players/PlayersView";
 
 /** My team › Roster: where the roster is strong or thin by position, then every player's outlook. */

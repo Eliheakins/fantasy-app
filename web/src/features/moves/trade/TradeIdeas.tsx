@@ -64,6 +64,16 @@ function StoredIdeasTable({ state }: { state: ApiState<StoredIdea[]> }) {
   );
 }
 
+/** The always-mounted status line for the search, so its start and result are announced. */
+function searchStatus(requested: boolean, running: boolean, state: ApiState<readonly unknown[]> | null): string {
+  if (!requested || state === null) return "";
+  if (running) return "Searching for trades.";
+  if (state.kind === "ready") return `Search done: ${state.data.length} ${state.data.length === 1 ? "trade" : "trades"} found.`;
+  if (state.kind === "error") return "The search failed.";
+  if (state.kind === "no_data") return "The search has nothing to show.";
+  return "";
+}
+
 type SectionProps = {
   league: string;
   /** League plus viewed team: a search's result belongs to one team. */
@@ -81,8 +91,14 @@ export function TradeIdeasSection({ league, scope = league, stored }: SectionPro
     requested ? { params: { path: { league } } } : null,
   );
   const running = state?.kind === "running" || (requested && state?.kind === "loading");
+  const find = () => {
+    if (running) return;
+    if (requested) refetch();
+    else setRequested(true);
+  };
+  // aria-disabled, not disabled: a native disabled button drops focus to the page while the search runs
   const action = (
-    <Button disabled={running} aria-busy={running} onClick={() => (requested ? refetch() : setRequested(true))}>
+    <Button aria-disabled={running} aria-busy={running} onClick={find} className="aria-disabled:cursor-progress">
       {running ? "Searching…" : state?.kind === "ready" ? "Find trades again" : "Find new trades"}
     </Button>
   );
@@ -101,6 +117,9 @@ export function TradeIdeasSection({ league, scope = league, stored }: SectionPro
       action={action}
       howCalculated={HOW_TO_READ}
     >
+      <p role="status" className="sr-only">
+        {searchStatus(requested, running, state)}
+      </p>
       {body}
     </Section>
   );

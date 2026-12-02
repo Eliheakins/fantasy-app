@@ -145,11 +145,16 @@ export function ExploreResultsCanvas({ result, error, details, running, pinnedPl
 
         {result && result.rows.length > 0 ? (
           canvasView === "scatter" && twoStatsMode ? (
-            <div className="flex justify-center relative overflow-x-auto rounded-md border border-line bg-surface py-4">
+            <div
+              className="flex justify-center relative overflow-x-auto rounded-md border border-line bg-surface py-4"
+              tabIndex={0}
+              role="region"
+              aria-label="Scatter chart"
+            >
               <StatScatterChart points={scatterPoints} xLabel={axisLabel(xId)} yLabel={axisLabel(yId)} />
             </div>
           ) : (
-            <div className="relative overflow-x-auto">
+            <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Results table">
               <table className="w-full border-collapse text-left text-body">
                 <thead>
                   <tr className="border-b-[1.5px] border-forest">

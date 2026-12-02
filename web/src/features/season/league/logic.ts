@@ -71,14 +71,14 @@ export function ordinal(n: number): string {
 
 /** The six league tables, in the order of the control above them; the selected one lives in `?table=`. */
 export const LEAGUE_TABLES = [
-  { value: "power", label: "Power rankings" },
-  { value: "schedule", label: "Schedule strength" },
-  { value: "positional", label: "Positional strength" },
-  { value: "luck", label: "Luck and all-play" },
-  { value: "efficiency", label: "Lineup efficiency" },
-  { value: "whatif", label: "What if" },
+  { key: "power", label: "Power rankings" },
+  { key: "schedule", label: "Schedule strength" },
+  { key: "positional", label: "Positional strength" },
+  { key: "luck", label: "Luck and all-play" },
+  { key: "efficiency", label: "Lineup efficiency" },
+  { key: "whatif", label: "What if" },
 ] as const;
-export type LeagueTable = (typeof LEAGUE_TABLES)[number]["value"];
+export type LeagueTable = (typeof LEAGUE_TABLES)[number]["key"];
 
 /** The `?table=` value as a table; anything else is the first, power rankings. */
-export const leagueTableOf = (raw: string | null): LeagueTable => LEAGUE_TABLES.find((t) => t.value === raw)?.value ?? "power";
+export const leagueTableOf = (raw: string | null): LeagueTable => LEAGUE_TABLES.find((t) => t.key === raw)?.key ?? "power";

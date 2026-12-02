@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/PageHeader";
-import { StrengthSection } from "@/features/moves/trade/StrengthSection";
+import { StrengthSection } from "@/features/players/StrengthSection";
 import { TradeBuilder } from "@/features/moves/trade/TradeBuilder";
 import { TradeIdeas } from "@/features/moves/trade/TradeIdeas";
 

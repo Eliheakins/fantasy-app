@@ -1,4 +1,5 @@
 import { ApiBoundary } from "@/components/ApiBoundary";
+import { sectionCaptionClass, sectionHeadingClass } from "@/components/Section";
 import { useLeagueApi } from "@/lib/league";
 import { Explain, formatPercent } from "@/viz";
 import { needSentence, needTable } from "./logic";
@@ -44,18 +45,16 @@ export function WhatYouNeed() {
   const state = useLeagueApi("/api/leagues/{league}/win-needs");
   return (
     <div>
-      <h2 className="text-section font-semibold">What you need</h2>
+      <h2 className={sectionHeadingClass}>What you need</h2>
+      <p className={sectionCaptionClass}>Playoff odds by wins in your next games, from the same simulated seasons as the odds above.</p>
       <ApiBoundary state={state}>
         {(rows) => {
           const sentence = needSentence(rows);
-          if (rows.length === 0) return <p className="mt-1 text-body text-muted">{NO_TABLE}</p>;
-          if (sentence === null) return <p className="mt-1 text-body text-muted">{THIN}</p>;
+          if (rows.length === 0) return <p className="mt-2.5 text-body text-muted">{NO_TABLE}</p>;
+          if (sentence === null) return <p className="mt-2.5 text-body text-muted">{THIN}</p>;
           return (
             <>
-              <p className="measure mt-1 text-body">{sentence}</p>
-              <p className="measure text-caption text-muted">
-                Playoff odds by wins in your next games, from the same simulated seasons as the odds above.
-              </p>
+              <p className="measure mt-2.5 text-body md:mt-3.5">{sentence}</p>
               <ul className="mt-2">
                 {needTable(rows).map((l) => (
                   <Line key={l.wins} {...l} />

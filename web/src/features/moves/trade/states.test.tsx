@@ -78,6 +78,26 @@ describe("trade ideas", () => {
 });
 
 describe("find trades", () => {
+  it("keeps focus on the button while it searches, ignores clicks then, and announces the result", async () => {
+    let finish = false;
+    const calls = mockFetch(() => (finish ? { status: "ok", data: [FOUND] } : { status: "running", started_at: new Date().toISOString() }));
+    wrap(<TradeIdeasSection league="L" stored={STORED} />);
+    const status = screen.getByRole("status", { name: "" });
+    expect(status).toHaveTextContent("");
+    const button = screen.getByRole("button", { name: "Find new trades" });
+    await userEvent.click(button);
+    const busy = await screen.findByRole("button", { name: "Searching…" });
+    expect(busy).toHaveAttribute("aria-disabled", "true");
+    expect(busy).not.toBeDisabled();
+    expect(busy).toHaveFocus();
+    expect(status).toHaveTextContent("Searching for trades.");
+    const sent = calls.length;
+    await userEvent.click(busy);
+    expect(calls).toHaveLength(sent);
+    finish = true;
+    expect(await screen.findByText("Rivals", undefined, { timeout: 4000 })).toBeInTheDocument();
+    expect(status).toHaveTextContent("Search done: 1 trade found.");
+  });
   it("shows the running job with elapsed time", async () => {
     mockFetch(() => ({ status: "running", started_at: new Date(Date.now() - 12000).toISOString() }));
     wrap(<TradeIdeasSection league="L" stored={STORED} />);

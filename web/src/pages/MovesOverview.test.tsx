@@ -124,6 +124,20 @@ describe("Adds & trades overview page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Add Coleman, drop Bernard");
   });
 
+  it("keeps the best move as the title during a background refetch", () => {
+    const { rerender } = renderAt();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Trade A for B");
+    waivers = { kind: "loading" };
+    digest = { kind: "running", startedAt: null };
+    rerender(
+      <MemoryRouter>
+        <MovesOverview />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Trade A for B");
+    expect(screen.queryByText(/Looking for your best move/)).toBeNull();
+  });
+
   it("says the moves did not load when both parts failed", () => {
     waivers = failed;
     digest = failed;

@@ -2,10 +2,10 @@ import type { ApiState } from "@/api/envelope";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { Callout } from "@/components/Callout";
 import { PlayerLink } from "@/components/PlayerLink";
+import { RadioGroup } from "@/components/RadioGroup";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
 import { Section } from "@/components/Section";
 import { formatNumber } from "@/viz";
-import { Segmented } from "@/components/Segmented";
 import { filterStash, STASH_ANCHOR, STASH_CAPTION, type StashData, type StashFilter, type StashRow, stashOptions } from "./logic";
 import { linkButtonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
@@ -14,12 +14,7 @@ const COLUMNS: Column<StashRow>[] = [
   {
     label: "Player",
     role: "primary",
-    render: (r) => (
-      <>
-        <PlayerLink gsisId={r.gsis_id} name={r.full_name} position={r.position} />{" "}
-        <span className="text-caption font-normal text-muted">{r.position}</span>
-      </>
-    ),
+    render: (r) => <PlayerLink gsisId={r.gsis_id} name={r.full_name} position={r.position} showPosition />,
   },
   { label: "Status", render: (r) => r.status },
   { label: "First projected week", numeric: true, render: (r) => (r.first_week == null ? "–" : String(r.first_week)) },
@@ -68,7 +63,14 @@ export function StashSection({ state, filter, onFilter }: StashProps) {
             return (
               <>
                 {data.rows.length > 0 && (
-                  <Segmented label="Show" options={stashOptions(data.rows)} value={filter} onChange={onFilter} className="mb-3" />
+                  <RadioGroup
+                    look="capsule"
+                    label="Show"
+                    options={stashOptions(data.rows)}
+                    value={filter}
+                    onChange={onFilter}
+                    className="mb-3"
+                  />
                 )}
                 {rows.length === 0 ? (
                   <p className="py-6 text-muted">{EMPTY[filter]}</p>

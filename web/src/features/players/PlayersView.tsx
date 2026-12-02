@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ApiBoundary } from "@/components/ApiBoundary";
+import { Button } from "@/components/ui/button";
 import { PlayerLink } from "@/components/PlayerLink";
-import { RadioGroup, pillOptionClass } from "@/components/RadioGroup";
+import { RadioGroup } from "@/components/RadioGroup";
 import { type Column, ResponsiveTable } from "@/components/ResponsiveTable";
 import { Section } from "@/components/Section";
 import type { OutlookRow } from "@/lib/outlookTypes";
@@ -21,12 +22,7 @@ function columns(showOwner: boolean): Column<OutlookRow>[] {
     {
       label: "Player",
       role: "primary",
-      render: (r) => (
-        <>
-          <PlayerLink gsisId={r.gsis_id} name={r.full_name} position={r.position} />{" "}
-          <span className="text-caption font-normal text-muted">{r.position}</span>
-        </>
-      ),
+      render: (r) => <PlayerLink gsisId={r.gsis_id} name={r.full_name} position={r.position} showPosition />,
     },
     ...(showOwner ? [{ label: "Owner", render: (r: OutlookRow) => r.owner }] : []),
     { label: "Outlook", render: (r) => <span className={cn(r.label === "Injured" && "text-warning")}>{r.label}</span> },
@@ -61,8 +57,8 @@ function PlayerTable({ rows, scope }: { rows: readonly OutlookRow[]; scope: Scop
             setPosition(p);
             setShown(PAGE_SIZE);
           }}
-          className="mb-3 flex flex-wrap gap-2"
-          optionClassName={pillOptionClass}
+          look="pill"
+          className="mb-3"
         />
       )}
       <ResponsiveTable
@@ -73,13 +69,9 @@ function PlayerTable({ rows, scope }: { rows: readonly OutlookRow[]; scope: Scop
       />
       {filtered.length > visible.length && (
         <div className="mt-3 flex items-center gap-3">
-          <button
-            type="button"
-            className="min-h-[44px] rounded-full border border-panel-line bg-surface px-4 text-body"
-            onClick={() => setShown((n) => n + PAGE_SIZE)}
-          >
+          <Button variant="outline" onClick={() => setShown((n) => n + PAGE_SIZE)}>
             Show more
-          </button>
+          </Button>
           <span className="text-caption text-muted">
             Showing {visible.length} of {filtered.length}
           </span>
@@ -96,14 +88,7 @@ export function PlayersView() {
   return (
     <>
       <Section title={title} caption={CAPTION} howCalculated={METHOD}>
-        <RadioGroup
-          label="Players"
-          options={SCOPES}
-          value={scope}
-          onChange={setScope}
-          className="mb-4 flex flex-wrap gap-2"
-          optionClassName={pillOptionClass}
-        />
+        <RadioGroup label="Players" options={SCOPES} value={scope} onChange={setScope} look="pill" className="mb-4" />
         <ApiBoundary state={state}>
           {(rows) =>
             rows.length === 0 ? (

@@ -1,7 +1,7 @@
 import { possessive } from "@/lib/text";
 import type { ReactNode } from "react";
 import { Section } from "@/components/Section";
-import { Segmented } from "@/components/Segmented";
+import { RadioGroup } from "@/components/RadioGroup";
 import { useTeam } from "@/lib/teamContext";
 import type { ApiState } from "@/api/envelope";
 import { ApiBoundary } from "@/components/ApiBoundary";
@@ -129,7 +129,7 @@ type Props = {
 export function LeagueTables({ table, onTable }: Props) {
   return (
     <div className="page-part">
-      <Segmented label="League table" options={LEAGUE_TABLES} value={table} onChange={onTable} className="mb-5" />
+      <RadioGroup look="capsule" label="League table" options={LEAGUE_TABLES} value={table} onChange={onTable} className="mb-5" />
       <div>{BODIES[table]}</div>
     </div>
   );

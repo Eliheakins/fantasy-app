@@ -1,7 +1,7 @@
 import { possessive } from "@/lib/text";
 import { useState } from "react";
 import { ApiBoundary } from "@/components/ApiBoundary";
-import { RadioGroup, pillOptionClass } from "@/components/RadioGroup";
+import { RadioGroup } from "@/components/RadioGroup";
 import { useLeague, useLeagueApi } from "@/lib/league";
 import { useTeam } from "@/lib/teamContext";
 import { Delta, formatPercent, toPoints } from "@/viz";
@@ -70,8 +70,8 @@ function Picker({ matchups, owner }: { matchups: readonly Matchup[]; owner: stri
         options={matchup.outcomes.map((o, i) => ({ key: String(i), label: `${o.winner} wins` }))}
         value={String(outcomeIndex)}
         onChange={(k) => setOutcomeIndex(Number(k))}
-        className="mt-2 flex flex-wrap gap-2"
-        optionClassName={pillOptionClass}
+        look="pill"
+        className="mt-2"
       />
       {outcome && <Outcome row={outcome} owner={owner} />}
     </div>
@@ -98,8 +98,8 @@ export function WhatIf() {
           options={options}
           value={String(ahead)}
           onChange={(k) => setAhead(Number(k))}
-          className="mb-3 flex flex-wrap gap-2"
-          optionClassName={pillOptionClass}
+          look="pill"
+          className="mb-3"
         />
       )}
       <ApiBoundary state={state}>

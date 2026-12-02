@@ -1,5 +1,7 @@
 import { ApiBoundary } from "@/components/ApiBoundary";
+import { sectionCaptionClass, sectionHeadingClass } from "@/components/Section";
 import { useLeagueApi } from "@/lib/league";
+import { cn } from "@/lib/utils";
 import { Explain, formatNumber } from "@/viz";
 import { type RootFor as RootForRow, rootFor } from "./logic";
 
@@ -12,8 +14,8 @@ export function RootFor() {
   const state = useLeagueApi("/api/leagues/{league}/what-if", { week: 0 });
   return (
     <div>
-      <h2 className="text-section font-semibold">Who to root for</h2>
-      <p className="measure mt-0.5 mb-2 text-caption text-muted">
+      <h2 className={sectionHeadingClass}>Who to root for</h2>
+      <p className={cn(sectionCaptionClass, "mb-2.5 md:mb-3.5")}>
         This week's other games, by how much the result moves your playoff odds.
       </p>
       <ApiBoundary state={state}>

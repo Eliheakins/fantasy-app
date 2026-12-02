@@ -14,7 +14,7 @@ export function PlayerWeeksChart({ name, weeks }: { name: string; weeks: readonl
         <>
           <div className="h-48 w-full" role="img" aria-label={`Projected points by week for ${name}`}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data}>
+              <BarChart accessibilityLayer={false} data={data}>
                 <CartesianGrid {...GRID} />
                 <XAxis dataKey="week" {...AXIS} />
                 <YAxis {...AXIS} width={48} label={axisCaption("Projected points")} />

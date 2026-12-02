@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { navSearch } from "@/components/layout/navLinks";
 import { PageHeader } from "@/components/PageHeader";
@@ -12,7 +12,8 @@ import { useProfiles } from "@/features/players/useProfile";
 import { sharedDomain } from "@/viz";
 import type { Domain } from "@/viz/rangeAxis";
 import type { PlayerProfile } from "@/features/players/profile";
-import { linkButtonClass } from "@/components/ui/styles";
+import { Button } from "@/components/ui/button";
+import { eyebrowClass, linkButtonClass } from "@/components/ui/styles";
 
 const GRID_BY_COUNT: Record<number, string> = { 1: "md:grid-cols-1", 2: "md:grid-cols-2", 3: "md:grid-cols-3" };
 
@@ -37,12 +38,12 @@ function Column({ gsisId, onRemove, domain }: { gsisId: string; onRemove: () => 
             </Link>
           )}
         </h2>
-        <button type="button" aria-label={`Remove ${name}`} onClick={onRemove} className="min-h-[44px] px-3 text-body text-muted underline">
+        <Button variant="ghost" aria-label={`Remove ${name}`} onClick={onRemove}>
           Remove
-        </button>
+        </Button>
       </div>
       {unknown && <p className="text-body text-muted">No player in the stat data has the id {gsisId}.</p>}
-      {info && <p className="text-caption uppercase tracking-wide text-focus">{[info.position, info.team].filter(Boolean).join(" · ")}</p>}
+      {info && <p className={eyebrowClass}>{[info.position, info.team].filter(Boolean).join(" · ")}</p>}
       {info && <PlayerSections gsisId={gsisId} level={3} name={name} domain={domain} here={{ pathname, search }} />}
     </div>
   );
@@ -50,12 +51,13 @@ function Column({ gsisId, onRemove, domain }: { gsisId: string; onRemove: () => 
 
 /** No one picked yet: what the page does, the search, and quick picks from your roster. */
 function EmptyState({ onPick }: { onPick: (gsisId: string) => void }) {
+  const headingId = useId();
   return (
     <section
-      aria-labelledby="compare-empty"
+      aria-labelledby={headingId}
       className="flex flex-col items-center gap-2 border-y border-rule px-2 py-9 text-center md:px-4 md:py-14"
     >
-      <h2 id="compare-empty" className="text-section font-semibold">
+      <h2 id={headingId} className="text-section font-semibold">
         Pick two or three players to compare
       </h2>
       <p className="measure text-caption text-muted">Their stats, usage and outlook appear side by side.</p>

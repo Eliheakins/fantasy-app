@@ -10,9 +10,11 @@ import type { SeasonEventRow } from "./types";
 const METHOD =
   "Each column is the chance to make the playoffs from the last simulation run of that week. Written under a week: your trades, injuries to your starters (Sleeper's Out, IR or Doubtful, from the daily snapshots) and weeks far above your average. Not written: waiver moves, and anything before the first saved run. Every team's current odds are in the Season odds table.";
 const WAITING = "Your odds by week appear after the first saved simulation run.";
+const NO_ROW_FOR_ME = "The saved odds have no row for your team, so there is nothing to chart.";
 
 function Body({ odds, history, events }: { odds: SeasonOddsRow[]; history: OddsHistoryRow[]; events: ApiState<SeasonEventRow[]> }) {
   const mine = odds.find((o) => o.is_me)?.roster_id;
+  if (mine === undefined) return <p className="measure text-caption text-muted">{NO_ROW_FOR_ME}</p>;
   const weeks = oddsByWeek(history, mine, events.kind === "ready" ? events.data : []);
   if (weeks.length === 0) return <p className="measure text-caption text-muted">{WAITING}</p>;
   return (

@@ -54,6 +54,18 @@ describe("WaiversView", () => {
     await userEvent.click(screen.getAllByRole("button", { name: "Details for Jane Doe" })[0]!);
     expect(onSelect).toHaveBeenCalledWith("g1");
   });
+  it("scrolls to the chart on a click, not when the table mounts with a player already selected", async () => {
+    const scroll = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { value: scroll, configurable: true });
+    try {
+      render(<WaiversView {...base} selected="g1" />);
+      expect(scroll).not.toHaveBeenCalled();
+      await userEvent.click(screen.getAllByRole("button", { name: "Details for Jane Doe" })[0]!);
+      expect(scroll).toHaveBeenCalledTimes(1);
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+    }
+  });
   it("shows the chart data table for a selected row", () => {
     render(<WaiversView {...base} selected="g1" weeks={ready([{ week: 8, projection: 11.2 }])} />);
     expect(screen.getByText("Jane Doe: next four weeks")).toBeInTheDocument();

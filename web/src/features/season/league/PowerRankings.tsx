@@ -29,7 +29,7 @@ export function PowerRankings({ rows }: { rows: readonly PowerRankingRow[] }) {
         <li
           key={r.roster_id}
           className={cn(
-            "grid min-h-[44px] max-w-4xl grid-cols-[1.5rem_1fr_3.5rem] items-center gap-x-3 gap-y-1 py-1 md:grid-cols-[1.5rem_14rem_1fr_3.5rem]",
+            "grid min-h-[44px] grid-cols-[1.5rem_1fr_3.5rem] items-center gap-x-3 gap-y-1 py-1 md:grid-cols-[1.5rem_14rem_1fr_3.5rem]",
             r.is_me && "font-semibold",
           )}
         >

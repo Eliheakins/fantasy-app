@@ -1,12 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router";
 import type { ApiState } from "@/api/envelope";
 import { ApiBoundary } from "@/components/ApiBoundary";
 import { ExternalLink } from "@/components/ExternalLink";
+import { RadioGroup } from "@/components/RadioGroup";
 import { navSearch, type PageUrl } from "@/components/layout/navLinks";
 import { Section } from "@/components/Section";
 import { linkButtonClass } from "@/components/ui/styles";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { sleeperLeagueUrl } from "@/lib/sleeper";
 import { cn } from "@/lib/utils";
 import type { Who } from "@/lib/who";
@@ -27,9 +28,9 @@ import {
 } from "./logic";
 import { PlayerWeeksChart } from "./PlayerWeeksChart";
 
-const RANKS: { value: Rank; label: string }[] = [
-  { value: "ros", label: "Rest of season" },
-  { value: "playoffs", label: "Playoff weeks" },
+const RANKS: { key: Rank; label: string }[] = [
+  { key: "ros", label: "Rest of season" },
+  { key: "playoffs", label: "Playoff weeks" },
 ];
 
 const CHART_HINT = "Select a player to see projected points for the next four weeks.";
@@ -72,13 +73,15 @@ function NoAdds({ pos, who, here }: Pick<AddsProps, "pos" | "who" | "here">) {
 /** The adds table and, beside it from xl up, the selected player's next four weeks. */
 function AddsBody({ rows, weeks, selected, onSelect }: Pick<AddsProps, "weeks" | "selected" | "onSelect"> & { rows: WaiverRow[] }) {
   const chartRef = useRef<HTMLDivElement>(null);
-  // On a phone the chart sits below the cards, so bring it into view when a player is picked.
-  useEffect(() => {
-    if (selected !== null) chartRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [selected]);
+  // On a phone the chart sits below the cards, so bring it into view when a player is picked (on the click only: a
+  // remounted table must not jump the page). flushSync renders the chart first, so it scrolls to its real size.
+  const pick = (gsisId: string) => {
+    flushSync(() => onSelect(gsisId));
+    chartRef.current?.scrollIntoView?.({ block: "nearest" });
+  };
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-6">
-      <AddsTable rows={rows} selected={selected} onSelect={onSelect} />
+      <AddsTable rows={rows} selected={selected} onSelect={pick} />
       <div ref={chartRef} className="mt-4 xl:sticky xl:top-[calc(var(--chrome-h)+1rem)] xl:mt-0">
         {selected === null ? (
           <p className="hidden text-caption text-muted xl:block">{CHART_HINT}</p>
@@ -101,24 +104,12 @@ export function AddsSection(props: AddsProps) {
   const caption = `${rank === "playoffs" ? ADDS_CAPTION_PLAYOFFS : ADDS_CAPTION}${errorNote ? ` ${errorNote}` : ""}`;
   return (
     <Section variant="key" title="Adds" caption={caption} howCalculated={ADDS_METHOD}>
-      <ToggleGroup
-        type="single"
-        aria-label="Rank adds by"
-        value={rank}
-        onValueChange={(v) => v && onRank(v as Rank)}
-        className="mb-3 w-full justify-start [&>*]:flex-1 md:w-auto md:[&>*]:flex-none"
-      >
-        {RANKS.map((r) => (
-          <ToggleGroupItem key={r.value} value={r.value}>
-            {r.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <RadioGroup look="capsule" label="Rank adds by" options={RANKS} value={rank} onChange={onRank} className="mb-3" />
       <p role="status" className="sr-only">{`Ranked by ${mode}${count}`}</p>
       {pos !== null && (
         <p className="mb-3 text-body">
           Showing {pos} only,{" "}
-          <button type="button" onClick={onShowAll} className="min-h-[44px] underline underline-offset-2 lg:min-h-0">
+          <button type="button" onClick={onShowAll} className={cn(linkButtonClass, "underline-offset-2 lg:min-h-0")}>
             Show all
           </button>
         </p>

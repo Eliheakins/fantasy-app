@@ -62,7 +62,7 @@ describe("scheduleOrder", () => {
 
 describe("leagueTableOf", () => {
   it("reads each table's value and falls back to power rankings", () => {
-    expect(LEAGUE_TABLES.map((t) => leagueTableOf(t.value))).toEqual(["power", "schedule", "positional", "luck", "efficiency", "whatif"]);
+    expect(LEAGUE_TABLES.map((t) => leagueTableOf(t.key))).toEqual(["power", "schedule", "positional", "luck", "efficiency", "whatif"]);
     expect(leagueTableOf(null)).toBe("power");
     expect(leagueTableOf("nope")).toBe("power");
   });

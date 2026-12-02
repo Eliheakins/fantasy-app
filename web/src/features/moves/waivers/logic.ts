@@ -35,19 +35,15 @@ export const STASH_CAPTION =
 export const STASH_ANCHOR = "stash-for-playoffs";
 
 /** Which stash rows show: every one, free agents only (`?stash=fa`) or mine only (`?stash=mine`). */
-export type StashFilter = "all" | "fa" | "mine";
-export const stashFilterOf = (raw: string | null): StashFilter => (raw === "fa" || raw === "mine" ? raw : "all");
+const STASH_FILTERS = ["all", "fa", "mine"] as const;
+export type StashFilter = (typeof STASH_FILTERS)[number];
+const STASH_LABELS = { all: "All", fa: "Free agents", mine: "Yours" } satisfies Record<StashFilter, string>;
+export const stashFilterOf = (raw: string | null): StashFilter => STASH_FILTERS.find((f) => f === raw) ?? "all";
 export const filterStash = (rows: readonly StashRow[], filter: StashFilter): StashRow[] =>
   rows.filter((r) => filter === "all" || r.is_mine === (filter === "mine"));
 /** The filter's choices, each labelled with how many rows it keeps ("Free agents 2"). */
-export const stashOptions = (rows: readonly StashRow[]): { value: StashFilter; label: string }[] =>
-  (
-    [
-      ["all", "All"],
-      ["fa", "Free agents"],
-      ["mine", "Yours"],
-    ] as const
-  ).map(([value, label]) => ({ value, label: `${label} ${filterStash(rows, value).length}` }));
+export const stashOptions = (rows: readonly StashRow[]): { key: StashFilter; label: string }[] =>
+  STASH_FILTERS.map((key) => ({ key, label: `${STASH_LABELS[key]} ${filterStash(rows, key).length}` }));
 
 const PERCENT = 100;
 

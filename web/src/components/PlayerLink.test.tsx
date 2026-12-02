@@ -29,6 +29,16 @@ describe("PlayerLink", () => {
     renderLink(<PlayerLink gsisId="00-1" name="Ja'Marr Chase" position="WR" text="stats" />);
     expect(screen.getByRole("link", { name: "stats for Ja'Marr Chase" })).toBeInTheDocument();
   });
+  it("adds the muted position after the name, outside the link, when asked", () => {
+    renderLink(
+      <p data-testid="cell">
+        <PlayerLink gsisId="00-1" name="Ja'Marr Chase" position="WR" showPosition />
+      </p>,
+    );
+    expect(screen.getByRole("link", { name: "Ja'Marr Chase" })).toBeInTheDocument();
+    expect(screen.getByTestId("cell")).toHaveTextContent("Ja'Marr Chase WR");
+    expect(screen.getByText("WR")).toHaveClass("text-muted");
+  });
   it("is plain text for a DEF or a missing id", () => {
     renderLink(
       <>

@@ -115,6 +115,7 @@ describe("Players compare", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Compare players" })).toHaveClass("sr-only");
     expectPageShape(document.body, ["Pick two or three players to compare"]);
     expect(screen.getByText("Their stats, usage and outlook appear side by side.")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Pick two or three players to compare" })).toBeInTheDocument();
     expect(screen.getByLabelText("Add a player")).toBeInTheDocument();
     const picks = within(screen.getByRole("list", { name: "From your roster" })).getAllByRole("button");
     expect(picks.map((b) => b.textContent)).toEqual(["Bob Beta", "Ann Alpha"]);
@@ -131,7 +132,7 @@ describe("Players compare", () => {
   it("keeps the empty state when the roster does not load, saying so", () => {
     roster = { kind: "error", error: { code: "x", message: "boom" } } as ApiState<unknown>;
     renderAt("/players/compare");
-    expect(screen.getByText("Your roster did not load: boom")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Your roster did not load: boom");
     expect(screen.getByLabelText("Add a player")).toBeInTheDocument();
   });
 

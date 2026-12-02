@@ -1,6 +1,10 @@
 import { type ReactNode, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
+/** A section heading and its one-line caption, for a block that sits inside another panel and so cannot be a Section. */
+export const sectionHeadingClass = "text-section font-semibold";
+export const sectionCaptionClass = "measure mt-0.5 text-[13px] leading-[18px] text-muted";
+
 type Props = {
   title: string;
   /** One line under the heading, capped at the reading measure. */
@@ -26,10 +30,10 @@ export function Section({ title, caption, howCalculated, action, children, level
     <section aria-labelledby={id} className={cn("page-part", variant === "key" && "key-panel")}>
       <div className="mb-2.5 flex flex-col items-start gap-1 md:mb-3.5 md:flex-row md:items-end md:gap-x-4">
         <div className="min-w-0 md:mr-auto">
-          <Heading id={id} className={level === 3 ? "text-heading font-semibold" : "text-section font-semibold"}>
+          <Heading id={id} className={level === 3 ? "text-heading font-semibold" : sectionHeadingClass}>
             {title}
           </Heading>
-          {caption && <p className="measure mt-0.5 text-[13px] leading-[18px] text-muted">{caption}</p>}
+          {caption && <p className={sectionCaptionClass}>{caption}</p>}
         </div>
         {action && <div className="shrink-0 text-[13px] whitespace-nowrap">{action}</div>}
         {howCalculated && (

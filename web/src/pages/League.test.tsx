@@ -69,6 +69,17 @@ describe("League overview page", () => {
     expect(within(section).getByRole("img", { name: "Win probability 52%" })).toBeInTheDocument();
   });
 
+  it("keeps the schedule section and says why when it fails or is still running", () => {
+    schedule = { kind: "error", error: { message: "boom", code: null } };
+    const { unmount } = renderPage();
+    const section = screen.getByRole("region", { name: "Your remaining schedule" });
+    expect(within(section).getByRole("alert")).toHaveTextContent("boom");
+    unmount();
+    schedule = { kind: "running", startedAt: null };
+    renderPage();
+    expect(within(screen.getByRole("region", { name: "Your remaining schedule" })).getByRole("status")).toHaveTextContent(/Working/);
+  });
+
   it("leaves the schedule out when no weeks are left", () => {
     schedule = ready([]);
     renderPage();
