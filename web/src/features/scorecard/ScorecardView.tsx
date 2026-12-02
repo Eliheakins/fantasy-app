@@ -56,7 +56,6 @@ function columns(first: string): Column<Line>[] {
     ...MODELS.map((m) => ({
       label: `${MODEL_LABEL[m]} bias (pts)`,
       numeric: true,
-      role: "detail" as const,
       render: biasCell(m),
     })),
   ];

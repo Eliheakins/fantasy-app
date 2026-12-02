@@ -47,13 +47,11 @@ function columns(selected: string | null, onSelect: (id: string) => void): Colum
     {
       label: "Title error (± % pts)",
       numeric: true,
-      role: "detail",
       render: (r) => (r.se_title == null ? "–" : `±${formatNumber(r.se_title * 100)}`),
     },
     {
       label: "Sleeper adds",
       numeric: true,
-      role: "detail",
       render: (r) => (r.trending_adds == null ? "–" : r.trending_adds.toLocaleString("en-US")),
     },
   ];

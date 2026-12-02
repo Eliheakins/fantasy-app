@@ -1,46 +1,55 @@
 import { type ReactNode, useId, useState } from "react";
+import { cn } from "@/lib/utils";
 
 type Props = {
   title: string;
-  /** One or two lines under the heading, capped at the reading measure. */
+  /** One line under the heading, capped at the reading measure. */
   caption?: ReactNode;
   /** Longer method text, folded under a 44 px "How this is calculated" disclosure. */
   howCalculated?: ReactNode;
+  /** A link or button on the right of the heading row (under the heading on phones). */
+  action?: ReactNode;
   children: ReactNode;
   /** Heading level; 3 where the section sits under an h2 (a compare column). */
   level?: 2 | 3;
+  /** open: a page section, ruled off from the one before. key: the page's one green panel, holding the thing to act on. */
+  variant?: "open" | "key";
 };
 
-/** An h2 section: heading with an optional "How this is calculated" link on the same row, caption, then the content. */
-export function Section({ title, caption, howCalculated, children, level = 2 }: Props) {
+/** A page section: heading row (heading and caption, then the action and the method link), then the content.
+ * Spacing and rules between sections live in `.page-part` (index.css). */
+export function Section({ title, caption, howCalculated, action, children, level = 2, variant = "open" }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const Heading = level === 3 ? "h3" : "h2";
   return (
-    <section aria-labelledby={id} className="mt-10 border-t border-line pt-6 first:mt-0 first:border-t-0 first:pt-0">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <Heading id={id} className={level === 3 ? "text-heading font-semibold" : "text-section font-semibold"}>
-          {title}
-        </Heading>
+    <section aria-labelledby={id} className={cn("page-part", variant === "key" && "key-panel")}>
+      <div className="mb-2.5 flex flex-col items-start gap-1 md:mb-3.5 md:flex-row md:items-end md:gap-x-4">
+        <div className="min-w-0 md:mr-auto">
+          <Heading id={id} className={level === 3 ? "text-heading font-semibold" : "text-section font-semibold"}>
+            {title}
+          </Heading>
+          {caption && <p className="measure mt-0.5 text-[13px] leading-[18px] text-muted">{caption}</p>}
+        </div>
+        {action && <div className="shrink-0 text-[13px] whitespace-nowrap">{action}</div>}
         {howCalculated && (
           <button
             type="button"
             aria-expanded={open}
             aria-controls={open ? `${id}-method` : undefined}
             onClick={() => setOpen((o) => !o)}
-            className="-my-3 inline-flex min-h-[44px] items-center text-caption text-focus underline underline-offset-2 hover:text-forest"
+            className="-my-3 inline-flex min-h-[44px] shrink-0 items-center text-[13px] text-focus underline underline-offset-2 hover:text-forest"
           >
             How this is calculated
           </button>
         )}
       </div>
-      {caption && <p className="measure mt-1 text-caption text-muted">{caption}</p>}
       {howCalculated && open && (
-        <div id={`${id}-method`} className="measure mt-2 rounded-lg border border-line p-3 text-caption text-muted">
+        <div id={`${id}-method`} className="measure mb-3 rounded-lg border border-line p-3 text-caption text-muted">
           {howCalculated}
         </div>
       )}
-      <div className="mt-3">{children}</div>
+      {children}
     </section>
   );
 }

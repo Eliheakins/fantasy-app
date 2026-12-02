@@ -3,11 +3,8 @@ import { type Breakpoint, useMinWidth } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { tableHeadRowClass } from "@/components/ui/styles";
 
-/** primary: the row's identity (row header, row title). secondary: key numbers, shown on the row.
- * detail: folded under "More" on the row. Unflagged columns are secondary; with no primary flag, column 1 is primary. */
-type ColumnRole = "primary" | "secondary" | "detail";
-
-export type Column<T> = { label: string; render: (row: T) => ReactNode; numeric?: boolean; role?: ColumnRole };
+/** primary: the row's identity (the row header, the stacked row's title). With no primary flag, column 1 is primary. */
+export type Column<T> = { label: string; render: (row: T) => ReactNode; numeric?: boolean; role?: "primary" };
 
 type Props<T> = {
   caption: string;
@@ -16,11 +13,16 @@ type Props<T> = {
   rowKey: (row: T, index: number) => string;
   /** Emphasised row (my team); the caller also puts a text marker in a cell. */
   isStrong?: (row: T) => boolean;
-  /** Width at which the table takes over from cards. lg, because the nav rail leaves ~540 px at 768. */
+  /** Width at which a wide table takes over from stacked rows. */
   breakpoint?: Breakpoint;
 };
 
 type FormProps<T> = Omit<Props<T>, "breakpoint">;
+
+/** Tables with more columns than this stack on phones; narrower ones fit as they are. */
+const MAX_PHONE_COLUMNS = 3;
+/** Row rule on the page; `.key-panel .border-track` turns it panel-line inside the key panel. */
+const rowRuleClass = "border-b border-track last:border-b-0";
 
 function primaryIndex<T>(columns: readonly Column<T>[]): number {
   const flagged = columns.findIndex((c) => c.role === "primary");
@@ -29,18 +31,16 @@ function primaryIndex<T>(columns: readonly Column<T>[]): number {
 
 function TableForm<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<T>) {
   const head = primaryIndex(columns);
+  const align = (c: Column<T>, ci: number) => c.numeric && ci !== head && "text-right tabular-nums whitespace-nowrap";
+  // The scroller reaches into the margin by my row's bleed (bar included) and pads it back, so the bar is not clipped.
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+    <div className="-mx-3 overflow-x-auto px-3 md:-mx-4 md:px-4" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full text-body">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className={tableHeadRowClass}>
-            {columns.map((c) => (
-              <th
-                key={c.label}
-                scope="col"
-                className={cn("px-2 py-1 font-normal", c.numeric && columns.indexOf(c) !== head && "text-right")}
-              >
+            {columns.map((c, ci) => (
+              <th key={c.label} scope="col" className={cn("px-3 font-medium whitespace-nowrap first:pl-0 last:pr-0", align(c, ci))}>
                 {c.label}
               </th>
             ))}
@@ -48,9 +48,9 @@ function TableForm<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<T>
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={rowKey(row, i)} className={cn("border-b border-line", isStrong?.(row) && "mine-row font-semibold")}>
+            <tr key={rowKey(row, i)} className={cn(rowRuleClass, isStrong?.(row) && "mine-row")}>
               {columns.map((c, ci) => {
-                const cls = cn("px-2 py-1 align-top", c.numeric && ci !== head && "text-right tabular-nums");
+                const cls = cn("px-3 align-top first:pl-0 last:pr-0", align(c, ci));
                 return ci === head ? (
                   <th key={c.label} scope="row" className={cn(cls, "text-left [font-weight:inherit] text-ink")}>
                     {c.render(row)}
@@ -69,50 +69,31 @@ function TableForm<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<T>
   );
 }
 
-function Field<T>({ column, row }: { column: Column<T>; row: T }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-caption text-muted">{column.label}</dt>
-      <dd className={cn(column.numeric && "tabular-nums")}>{column.render(row)}</dd>
-    </div>
-  );
-}
-
-function CardForm<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<T>) {
+function StackedRows<T>({ caption, columns, rows, rowKey, isStrong }: FormProps<T>) {
   const head = columns[primaryIndex(columns)];
   const rest = columns.filter((c) => c !== head);
-  const key = rest.filter((c) => c.role !== "detail");
-  const more = rest.filter((c) => c.role === "detail");
   return (
-    <ul aria-label={caption} className="border-t-[1.5px] border-forest">
+    <ul aria-label={caption}>
       {rows.map((row, i) => (
-        <li key={rowKey(row, i)} className={cn("border-b border-line py-3", isStrong?.(row) && "mine-row pl-3")}>
-          <div className={cn("text-body", isStrong?.(row) ? "font-semibold" : "font-medium")}>{head?.render(row)}</div>
-          {key.length > 0 && (
-            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
-              {key.map((c) => (
-                <Field key={c.label} column={c} row={row} />
-              ))}
-            </dl>
-          )}
-          {more.length > 0 && (
-            <details className="mt-1">
-              <summary className="flex min-h-[44px] cursor-pointer items-center text-caption text-forest">More</summary>
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-2 pb-1">
-                {more.map((c) => (
-                  <Field key={c.label} column={c} row={row} />
-                ))}
-              </dl>
-            </details>
-          )}
+        <li key={rowKey(row, i)} className={cn(rowRuleClass, "py-3", isStrong?.(row) && "mine-row")}>
+          <p className="text-[14.5px] font-semibold">{head?.render(row)}</p>
+          <dl className="mt-1.5 grid grid-cols-3 gap-x-3.5 gap-y-1.5">
+            {rest.map((c) => (
+              <div key={c.label} className="min-w-0">
+                <dt className="text-[11px] leading-4 font-normal text-muted">{c.label}</dt>
+                <dd className={cn(c.numeric && "tabular-nums")}>{c.render(row)}</dd>
+              </div>
+            ))}
+          </dl>
         </li>
       ))}
     </ul>
   );
 }
 
-/** A table from the breakpoint up; one divided row per item below it. */
-export function ResponsiveTable<T>({ breakpoint = "lg", ...props }: Props<T>) {
+/** The one wide-table pattern: a real table from the breakpoint up; below it, a table of more than three columns
+ * becomes stacked rows (title, then every other value labelled, three across). */
+export function ResponsiveTable<T>({ breakpoint = "md", ...props }: Props<T>) {
   const wide = useMinWidth(breakpoint);
-  return wide ? <TableForm {...props} /> : <CardForm {...props} />;
+  return wide || props.columns.length <= MAX_PHONE_COLUMNS ? <TableForm {...props} /> : <StackedRows {...props} />;
 }

@@ -43,7 +43,6 @@ const COLUMNS: readonly Column<FoundTrade>[] = [
   { label: "Needs filled", render: (r) => <FillsNote r={r} /> },
   {
     label: "Market value",
-    role: "detail",
     render: (r) =>
       r.market ? (
         <span className="text-muted">
@@ -54,7 +53,7 @@ const COLUMNS: readonly Column<FoundTrade>[] = [
         ""
       ),
   },
-  { label: "Title error (\u00b1 pp)", role: "detail", numeric: true, render: (r) => toPoints(r.se_title).toFixed(2) },
+  { label: "Title error (\u00b1 pp)", numeric: true, render: (r) => toPoints(r.se_title).toFixed(2) },
 ];
 
 function FoundTradesTable({ rows }: { rows: readonly FoundTrade[] }) {

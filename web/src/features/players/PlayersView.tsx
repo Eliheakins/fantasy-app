@@ -28,10 +28,10 @@ function columns(showOwner: boolean): Column<OutlookRow>[] {
         </>
       ),
     },
-    ...(showOwner ? [{ label: "Owner", role: "detail" as const, render: (r: OutlookRow) => r.owner }] : []),
+    ...(showOwner ? [{ label: "Owner", render: (r: OutlookRow) => r.owner }] : []),
     { label: "Outlook", render: (r) => <span className={cn(r.label === "Injured" && "text-warning")}>{r.label}</span> },
-    { label: "Last 4 games (pts/g)", numeric: true, role: "detail", render: (r) => formatNumber(r.recent_ppg) },
-    { label: "Usage worth (pts/g)", numeric: true, role: "detail", render: (r) => formatNumber(r.expected_ppg) },
+    { label: "Last 4 games (pts/g)", numeric: true, render: (r) => formatNumber(r.recent_ppg) },
+    { label: "Usage worth (pts/g)", numeric: true, render: (r) => formatNumber(r.expected_ppg) },
     { label: "Next 4 games (pts/g)", numeric: true, render: (r) => formatNumber(r.next_ppg) },
     {
       label: "Change (pts/g)",
@@ -40,7 +40,7 @@ function columns(showOwner: boolean): Column<OutlookRow>[] {
     },
     { label: "Next game", render: (r) => r.next_game ?? "–" },
     { label: "Chance to play", numeric: true, render: (r) => formatPercent(r.chance_to_play) },
-    { label: "Why", role: "detail", render: (r) => <span className={WHY_MIN_WIDTH}>{r.why || "–"}</span> },
+    { label: "Why", render: (r) => <span className={WHY_MIN_WIDTH}>{r.why || "–"}</span> },
   ];
 }
 

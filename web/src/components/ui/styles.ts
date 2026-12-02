@@ -3,8 +3,8 @@
 /** The Forest caps label: the eyebrow over a page's h1 and the small control and panel headings. */
 export const eyebrowClass = "text-caption font-semibold uppercase tracking-wide text-focus";
 
-/** A table's header row: the Forest rule under it and small muted labels. */
-export const tableHeadRowClass = "border-b-[1.5px] border-forest text-left text-caption text-muted";
+/** A table's header row: a 1 px Forest rule under small muted labels (cells add `font-medium`). */
+export const tableHeadRowClass = "border-b border-forest text-left text-caption text-muted";
 
 /** A text link (or a button that reads as one) with a 44 px touch height. */
 export const linkButtonClass = "inline-flex min-h-[44px] items-center underline";

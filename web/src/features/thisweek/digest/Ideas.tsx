@@ -21,7 +21,6 @@ const WAIVER_COLUMNS: Column<MoveIdeaRow>[] = [
   {
     label: "Title error (± % pts)",
     numeric: true,
-    role: "detail",
     render: (r) => (r.se_title === null ? "–" : `±${formatNumber(r.se_title * 100)}`),
   },
 ];

@@ -36,8 +36,12 @@
   --lf-panel: #e0eee4;
   --lf-panel-line: #c9dbcf;
   --lf-line: #d9e3dc;
-  /* table header rows */
-  --lf-band: #e8f0ea;
+  /* the 1 px rule between open sections */
+  --lf-rule: #d3ddd6;
+  /* row rules in tables and lists, and bar tracks, on the page */
+  --lf-track: #dfe8e2;
+  /* my row's tint on the page (white inside the key panel) */
+  --lf-mine: #e3efe6;
   --lf-ink: #13201a;
   --lf-label: #2e3a33;
   --lf-muted: #56635c;
@@ -48,6 +52,8 @@
   --lf-chrome-tabs: #1a4a37;
   --lf-chrome-text: #cfe5d9;
   --lf-chrome-accent: #9fe0bc;
+  /* pill borders and dividers on the Forest band */
+  --lf-chrome-line: #3d6b57;
   --lf-chart-other: #748179;
   --lf-better: #157a3d;
   --lf-worse: #b4261a;
@@ -66,6 +72,8 @@
     --page-pad: 12px;
     --fs-h1: 30px;
     --lh-h1: 36px;
+    --fs-section: 18px;
+    --lh-section: 26px;
     --chrome-h: 0px;
   }
 }
@@ -78,6 +86,9 @@
   --color-panel: var(--lf-panel);
   --color-panel-line: var(--lf-panel-line);
   --color-line: var(--lf-line);
+  --color-rule: var(--lf-rule);
+  --color-track: var(--lf-track);
+  --color-mine: var(--lf-mine);
   --color-ink: var(--lf-ink);
   --color-label: var(--lf-label);
   --color-muted: var(--lf-muted);
@@ -87,6 +98,7 @@
   --color-chrome-tabs: var(--lf-chrome-tabs);
   --color-chrome-text: var(--lf-chrome-text);
   --color-chrome-accent: var(--lf-chrome-accent);
+  --color-chrome-line: var(--lf-chrome-line);
   --color-chart-other: var(--lf-chart-other);
   --color-better: var(--lf-better);
   --color-worse: var(--lf-worse);
@@ -115,6 +127,8 @@
   --text-caption: var(--fs-caption);
   --text-caption--line-height: var(--lh-caption);
   --font-sans: var(--font-body);
+  /* Newsreader, as `font-serif` (key numbers) */
+  --font-serif: var(--font-display);
   /* stacking layers, as `z-<name>`; the scale is in web/CLAUDE.md. Equal values are deliberate: the later element wins. */
   --z-index-raised: 10;
   --z-index-tab-bar: 10;
@@ -165,30 +179,148 @@ h1,
   max-width: var(--measure);
 }
 
-/* The page's one key result: stronger sage under a 3px Forest rule. */
+/* The page's one key panel, holding the thing to act on: panel green under a 3 px Forest rule. Inside it, row rules
+   are panel-line and my row is white. */
 .key-panel {
   background: var(--lf-panel);
+  border: 1px solid var(--lf-panel-line);
   border-top: 3px solid var(--lf-forest);
-  border-radius: 2px 2px 0.75rem 0.75rem;
-  padding: 1.25rem;
+  border-radius: 10px;
+  padding: 22px 26px;
+}
+.key-panel .border-track {
+  border-color: var(--lf-panel-line);
+}
+@media (max-width: 767px) {
+  .key-panel {
+    padding: 16px;
+  }
 }
 
-/* My row in a table or list: the panel sage with a Forest bar on the left. */
+/* My row: the mine tint, semibold, and a 3 px Forest bar out in the left margin. Box shadows, so the layout does not
+   shift; in a table the cells carry them (1 px covers the seam between cells). */
 .mine-row {
-  background: var(--lf-panel);
-  box-shadow: inset 4px 0 0 var(--lf-forest);
+  --mine-bg: var(--lf-mine);
+  --mine-bleed: 12px;
+  font-weight: 600;
+}
+.key-panel .mine-row {
+  --mine-bg: var(--lf-surface);
+}
+.mine-row:not(tr),
+tr.mine-row > * {
+  background: var(--mine-bg);
+}
+tr.mine-row > * {
+  box-shadow: 1px 0 0 var(--mine-bg);
+}
+tr.mine-row > :first-child {
+  box-shadow:
+    calc(-1 * var(--mine-bleed)) 0 0 var(--mine-bg),
+    calc(-1 * var(--mine-bleed) - 3px) 0 0 var(--lf-forest),
+    1px 0 0 var(--mine-bg);
+}
+tr.mine-row > :last-child {
+  box-shadow: var(--mine-bleed) 0 0 var(--mine-bg);
+}
+.mine-row:not(tr),
+tr.mine-row > :only-child {
+  box-shadow:
+    calc(-1 * var(--mine-bleed)) 0 0 var(--mine-bg),
+    calc(-1 * var(--mine-bleed) - 3px) 0 0 var(--lf-forest),
+    var(--mine-bleed) 0 0 var(--mine-bg);
+}
+/* the phone page pad is 12 px, so the bar sits in it rather than past the screen edge */
+@media (max-width: 767px) {
+  .mine-row {
+    --mine-bleed: 9px;
+  }
 }
 
-/* Section headings carry a short Forest bar, so each section start is easy to find. */
-h2.text-section::before {
-  content: "";
-  display: inline-block;
-  width: 4px;
-  height: 0.8em;
-  margin-right: 10px;
-  border-radius: 2px;
-  background: var(--lf-forest);
-  vertical-align: -0.02em;
+@layer components {
+  /* Page parts (Section, Pair): 40 px apart; two open parts in a row also get a 1 px rule with 36 px under it (28 and
+     24 on phones). No rule on the first part, on a key panel or on the part right after one. */
+  .page-part:not(:first-child) {
+    margin-top: 40px;
+  }
+  .page-part:not(:first-child, .key-panel, .key-panel + *) {
+    border-top: 1px solid var(--lf-rule);
+    padding-top: 36px;
+  }
+  @media (max-width: 767px) {
+    .page-part:not(:first-child) {
+      margin-top: 28px;
+    }
+    .page-part:not(:first-child, .key-panel, .key-panel + *) {
+      padding-top: 24px;
+    }
+  }
+
+  /* Pair: two parts side by side, 56 px apart, from md up; stacked below md with a rule and 24 px between. */
+  .page-pair {
+    display: grid;
+    align-items: start;
+  }
+  .page-pair > *,
+  .page-pair > .page-part {
+    min-width: 0;
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+  @media (min-width: 768px) {
+    .page-pair {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 56px;
+    }
+  }
+  @media (max-width: 767px) {
+    .page-pair > :not(:first-child) {
+      margin-top: 24px;
+      border-top: 1px solid var(--lf-rule);
+      padding-top: 24px;
+    }
+  }
+
+  /* Stat strip: items split by 1 px rules, in one row from md up; a 2x2 grid on phones and inside a pair. */
+  .stat-strip {
+    --strip-line: var(--lf-rule);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+  }
+  .key-panel .stat-strip {
+    --strip-line: var(--lf-panel-line);
+  }
+  .stat-strip > * {
+    min-width: 0;
+    border-left: 1px solid var(--strip-line);
+    padding-left: 14px;
+  }
+  .stat-strip > :nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  @media (min-width: 768px) {
+    .stat-strip {
+      row-gap: 20px;
+    }
+    .stat-strip > * {
+      padding-inline: 32px;
+    }
+    .stat-strip:not(.page-pair *) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .stat-strip:not(.page-pair *) > * {
+      border-left: 1px solid var(--strip-line);
+      padding-left: 32px;
+    }
+    .stat-strip:not(.page-pair *) > :first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+  }
 }
 
 /* Links are Forest unless a utility sets their colour (base layer, so utilities win). */
@@ -215,10 +347,7 @@ code {
   }
 }
 
-/* Table rhythm; the head rule and row rules live in ResponsiveTable. Header rows sit on a light sage band. */
-thead > tr {
-  background: var(--lf-band);
-}
+/* Table rhythm; the head rule (tableHeadRowClass) and row rules live in ResponsiveTable. */
 /* column headers only: a row header (th scope=row) keeps its own colour, ink by default */
 thead th {
   text-transform: var(--th-transform);
