@@ -1,4 +1,4 @@
-import { RadioGroup, pillOptionClass } from "@/components/RadioGroup";
+import { RadioGroup } from "@/components/RadioGroup";
 import { Section } from "@/components/Section";
 import { Comparison } from "./Comparison";
 import { RECOMMENDED_OBJECTIVE } from "./calls";
@@ -26,14 +26,7 @@ export function OtherWays({ odds, objective, chosen, onPick }: Props) {
         </p>
       )}
       {lineupsDiffer(odds.comparison) && (
-        <RadioGroup
-          label="Optimize for"
-          options={OBJECTIVES}
-          value={objective}
-          onChange={onPick}
-          className="mt-3 flex flex-wrap gap-2"
-          optionClassName={pillOptionClass}
-        />
+        <RadioGroup label="Optimize for" options={OBJECTIVES} value={objective} onChange={onPick} look="pill" className="mt-3" />
       )}
       {odds.swap?.differs && odds.swap.text && (
         <p role="note" className="mt-4 rounded-xl border border-line p-4 text-body text-label">
