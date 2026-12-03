@@ -1538,3 +1538,8 @@ Designed over 14 mockup rounds; the spec is `docs/spec/navigation.md`, which rep
 - **Accessibility:** focus rings at 8:1 or better on the league switch, 44 px hit areas on band chips, a `chrome-field-line` token (4.0:1) for field edges on the Forest band, aria-disabled buttons that keep focus, and no recharts tab stop inside charts.
 - **Not changed:** the played week in Weeks ahead stays unmuted (no played-week flag in the grid data), and the feature folders keep their old names (`thisweek`, `lineup`, `season`) until a separate rename.
 
+
+## 2026-12-03: ESLint dependency bump for a critical npm advisory
+
+- **Why:** the 2026-12-02 deploy stopped at `make audit`. `cross-spawn` 7.0.6, pulled in only by ESLint, has a critical advisory (GHSA-ghv9-86vm-4v8m, command injection when spawning batch files on Windows). It is development only and the app never runs on Windows, but the gate blocks any high or critical npm advisory.
+- **Change:** eslint 10.14.0 to 10.16.0 and typescript-eslint 8.72.1 to 8.74.0, which moves `cross-spawn` to 7.1.2 and `minimatch` past its moderate advisories. `npm audit` now reports 0 vulnerabilities; `make check` passes with no lint changes.
