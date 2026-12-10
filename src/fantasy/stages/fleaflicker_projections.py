@@ -15,7 +15,6 @@ the site's default scoring.
 Run: uv run python -m fantasy.stages.fleaflicker_projections
 """
 
-import html
 import json
 import re
 import time
@@ -31,7 +30,7 @@ from fantasy import store
 from fantasy._runs import note_soft_failure
 from fantasy.config import load_config
 from fantasy.stages.crosswalk import norm_team
-from fantasy.stages.outside_projections import USER_AGENT
+from fantasy.stages.outside_projections import USER_AGENT, _text
 
 TABLE = "fleaflicker_proj_snapshots"
 LEADERS_URL = "https://www.fleaflicker.com/nfl/leaders"
@@ -96,10 +95,6 @@ _FIELDS = {
 Fetcher = Callable[[str, int], str]  # (position, row offset) -> page body
 
 
-def _text(cell: str) -> str:
-    return html.unescape(re.sub(r"<[^>]+>", "", cell)).strip()
-
-
 def _number(text: str) -> float | None:
     try:
         return float(text.replace(",", ""))
@@ -157,6 +152,8 @@ def parse_page(page: str, position: str) -> list[dict[str, Any]]:
         fields = {
             k: (m.group(1).strip() if (m := p.search(row)) else None) for k, p in _FIELDS.items()
         }
+        if fields["name"] is None:  # a markup change would otherwise archive nameless rows
+            raise ValueError(f"Fleaflicker {position}: row without a player name")
         stats = {
             key: number
             for col, key in STAT_KEYS.items()
@@ -196,6 +193,7 @@ def snapshot(fetch: Fetcher, season: int, fetched_at: str, pause: float) -> pl.D
     first = True
     for position in POSITION_CODE:
         pages = UNIT_PAGES if position in ("K", "DEF") else PAGES
+        seen: set[str] = set()
         for offset in range(0, pages * PAGE_ROWS, PAGE_ROWS):
             if not first:
                 time.sleep(pause)
@@ -206,6 +204,10 @@ def snapshot(fetch: Fetcher, season: int, fetched_at: str, pause: float) -> pl.D
                 if page_season != season:  # an off-season page must not be filed as this season
                     raise ValueError(f"page is for season {page_season}, not {season}")
                 parsed = parse_page(page, position)
+                ids = {r["source_id"] for r in parsed}
+                if ids & seen:  # the pager ignored the offset
+                    raise ValueError("pager returned a page already read")
+                seen |= ids
             except Exception as err:  # noqa: BLE001 - fail soft: a site change must not stop refresh
                 print(f"warning: fleaflicker {position} offset {offset} skipped: {err!r}")
                 note_soft_failure(f"fleaflicker {position}: {err!r}")

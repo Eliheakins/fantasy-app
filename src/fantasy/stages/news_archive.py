@@ -106,21 +106,30 @@ def _trending(data_dir: Path | None) -> int:
 
 
 def _waivers(data_dir: Path | None) -> int:
-    league_ids = store.read_table("leagues", "raw", data_dir)["league_id"].unique().sort()
+    """Today's waiver positions for each league that has none yet (UTC day), so a league that
+    failed earlier today is asked again. Appended without `with_archive`: a same-run retry must
+    keep the leagues it already saved, and only missing leagues are fetched, so none repeats."""
     now = datetime.now(UTC).isoformat(timespec="seconds")
-
-    def build() -> pl.DataFrame:
-        frames = [pl.DataFrame(schema=store.SCHEMAS[WAIVERS])]
-        for league_id in league_ids:
-            try:
-                rosters = sleeper.fetch(f"/league/{league_id}/rosters")
-                frames.append(waiver_frame(league_id, rosters, now))
-            except ISOLATED_ERRORS as err:  # one league gone must not end everyone's history
-                print(f"warning: {WAIVERS} league {league_id} skipped: {err!r}")
-                note_soft_failure(f"{WAIVERS} league {league_id}: {err!r}")
-        return pl.concat(frames)
-
-    return _append_once(WAIVERS, now[:10], build, data_dir)
+    old = store.read_archive(WAIVERS, data_dir)
+    done = set(old.filter(pl.col("fetched_at").str.starts_with(now[:10]))["league_id"].to_list())
+    league_ids = store.read_table("leagues", "raw", data_dir)["league_id"].unique().sort()
+    missing = [lid for lid in league_ids if lid not in done]
+    if not missing:
+        print(f"{WAIVERS}: every league has a snapshot from {now[:10]}")
+        return 0
+    frames = [old]
+    for league_id in missing:
+        try:
+            frames.append(
+                waiver_frame(league_id, sleeper.fetch(f"/league/{league_id}/rosters"), now)
+            )
+        except ISOLATED_ERRORS as err:  # one league gone must not end everyone's history
+            print(f"warning: {WAIVERS} league {league_id} skipped: {err!r}")
+            note_soft_failure(f"{WAIVERS} league {league_id}: {err!r}")
+    if len(frames) == 1:
+        return 0
+    store.write_table(WAIVERS, pl.concat(frames), "archive", data_dir)
+    return sum(f.height for f in frames[1:])
 
 
 SNAPSHOTS: dict[str, Callable[[Path | None], int]] = {

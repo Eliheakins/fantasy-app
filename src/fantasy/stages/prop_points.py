@@ -92,6 +92,12 @@ PRIMARY = {
     "WR": ("player_receptions", "player_reception_yds"),
     "TE": ("player_receptions", "player_reception_yds"),
 }
+
+
+def _markets(td_markets: bool) -> tuple[str, ...]:
+    return (*MARKETS, *TD_MARKETS) if td_markets else tuple(MARKETS)
+
+
 PRIMARY_TD = {
     **PRIMARY,
     "QB": ("player_pass_yds", PASS_TDS),
@@ -185,7 +191,7 @@ def event_lines(
     """One row per book, market and player with an Over and an Under at the same line. With
     `td_markets`, also TD_MARKETS, an anytime-TD "Yes" price as p_over (its implied probability)
     with no line."""
-    markets = (*MARKETS, *TD_MARKETS) if td_markets else tuple(MARKETS)
+    markets = _markets(td_markets)
     head = {
         "stamp": stamp,
         "event_id": event["id"],
@@ -199,18 +205,7 @@ def event_lines(
             if market["key"] not in markets:
                 continue
             if market["key"] == ANYTIME_TD:
-                rows += [
-                    {
-                        **head,
-                        "book": book["key"],
-                        "market": ANYTIME_TD,
-                        "player": o["description"],
-                        "line": None,
-                        "p_over": implied(o["price"]),
-                    }
-                    for o in market["outcomes"]
-                    if o.get("name") == "Yes" and o.get("description")
-                ]
+                rows += _anytime_rows(head, book["key"], market["outcomes"])
                 continue
             price = {
                 (o.get("description"), o.get("point"), o["name"]): o["price"]
@@ -234,6 +229,24 @@ def event_lines(
     return rows
 
 
+def _anytime_rows(
+    head: dict[str, Any], book: str, outcomes: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """One row per player with an anytime-TD "Yes" price: its implied chance as p_over, no line."""
+    return [
+        {
+            **head,
+            "book": book,
+            "market": ANYTIME_TD,
+            "player": o["description"],
+            "line": None,
+            "p_over": implied(o["price"]),
+        }
+        for o in outcomes
+        if o.get("name") == "Yes" and o.get("description")
+    ]
+
+
 def read_snapshots(odds_dir: Path = ODDS_DIR, td_markets: bool = False) -> pl.DataFrame:
     """Every line in every finished snapshot folder (`event_lines`)."""
     rows: list[dict[str, Any]] = []
@@ -250,7 +263,7 @@ def read_snapshots(odds_dir: Path = ODDS_DIR, td_markets: bool = False) -> pl.Da
     return pl.DataFrame(rows, schema=LINE_SCHEMA)
 
 
-def scale_to_count(q: np.ndarray, target: float) -> np.ndarray:
+def scale_to_count(q: np.ndarray, target: float, label: str = "") -> np.ndarray:
     """p = min(s * q, P_MAX) with one s so that sum(-ln(1 - p)) = target (a player can score
     twice, so the Poisson count, not sum(p)); q capped at P_MAX when no s reaches the target."""
     q = np.minimum(q, P_MAX)
@@ -260,6 +273,7 @@ def scale_to_count(q: np.ndarray, target: float) -> np.ndarray:
 
     lo, hi = 1e-3, 1.0 / q.max()
     if gap(lo) * gap(hi) > 0:
+        print(f"warning: anytime-TD prices {label} cannot reach {target:.2f} touchdowns; unscaled")
         return q
     scale = float(brentq(gap, lo, hi))
     return np.minimum(scale * q, P_MAX)
@@ -279,8 +293,10 @@ def devig_anytime(lines: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
     ).drop_nulls()
     yes = yes.join(targets, on=["gameday", "home", "away"])
     scaled = [
-        g.with_columns(p_over=pl.Series(scale_to_count(g["p_over"].to_numpy(), g["target"][0])))
-        for _, g in yes.group_by("event_id", "book")
+        g.with_columns(
+            p_over=pl.Series(scale_to_count(g["p_over"].to_numpy(), g["target"][0], f"{e} {b}"))
+        )
+        for (e, b), g in yes.group_by("event_id", "book")
     ]
     return pl.concat([lines.filter(~is_td), *(g.drop("target") for g in scaled)])
 
@@ -384,7 +400,7 @@ def implied_points(
     `td_markets`) line and a lag row. `props`: gsis_id, position, market, prop_mean."""
     if not positions:
         return pl.DataFrame(schema={"gsis_id": pl.String, "projection": pl.Float64})
-    markets = (*MARKETS, *TD_MARKETS) if td_markets else tuple(MARKETS)
+    markets = _markets(td_markets)
     primary = PRIMARY_TD if td_markets else PRIMARY
     wide = props.group_by("gsis_id", "position").agg(
         pl.col("prop_mean").filter(pl.col("market") == m).mean().alias(m) for m in markets
@@ -403,6 +419,13 @@ def implied_points(
     if td_markets:
         x = x + priced_td_change(scoring)
     return rows.select("gsis_id", projection=x + pl.col("rest"))
+
+
+def missing_td_markets(props: pl.DataFrame) -> list[str]:
+    """TD_MARKETS with no row in this week's props: their players fall back to lagged touchdowns
+    (and TEs leave the prop source), so a market that stops arriving must be reported."""
+    present = set(props["market"].unique().to_list())
+    return [m for m in TD_MARKETS if m not in present]
 
 
 def priced_td_change(scoring: dict[str, float]) -> pl.Expr:
@@ -547,6 +570,9 @@ def run(data_dir: Path | None = None, odds_dir: Path = ODDS_DIR) -> tuple[int, i
     try:
         td = config.prop_td_markets
         props = _week_props(data_dir, odds_dir, schedule, td)
+        if td and not props.is_empty() and (absent := missing_td_markets(props)):
+            print(f"warning: no {absent} prices for week {week}: lagged touchdowns used")
+            note_soft_failure(f"prop_points: no {absent} prices for week {week}")
         positions = (*config.prop_positions, "QB", "TE") if td else config.prop_positions
         fetched = props.group_by("gsis_id").agg(
             pl.col("stamp").max().dt.strftime("%Y-%m-%dT%H:%M:%S+00:00").alias("fetched_at")

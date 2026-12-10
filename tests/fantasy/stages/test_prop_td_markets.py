@@ -181,3 +181,16 @@ def test_the_switch_is_off_unless_the_config_turns_it_on(tmp_path: Path) -> None
     path.write_text(body.format(extra='prop_td_markets = "false"'))
     with pytest.raises(ValueError, match="prop_td_markets"):
         load_config(path)
+
+
+def test_missing_touchdown_markets_are_named() -> None:
+    props = pl.DataFrame({"market": ["player_rush_yds", pp.PASS_TDS]})
+    assert pp.missing_td_markets(props) == [pp.ANYTIME_TD]
+    assert pp.missing_td_markets(props.with_columns(pl.lit(pp.ANYTIME_TD).alias("market"))) == [
+        pp.PASS_TDS
+    ]
+
+
+def test_an_unreachable_count_is_reported(capsys: pytest.CaptureFixture[str]) -> None:
+    pp.scale_to_count(np.array([0.995, 0.2]), 50.0, "e1 fanduel")
+    assert "e1 fanduel" in capsys.readouterr().out

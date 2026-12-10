@@ -156,8 +156,13 @@ def test_waiver_positions_once_a_day_and_one_bad_league_does_not_stop_the_rest(
         ("L1", 3, None),
     ]
     assert fake.calls == 3
-    assert na.run(tmp_path) == 0  # same UTC day: no call at all
-    assert fake.calls == 3
+    assert na.run(tmp_path) == 0  # same UTC day: only the leagues still missing are asked again
+    assert fake.calls == 5
+    fake.replies["L2"] = rosters[:1]
+    assert na.run(tmp_path) == 1  # L2 recovers the same day
+    assert fake.calls == 7
+    archive = store.read_archive(na.WAIVERS, tmp_path)
+    assert sorted(archive["league_id"].unique().to_list()) == ["L1", "L2"]
 
 
 def test_the_new_tables_are_written_empty_by_the_deploy() -> None:

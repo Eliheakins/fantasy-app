@@ -199,3 +199,15 @@ def test_parse_page_reads_kicker_and_defense_pages() -> None:
         "yds_allow": 330.0,
     }  # fmt: skip
     assert d["points"] == 7.1
+
+
+def test_a_row_without_a_name_fails_the_page() -> None:
+    with pytest.raises(ValueError, match="name"):
+        fp.parse_page(page("RB", [RB_ROW]).replace('class="player-text"', 'class="renamed"'), "RB")
+
+
+def test_a_pager_that_repeats_a_page_stops_the_position(capsys: pytest.CaptureFixture[str]) -> None:
+    full = page("RB", [RB_ROW] * fp.PAGE_ROWS)
+    rows = fp.snapshot(lambda pos, _: full if pos == "RB" else page("RB", []), 2026, "t", 0)
+    assert rows.height == fp.PAGE_ROWS  # the repeated pages are not archived again
+    assert "already read" in capsys.readouterr().out
