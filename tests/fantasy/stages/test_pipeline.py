@@ -151,6 +151,8 @@ def test_the_stage_list_is_what_make_refresh_ran_before() -> None:
         "crosswalk",
         "score",
         "odds_snapshot",
+        "propline_snapshot",
+        "endzone_backfill",
         "prop_points",
         "streaming",
         "project",
@@ -192,7 +194,7 @@ def test_the_sleeper_profile_writes_no_archive_and_keeps_the_week_rolled_over() 
         "learn",
     }
     assert not archive_writers & set(names)
-    assert {"streaming", "odds_snapshot"}.isdisjoint(names)
+    assert {"streaming", "odds_snapshot", "propline_snapshot", "endzone_backfill"}.isdisjoint(names)
     simulate = next(s for s in pipeline.SLEEPER_STAGES if s.name == "simulate")
     assert simulate.args == ("--no-archive",)
 

@@ -72,6 +72,9 @@ STAGES: tuple[Stage, ...] = (
     Stage("crosswalk", "fantasy.stages.crosswalk"),
     Stage("score", "fantasy.stages.score"),
     Stage("odds_snapshot", "fantasy.stages.snapshot_odds", required=False, args=("--auto",)),
+    Stage("propline_snapshot", "fantasy.stages.propline_snapshot", False, True),  # archive only
+    # archive only; not retried: a lost reply to a paid call would buy the game again
+    Stage("endzone_backfill", "fantasy.stages.endzone_backfill", required=False),
     Stage("prop_points", "fantasy.stages.prop_points", required=False),
     Stage("streaming", "fantasy.stages.streaming", required=False),
     Stage("project", "fantasy.stages.project"),

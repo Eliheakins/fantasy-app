@@ -67,16 +67,22 @@ def parse_env_line(line: str) -> tuple[str, str] | None:
     return name.strip(), value
 
 
-def api_key(env_file: Path = ROOT / ".env") -> str:
-    key = os.environ.get("ODDS_API_KEY")
+def api_key(env_file: Path = ROOT / ".env", name: str = "ODDS_API_KEY") -> str:
+    """The key `name` from the environment, else from `.env`. Never print or log it."""
+    key = os.environ.get(name)
     if not key and env_file.exists():
         for line in env_file.read_text().splitlines():
             parsed = parse_env_line(line)
-            if parsed and parsed[0] == "ODDS_API_KEY":
+            if parsed and parsed[0] == name:
                 key = parsed[1]
     if not key:
-        raise RuntimeError("ODDS_API_KEY is not set: export it or put it in .env")
+        raise RuntimeError(f"{name} is not set: export it or put it in .env")
     return key
+
+
+def redact(text: str, key: str) -> str:
+    """`text` with every copy of `key` blanked, for messages that may quote a request."""
+    return text.replace(key, "[key]") if key else text
 
 
 def _get(url: str, params: dict[str, str]) -> httpx2.Response:
