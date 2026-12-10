@@ -47,7 +47,16 @@ import polars as pl
 from scipy.stats import t as student_t
 
 from fantasy import store
-from fantasy._scorecard import KEY, _at, _kickoff_frame, _last_before_kickoff, _sleeper_points, score_games
+from fantasy._scorecard import (
+    KEY,
+    _at,
+    _kickoff_frame,
+    _last_before_kickoff,
+    _sleeper_points,
+    game_meta,
+    score_games,
+    with_zero_point_games,
+)
 from fantasy.sim.blend import SLEEPER_WEIGHT
 from fantasy.config import load_config
 from fantasy.stages import outside_projections as op
@@ -276,8 +285,15 @@ def league_rows(league: dict) -> tuple[pl.DataFrame, dict[str, int], pl.DataFram
     lid = league["league_id"]
     snaps = store.read_table("proj_snapshots", "archive").filter(pl.col("league_id") == lid)
     meta = store.read_table("proj_baseline").filter(pl.col("league_id") == lid)
-    games = snaps.select(*KEY).unique().join(meta.select(*KEY, "team", "position"), on=KEY, how="left")
-    points = store.read_table("player_points").filter(pl.col("league_id") == lid).select(*KEY, "points")
+    nfl_snaps = store.read_table("nfl_snaps", "raw")
+    # every played game, stat line or not (the model standard's rows): snap-only games score 0
+    games = game_meta(snaps.select(*KEY).unique(), meta, nfl_snaps)
+    points = with_zero_point_games(
+        store.read_table("player_points").filter(pl.col("league_id") == lid).select(*KEY, "points"),
+        games.drop_nulls("team"),
+        nfl_snaps,
+        store.read_table("team_games"),
+    )
     kick = _kickoff_frame(games, store.read_table("nfl_schedules", "raw"))
     id_map = store.read_table("id_map").select("sleeper_id", "gsis_id")
     sleeper = _sleeper_points(store.read_table("sleeper_proj_snapshots", "archive"), league, id_map, games)
@@ -374,7 +390,7 @@ def main() -> None:
         blendable = scored.filter(
             pl.col("ours").is_not_null()
             & pl.col("sleeper").is_not_null()
-            & ~(pl.col("status").is_in(list(SLEEPER_ZEROED_STATUSES)) & (pl.col("sleeper") == 0))
+            & ~(pl.col("status").is_in(list(SLEEPER_ZEROED_STATUSES)).fill_null(False) & (pl.col("sleeper") == 0))
         )
         print(f"rows with both projections (production blends them): {blendable.height}, "
               f"weeks {sorted(blendable['week'].unique().to_list())}")

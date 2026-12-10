@@ -68,6 +68,7 @@ STAGES: tuple[Stage, ...] = (
     Stage("week_rollover", "fantasy.stages.week_rollover"),
     Stage("sleeper_projections", "fantasy.stages.sleeper_projections", False, True),
     Stage("outside_projections", "fantasy.stages.outside_projections", False, True),
+    Stage("fleaflicker_projections", "fantasy.stages.fleaflicker_projections", False, True),
     Stage("crosswalk", "fantasy.stages.crosswalk"),
     Stage("score", "fantasy.stages.score"),
     Stage("odds_snapshot", "fantasy.stages.snapshot_odds", required=False, args=("--auto",)),
@@ -86,7 +87,7 @@ STAGES: tuple[Stage, ...] = (
 )
 
 # The morning model run on days without a full one: odds_snapshot --auto would pull Saturday
-# 06:00 lines for Sunday and again at Sunday 08:00 (24 h reuse), doubling the credit spend.
+# 06:00 lines for Sunday and again at Sunday 11:45 (24 h reuse), doubling the credit spend.
 DAILY_STAGES = tuple(s for s in STAGES if s.name != "odds_snapshot")
 
 # Rosters, transactions and matchups between model runs, on the projections already built.

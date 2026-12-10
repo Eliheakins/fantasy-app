@@ -24,9 +24,7 @@ import numpy as np
 import polars as pl
 
 from fantasy import store
-from fantasy.sim.blend import blend
 from fantasy.stages import streaming_model as sm
-from fantasy.teams import TEAM_MAP
 from nfl_stat.pipeline.pbp_source import read_pbp
 
 HALF_LIFE = 4.0  # games
@@ -282,23 +280,6 @@ def backtest(history: pl.DataFrame, unit: str, implied: str, use_dome: bool) -> 
     )
 
 
-def sleeper_by_unit(league_id: str, id_map: pl.DataFrame) -> pl.DataFrame:
-    """Sleeper's projections keyed like ours: nflverse team code for DEF, gsis id for K."""
-    try:
-        theirs = store.read_table("proj_sleeper").filter(pl.col("league_id") == league_id)
-    except FileNotFoundError:
-        return pl.DataFrame(schema={"unit": pl.String, "week": pl.Int64, "other": pl.Float64})
-    teams = theirs.filter(pl.col("sleeper_id").str.contains(r"^[A-Z]{2,3}$")).select(
-        pl.col("sleeper_id").replace_strict(TEAM_MAP, default=pl.col("sleeper_id")).alias("unit"),
-        "week",
-        other=pl.col("projection"),
-    )
-    kickers = theirs.join(id_map.select("sleeper_id", "gsis_id"), on="sleeper_id").select(
-        pl.col("gsis_id").alias("unit"), "week", other=pl.col("projection")
-    )
-    return pl.concat([teams, kickers])
-
-
 def _unit_projection(
     hist: pl.DataFrame,
     ahead: pl.DataFrame,
@@ -306,9 +287,8 @@ def _unit_projection(
     use_dome: bool,
     kind: str,
     league_id: str,
-    id_map: pl.DataFrame,
 ) -> tuple[pl.DataFrame, tuple[float, float]]:
-    """One league's projections for DEF or K, blended with Sleeper's and tagged, and the
+    """One league's projections for DEF or K, tagged, and the
     walk-forward RMSE (model, league mean) from the same history. `hist` and `ahead` carry the
     model's features; with too little complete history the plain form-plus-implied-total method
     runs instead."""
@@ -322,7 +302,6 @@ def _unit_projection(
             rmse = sm.backtest_rmse(hist, features, BACKTEST_FROM)
         except ValueError:  # no scored week has enough complete earlier rows: report the plain one
             rmse = backtest(hist, "unit", "implied", use_dome=use_dome)
-    proj = blend(proj, sleeper_by_unit(league_id, id_map), "unit")
     tagged = proj.with_columns(pl.lit(league_id).alias("league_id"), pl.lit(kind).alias("kind"))
     return tagged, rmse
 
@@ -345,7 +324,6 @@ class Inputs:
     leagues: pl.DataFrame
     kickers: pl.DataFrame
     active_k: pl.DataFrame
-    id_map: pl.DataFrame
     teams: pl.DataFrame  # trailing team features for the K model
     player_stats: pl.DataFrame
     facts: pl.DataFrame  # defense play-by-play facts
@@ -374,7 +352,6 @@ def _load_inputs() -> Inputs:
         leagues=leagues,
         kickers=kickers,
         active_k=active_k,
-        id_map=id_map,
         teams=teams,
         player_stats=store.read_table("nfl_player_stats", "raw"),
         facts=load_play_facts(range(SCORED_FROM, last_season + 1)),
@@ -397,7 +374,7 @@ def _def_projection(
     )
     d_hist = past.rename({"team": "unit", "opp_implied": "implied"})
     d_hist, d_ahead = sm.with_form(d_hist, ahead)
-    return _unit_projection(d_hist, d_ahead, sm.DEF_FEATURES, False, "DEF", lid, data.id_map)
+    return _unit_projection(d_hist, d_ahead, sm.DEF_FEATURES, False, "DEF", lid)
 
 
 def _k_projection(
@@ -437,7 +414,7 @@ def _k_projection(
     usage = sm.kicker_trailing(data.player_stats, k_ahead.rename({"unit": "gsis_id"}))
     k_hist = _with_k_features(k_hist, data.teams, usage)
     k_ahead = _with_k_features(k_ahead, data.teams, usage)
-    return _unit_projection(k_hist, k_ahead, sm.K_FEATURES, True, "K", lid, data.id_map)
+    return _unit_projection(k_hist, k_ahead, sm.K_FEATURES, True, "K", lid)
 
 
 def _write_outputs(defense_frames: list[pl.DataFrame], projections: list[pl.DataFrame]) -> None:

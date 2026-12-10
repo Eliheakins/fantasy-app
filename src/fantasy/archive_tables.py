@@ -12,7 +12,12 @@ import polars as pl
 from fantasy import store
 
 # Add a table here in the change that registers it as a new archive table.
-NEW_ARCHIVE_TABLES = ("market_values_history",)
+NEW_ARCHIVE_TABLES = (
+    "market_values_history",
+    "trending_history",
+    "waiver_position_history",
+    "fleaflicker_proj_snapshots",
+)
 
 
 def ensure(names: tuple[str, ...] = NEW_ARCHIVE_TABLES, data_dir: Path | None = None) -> list[str]:

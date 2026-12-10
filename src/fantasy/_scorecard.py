@@ -110,6 +110,35 @@ def score_games(
     )
 
 
+SNAP_POSITIONS = {"HB": "RB", "FB": "RB"}  # nfl_snaps labels for the scored positions
+
+
+def game_meta(keys: pl.DataFrame, baseline: pl.DataFrame, nfl_snaps: pl.DataFrame) -> pl.DataFrame:
+    """`keys` (KEY) with team and position: from `baseline` (KEY, team, position), else from the
+    game's snap counts. Baseline rows exist only for games with a stat line, so without the snap
+    fallback a played game with no stat line has no team and drops out of played-game checks."""
+    snapped = (
+        nfl_snaps.drop_nulls("gsis_id")
+        .select(
+            "gsis_id",
+            "season",
+            "week",
+            pl.col("team").alias("snap_team"),
+            pl.col("position").replace(SNAP_POSITIONS).alias("snap_position"),
+        )
+        .unique(["gsis_id", "season", "week"], keep="first")
+    )
+    return (
+        keys.join(baseline.select(*KEY, "team", "position"), on=KEY, how="left")
+        .join(snapped, on=["gsis_id", "season", "week"], how="left")
+        .with_columns(
+            pl.coalesce("team", "snap_team").alias("team"),
+            pl.coalesce("position", "snap_position").alias("position"),
+        )
+        .drop("snap_team", "snap_position")
+    )
+
+
 def with_zero_point_games(
     actuals: pl.DataFrame,
     games: pl.DataFrame,
@@ -243,18 +272,15 @@ def scorecard_of(league_id: str, data_dir: Path | None = None) -> Scorecard:
     baseline = store.read_table("proj_baseline", "derived", data_dir).filter(
         pl.col("league_id") == league_id
     )
-    meta = baseline.select(*KEY, "team", "position")
-    games = snaps.select(*KEY).unique().join(meta, on=KEY, how="left")
+    nfl_snaps = store.read_table("nfl_snaps", "raw", data_dir)
+    games = game_meta(snaps.select(*KEY).unique(), baseline, nfl_snaps)
     actuals = (
         store.read_table("player_points", "derived", data_dir)
         .filter(pl.col("league_id") == league_id)
         .select(*KEY, "points")
     )
     actuals = with_zero_point_games(
-        actuals,
-        games,
-        store.read_table("nfl_snaps", "raw", data_dir),
-        store.read_table("team_games", "derived", data_dir),
+        actuals, games, nfl_snaps, store.read_table("team_games", "derived", data_dir)
     )
     kick = _kickoff_frame(games, store.read_table("nfl_schedules", "raw", data_dir))
     league = (

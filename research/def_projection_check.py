@@ -161,12 +161,7 @@ def load_leagues() -> dict[str, pl.DataFrame]:
         pl.col("team").replace(streaming.SCHEDULE_TEAM_CODES),
         pl.col("opponent").replace(streaming.SCHEDULE_TEAM_CODES),
     )
-    teams = sm.team_trailing(
-        stats,
-        store.read_table("nfl_team_efficiency", "raw"),
-        store.read_table("nfl_team_pace", "raw"),
-        coded,
-    )
+    teams = sm.team_trailing(stats, store.read_table("nfl_team_pace", "raw"), coded)
     leagues = store.read_table("leagues", "raw")
     return {
         lg["league_key"]: with_opponent(

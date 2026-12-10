@@ -30,6 +30,7 @@ class Config:
     outside_sources: tuple[str, ...] = ()  # archived by outside_projections; empty disables
     blend_sources: tuple[str, ...] = ("sleeper",)  # empty: ours only
     prop_positions: tuple[str, ...] = ("RB", "WR")  # positions that get prop-implied points
+    prop_td_markets: bool = False  # anytime-TD and passing-TD prices; adds QB and TE
 
 
 def _switch(raw: dict[str, Any], key: str, path: Path, default: bool = False) -> bool:
@@ -78,6 +79,7 @@ def _load(path: Path, _mtime_ns: int) -> Config:
             outside_sources=outside,
             blend_sources=sources,
             prop_positions=positions,
+            prop_td_markets=_switch(raw, "prop_td_markets", path),
         )
     except KeyError as missing:
         raise ValueError(f"{path} is missing {missing}") from missing

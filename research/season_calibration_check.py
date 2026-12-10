@@ -27,6 +27,10 @@ interval (drafts resampled within league) of the playoff Brier change excludes 0
 loss is not worse.
 
 Run from the repo root:  OMP_NUM_THREADS=3 uv run python research/season_calibration_check.py
+
+`--factor=F` (2026-12-10, `spread_scale_check.py` part b) runs only production and "spread":
+production with each team-week's whole deviation from its mean (persistent shift and weekly noise)
+times F, so the weekly team sd scales by F. Its rows go to a separate cache.
 """
 
 import sys
@@ -70,11 +74,17 @@ EPS = 1.0 / N_SIMS
 pl.Config(tbl_rows=100, tbl_cols=20, tbl_width_chars=200)
 
 
-def variants() -> dict[str, tuple[bool, float, float]]:
-    """name -> (tau on, drift, churn step)."""
-    out = {"prod": (True, PROD_DRIFT, 0.0), "tau_off": (False, PROD_DRIFT, 0.0)}
-    out |= {f"drift{d:g}": (True, d, 0.0) for d in DRIFTS if d != PROD_DRIFT}
-    out |= {f"churn{c:g}": (True, PROD_DRIFT, c) for c in CHURNS}
+FACTOR = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--factor=")), None)
+
+
+def variants() -> dict[str, tuple[bool, float, float, float]]:
+    """name -> (tau on, drift, churn step, spread factor)."""
+    factor = _STATE.get("factor", FACTOR)
+    if factor is not None:
+        return {"prod": (True, PROD_DRIFT, 0.0, 1.0), "spread": (True, PROD_DRIFT, 0.0, factor)}
+    out = {"prod": (True, PROD_DRIFT, 0.0, 1.0), "tau_off": (False, PROD_DRIFT, 0.0, 1.0)}
+    out |= {f"drift{d:g}": (True, d, 0.0, 1.0) for d in DRIFTS if d != PROD_DRIFT}
+    out |= {f"churn{c:g}": (True, PROD_DRIFT, c, 1.0) for c in CHURNS}
     return out
 
 
@@ -273,14 +283,14 @@ def inputs(data: LeagueData, seed: int, tau_on: bool) -> SeasonInputs:
         odds.DRIFT_SD, odds.TAU = PROD_DRIFT, PROD_TAU
 
 
-def variant_inputs(base: SeasonInputs, drift: float, churn: float) -> SeasonInputs:
-    noise = np.sqrt(base.noise_sd**2 + drift**2)
+def variant_inputs(base: SeasonInputs, drift: float, churn: float, factor: float = 1.0) -> SeasonInputs:
+    noise = np.sqrt(base.noise_sd**2 + drift**2) * factor
     shift = base.shift
     if churn > 0:
         steps = np.random.default_rng([base.seed, 4242]).standard_normal(base.shift.shape)
         steps[:, 0] = 0.0  # this week's rosters are set
         shift = shift + churn * np.cumsum(steps, axis=1)
-    return replace(base, noise_sd=noise, shift=shift)
+    return replace(base, noise_sd=noise, shift=shift * factor)
 
 
 def sim_wins(inp: SeasonInputs) -> np.ndarray:
@@ -301,7 +311,8 @@ def sim_wins(inp: SeasonInputs) -> np.ndarray:
 _STATE: dict = {}
 
 
-def _init(shape_by: dict) -> None:
+def _init(shape_by: dict, factor: float | None = None) -> None:
+    _STATE["factor"] = factor
     _STATE["shapes"] = shape_by
     _STATE["leagues"] = {r["league_id"]: r for r in league_rows()}
     _STATE["facts"] = {}
@@ -337,8 +348,8 @@ def run_unit(unit: tuple) -> list[dict]:
         )  # fmt: skip
         seed = unit_seed(lid, season, draft) + week
         base = {on: inputs(data, seed, on) for on in (True, False)}
-        for name, (tau_on, drift, churn) in variants().items():
-            inp = variant_inputs(base[tau_on], drift, churn)
+        for name, (tau_on, drift, churn, factor) in variants().items():
+            inp = variant_inputs(base[tau_on], drift, churn, factor)
             res = simulate_season(inp)
             wins = sim_wins(inp)
             for t in range(n):
@@ -360,7 +371,7 @@ def run_unit(unit: tuple) -> list[dict]:
 
 def self_check(shape_by: dict, unit: tuple) -> None:
     """The prod variant equals production build_inputs; outcomes are well formed."""
-    _init(shape_by)
+    _init(shape_by, FACTOR)
     lid, season, draft, rosters_by_week = unit
     lg, facts, start = _STATE["leagues"][lid], _facts(lid, season), _STATE["start"]
     slots = lineup_slots(lg["roster_positions"])
@@ -485,6 +496,8 @@ def report(scored: pl.DataFrame) -> None:
     print(f"\nfit on 2024: drift -> {drift_pick}, churn -> {churn_pick}")
     print("2025 test against prod (change, 95% interval); ships if the Brier interval is below 0")
     for cand in dict.fromkeys(["tau_off", drift_pick, churn_pick]):
+        if cand not in names:  # --factor runs only prod and spread
+            continue
         if cand == "prod":
             print("  fit picked prod: nothing to test")
             continue
@@ -523,7 +536,8 @@ def units() -> list[tuple]:
 
 
 def main() -> None:
-    cache = Path(__file__).parent / "scratch" / "season_calibration_rows.parquet"
+    name = "season_calibration_rows" if FACTOR is None else f"season_calibration_spread{FACTOR:g}"
+    cache = Path(__file__).parent / "scratch" / f"{name}.parquet"
     if "--cached" in sys.argv and cache.exists():
         report(with_losses(pl.read_parquet(cache)))
         return
@@ -536,7 +550,7 @@ def main() -> None:
         todo = [u for u in todo if u[2] < limit]
     print(f"{len(todo)} league-season drafts, built in {time.time() - t0:.0f}s")
     self_check(shape_by, todo[0])
-    with get_context("spawn").Pool(WORKERS, initializer=_init, initargs=(shape_by,)) as pool:
+    with get_context("spawn").Pool(WORKERS, initializer=_init, initargs=(shape_by, FACTOR)) as pool:
         rows = [r for chunk in pool.imap_unordered(run_unit, todo, chunksize=4) for r in chunk]
     print(f"simulated in {time.time() - t0:.0f}s")
     frame = pl.DataFrame(rows)

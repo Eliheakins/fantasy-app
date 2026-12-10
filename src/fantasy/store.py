@@ -165,6 +165,14 @@ SCHEMAS: dict[str, dict[str, pl.DataType | type[pl.DataType]]] = {
         ),
         **_cols(strings="team_changed_at fetched_at"),
     },
+    # written by news_archive (area: archive, only ever appended): one copy a day of the raw
+    # `trending` table (Sleeper's top 50 adds and drops over the last 24 hours)
+    "trending_history": {"fetched_at": _S, "kind": _S, "sleeper_id": _S, "count": _I},
+    # written by news_archive (area: archive, only ever appended): each roster's waiver priority
+    # (Sleeper roster settings.waiver_position) once a day
+    "waiver_position_history": _cols(
+        strings="league_id fetched_at", ints="roster_id waiver_position"
+    ),
     # written by stages/run_recorded.py around every `make refresh` step (area: derived, appended;
     # never under data/stat, which is served over HTTP): one row per stage run
     "refresh_runs": _cols(strings="stage finished_at status error run_id", floats="duration_s"),
@@ -226,6 +234,14 @@ SCHEMAS: dict[str, dict[str, pl.DataType | type[pl.DataType]]] = {
     # (JSON, Sleeper stat keys) by name, nflverse team code and position
     "outside_proj_snapshots": _cols(
         strings="source fetched_at source_id name team position stats", ints="season week"
+    ),
+    # written by fleaflicker_projections (area: archive, only ever appended): Fleaflicker's weekly
+    # stat lines (JSON, Sleeper stat keys) and points under its default scoring. Never blended:
+    # kept apart from outside_proj_snapshots, which prop_points and the research scripts read whole
+    "fleaflicker_proj_snapshots": _cols(
+        strings="fetched_at source_id name team position stats",
+        ints="season week",
+        floats="points",
     ),
     # written by prop_points (area: derived): the current week's points implied by prop lines, and
     # each outside source's (FFToday) projection scored under the league, for the blend

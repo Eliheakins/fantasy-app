@@ -10,6 +10,15 @@ other point (touchdowns, interceptions, fumbles, two-point conversions). Only `p
 (RB and WR) with every line of PRIMARY and at least one earlier game. 2024 held out: the equal
 blend with the learned projection cut RMSE 1.6% and 1.4% (docs/decisions.md).
 
+With `prop_td_markets` on, touchdowns are priced too (research/props_td_blend_check.py). Anytime-TD
+"Yes" prices (one-sided, no "No" side to de-vig) are scaled per game and book so the game's
+expected touchdowns sum(-ln(1 - p)) equal TEAM_TD_FIT at the game's total; books averaged;
+lambda = -ln(1 - p) times the league's rushing (QB, RB) or receiving (WR, TE) TD points replaces
+the lagged rushing and receiving TDs. The passing-TD line is inverted by Poisson like receptions
+and scored at the league's passing-TD points in place of the lagged passing TDs. A player without
+a price keeps his lagged touchdowns; interceptions, fumbles and two-point plays stay lagged. QB and
+TE are then added to `prop_positions`, with the TD line in PRIMARY_TD.
+
 proj_outside: each outside source's latest snapshot per position of the current week
 (outside_projections) fetched since the Tuesday before the week's first kickoff, scored under the
 league's rules plus the player's lagged mean of fumble-lost and two-point points under that
@@ -31,6 +40,7 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
+import numpy as np
 import polars as pl
 from scipy.optimize import brentq
 from scipy.special import gammaincc
@@ -57,13 +67,24 @@ MARKETS = {
     "player_receptions": ("receptions", "rec"),
     "player_reception_yds": ("receiving_yards", "rec_yd"),
 }
-# (r_m, sigma_m): research/prop_constants.py on the free archive's 2024-2025 FanDuel lines
+PASS_TDS = "player_pass_tds"
+ANYTIME_TD = "player_anytime_td"
+TD_MARKETS = (PASS_TDS, ANYTIME_TD)  # read only with prop_td_markets on
+POISSON_MARKETS = ("player_receptions", PASS_TDS)
+# (r_m, sigma_m): research/prop_constants.py on the free archive's 2024-2025 FanDuel lines;
+# passing TDs not fit (r 1)
 PROP_FIT = {
     "player_pass_yds": (1.0010, 71.15),
     "player_rush_yds": (1.0962, 27.30),
     "player_receptions": (0.9861, 0.0),
     "player_reception_yds": (1.1594, 27.60),
+    PASS_TDS: (1.0, 0.0),
 }
+# (a, b): a team's rushing, receiving and return TDs per game = a + b * implied team total,
+# research/props_td_check.py team_td_fit on 2019-2025 regular seasons; two teams sum to
+# 2a + b * game total
+TEAM_TD_FIT = (-0.6254, 0.13706)
+P_MAX = 0.99  # a "Yes" probability above this is treated as this
 # lines a player needs before his prop points are used
 PRIMARY = {
     "QB": ("player_pass_yds",),
@@ -71,6 +92,12 @@ PRIMARY = {
     "WR": ("player_receptions", "player_reception_yds"),
     "TE": ("player_receptions", "player_reception_yds"),
 }
+PRIMARY_TD = {
+    **PRIMARY,
+    "QB": ("player_pass_yds", PASS_TDS),
+    "TE": ("player_receptions", "player_reception_yds", ANYTIME_TD),
+}
+LAGGED_TDS = ("passing_tds", "rushing_tds", "receiving_tds")
 # FFToday's mean error by position (projection after the lagged fumble and two-point points
 # minus actual): research/fftoday_bias.py, 2025 weeks 1 to 6, mean of the two leagues. On 2026
 # weeks 1 to 6 the corrected mean with ours was no worse at any position (pooled RMSE -0.005)
@@ -143,15 +170,22 @@ def poisson_lambda(line: float, p_over: float) -> float:
 
 
 def prop_mean(market: str, line: float, p_over: float) -> float:
+    if market == ANYTIME_TD:
+        return p_over  # the de-vigged chance of a touchdown (devig_anytime)
     r, sigma = PROP_FIT[market]
-    if market == "player_receptions":
+    if market in POISSON_MARKETS:
         return r * poisson_lambda(line, p_over)
     z = min(max(NormalDist().inv_cdf(p_over), -Z_CLAMP), Z_CLAMP)
     return r * (line + z * sigma)
 
 
-def event_lines(event: dict[str, Any], stamp: datetime) -> list[dict[str, Any]]:
-    """One row per book, market and player with an Over and an Under at the same line."""
+def event_lines(
+    event: dict[str, Any], stamp: datetime, td_markets: bool = False
+) -> list[dict[str, Any]]:
+    """One row per book, market and player with an Over and an Under at the same line. With
+    `td_markets`, also TD_MARKETS, an anytime-TD "Yes" price as p_over (its implied probability)
+    with no line."""
+    markets = (*MARKETS, *TD_MARKETS) if td_markets else tuple(MARKETS)
     head = {
         "stamp": stamp,
         "event_id": event["id"],
@@ -162,7 +196,21 @@ def event_lines(event: dict[str, Any], stamp: datetime) -> list[dict[str, Any]]:
     rows = []
     for book in event.get("bookmakers", []):
         for market in book.get("markets", []):
-            if market["key"] not in MARKETS:
+            if market["key"] not in markets:
+                continue
+            if market["key"] == ANYTIME_TD:
+                rows += [
+                    {
+                        **head,
+                        "book": book["key"],
+                        "market": ANYTIME_TD,
+                        "player": o["description"],
+                        "line": None,
+                        "p_over": implied(o["price"]),
+                    }
+                    for o in market["outcomes"]
+                    if o.get("name") == "Yes" and o.get("description")
+                ]
                 continue
             price = {
                 (o.get("description"), o.get("point"), o["name"]): o["price"]
@@ -186,8 +234,8 @@ def event_lines(event: dict[str, Any], stamp: datetime) -> list[dict[str, Any]]:
     return rows
 
 
-def read_snapshots(odds_dir: Path = ODDS_DIR) -> pl.DataFrame:
-    """Every line in every finished snapshot folder."""
+def read_snapshots(odds_dir: Path = ODDS_DIR, td_markets: bool = False) -> pl.DataFrame:
+    """Every line in every finished snapshot folder (`event_lines`)."""
     rows: list[dict[str, Any]] = []
     folders = sorted(odds_dir.iterdir()) if odds_dir.is_dir() else []
     for folder in folders:
@@ -196,10 +244,45 @@ def read_snapshots(odds_dir: Path = ODDS_DIR) -> pl.DataFrame:
         stamp = datetime.strptime(folder.name, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
         for file in sorted(folder.glob("*.json")):
             try:
-                rows += event_lines(json.loads(file.read_text()), stamp)
+                rows += event_lines(json.loads(file.read_text()), stamp, td_markets)
             except (ValueError, KeyError, TypeError) as err:  # one bad file skips one game
                 print(f"warning: odds file {file} skipped: {err!r}")
     return pl.DataFrame(rows, schema=LINE_SCHEMA)
+
+
+def scale_to_count(q: np.ndarray, target: float) -> np.ndarray:
+    """p = min(s * q, P_MAX) with one s so that sum(-ln(1 - p)) = target (a player can score
+    twice, so the Poisson count, not sum(p)); q capped at P_MAX when no s reaches the target."""
+    q = np.minimum(q, P_MAX)
+
+    def gap(s: float) -> float:
+        return float(-np.log1p(-np.minimum(s * q, P_MAX)).sum()) - target
+
+    lo, hi = 1e-3, 1.0 / q.max()
+    if gap(lo) * gap(hi) > 0:
+        return q
+    scale = float(brentq(gap, lo, hi))
+    return np.minimum(scale * q, P_MAX)
+
+
+def devig_anytime(lines: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
+    """`lines` with each anytime-TD p_over scaled per game and book (`scale_to_count`) to the
+    game's expected touchdowns, 2a + b * total_line (TEAM_TD_FIT); a game without a total loses
+    its anytime rows. Other rows are unchanged. `lines` needs gameday, home and away."""
+    is_td = pl.col("market") == ANYTIME_TD
+    yes = lines.filter(is_td)
+    if yes.is_empty():
+        return lines
+    a, b = TEAM_TD_FIT
+    targets = schedule.select(
+        "gameday", home="home_team", away="away_team", target=2 * a + b * pl.col("total_line")
+    ).drop_nulls()
+    yes = yes.join(targets, on=["gameday", "home", "away"])
+    scaled = [
+        g.with_columns(p_over=pl.Series(scale_to_count(g["p_over"].to_numpy(), g["target"][0])))
+        for _, g in yes.group_by("event_id", "book")
+    ]
+    return pl.concat([lines.filter(~is_td), *(g.drop("target") for g in scaled)])
 
 
 def week_lines(lines: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
@@ -227,6 +310,7 @@ def week_lines(lines: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
             f"to {hours[1] or 0:.0f} hours before kickoff; {stale} games dropped (latest snapshot "
             f"older than {MAX_LINE_AGE_HOURS} hours)"
         )
+    fresh = devig_anytime(fresh, schedule)
     means = [prop_mean(*row) for row in fresh.select("market", "line", "p_over").iter_rows()]
     return (
         fresh.with_columns(pl.Series("prop_mean", means, dtype=pl.Float64))
@@ -258,10 +342,10 @@ def lagged_means(
     points: pl.DataFrame, stats: pl.DataFrame, scoring: dict[str, float], season: int, week: int
 ) -> pl.DataFrame:
     """Per player, means over his last LAG_GAMES games before (season, week): each line stat,
-    `rest` (his points less the line stats' points) and `unprojected` (fumble-lost and two-point
-    points). `points`: one league's player_points."""
+    LAGGED_TDS, `rest` (his points less the line stats' points) and `unprojected` (fumble-lost
+    and two-point points). `points`: one league's player_points."""
     line_stats = [stat for stat, _ in MARKETS.values()]
-    extra = [c for cols in UNPROJECTED.values() for c in cols]
+    extra = [c for cols in UNPROJECTED.values() for c in cols] + list(LAGGED_TDS)
     before = points.filter(store.week_index() < season * store.WEEK_STRIDE + week)
     games = (
         before.select("gsis_id", "season", "week", "points")
@@ -285,23 +369,29 @@ def lagged_means(
         .tail(LAG_GAMES)
     )
     return recent.group_by("gsis_id").agg(
-        pl.len().alias("n_games"), pl.col(*line_stats, "rest", "unprojected").mean()
+        pl.len().alias("n_games"), pl.col(*line_stats, *LAGGED_TDS, "rest", "unprojected").mean()
     )
 
 
 def implied_points(
-    props: pl.DataFrame, lags: pl.DataFrame, scoring: dict[str, float], positions: Sequence[str]
+    props: pl.DataFrame,
+    lags: pl.DataFrame,
+    scoring: dict[str, float],
+    positions: Sequence[str],
+    td_markets: bool = False,
 ) -> pl.DataFrame:
-    """gsis_id, projection for players of `positions` with every PRIMARY line and a lag row.
-    `props`: gsis_id, position, market, prop_mean."""
+    """gsis_id, projection for players of `positions` with every PRIMARY (PRIMARY_TD with
+    `td_markets`) line and a lag row. `props`: gsis_id, position, market, prop_mean."""
     if not positions:
         return pl.DataFrame(schema={"gsis_id": pl.String, "projection": pl.Float64})
+    markets = (*MARKETS, *TD_MARKETS) if td_markets else tuple(MARKETS)
+    primary = PRIMARY_TD if td_markets else PRIMARY
     wide = props.group_by("gsis_id", "position").agg(
-        pl.col("prop_mean").filter(pl.col("market") == m).mean().alias(m) for m in MARKETS
+        pl.col("prop_mean").filter(pl.col("market") == m).mean().alias(m) for m in markets
     )
     covered = pl.any_horizontal(
         (pl.col("position") == pos)
-        & pl.all_horizontal(pl.col(m).is_not_null() for m in PRIMARY[pos])
+        & pl.all_horizontal(pl.col(m).is_not_null() for m in primary[pos])
         for pos in positions
     )
     # inner join: a player with no earlier game has no lagged touchdowns to add
@@ -310,7 +400,21 @@ def implied_points(
         pl.coalesce(m, stat).fill_null(0.0) * scoring.get(key, 0.0)
         for m, (stat, key) in MARKETS.items()
     )
+    if td_markets:
+        x = x + priced_td_change(scoring)
     return rows.select("gsis_id", projection=x + pl.col("rest"))
+
+
+def priced_td_change(scoring: dict[str, float]) -> pl.Expr:
+    """Priced touchdown points less the lagged ones in `rest` they replace; 0 without a price.
+    shortcut: the anytime lambda is scored at rush_td for QB and RB and rec_td for WR and TE
+    (equal in both leagues); split it by the player's lagged TD mix if a league ever differs."""
+    rush, rec = scoring.get("rush_td", 0.0), scoring.get("rec_td", 0.0)
+    weight = pl.when(pl.col("position").is_in(["QB", "RB"])).then(rush).otherwise(rec)
+    lagged = pl.col("rushing_tds") * rush + pl.col("receiving_tds") * rec
+    anytime = -(1 - pl.col(ANYTIME_TD)).log() * weight - lagged
+    passing = (pl.col(PASS_TDS) - pl.col("passing_tds")) * scoring.get("pass_td", 0.0)
+    return anytime.fill_null(0.0) + passing.fill_null(0.0)
 
 
 def outside_points(
@@ -397,9 +501,11 @@ def _outside_snapshots(
     return mapped.select(*empty.columns)
 
 
-def _week_props(data_dir: Path | None, odds_dir: Path, schedule: pl.DataFrame) -> pl.DataFrame:
+def _week_props(
+    data_dir: Path | None, odds_dir: Path, schedule: pl.DataFrame, td_markets: bool
+) -> pl.DataFrame:
     """This week's mapped prop lines: gsis_id, position, market, prop_mean, stamp."""
-    lines = week_lines(read_snapshots(odds_dir), schedule)
+    lines = week_lines(read_snapshots(odds_dir, td_markets), schedule)
     if lines.is_empty():
         print(
             f"no odds snapshot taken within {MAX_LINE_AGE_HOURS} hours before kickoff for this "
@@ -439,14 +545,16 @@ def run(data_dir: Path | None = None, odds_dir: Path = ODDS_DIR) -> tuple[int, i
         for lg in leagues.iter_rows(named=True)
     ]
     try:
-        props = _week_props(data_dir, odds_dir, schedule)
+        td = config.prop_td_markets
+        props = _week_props(data_dir, odds_dir, schedule, td)
+        positions = (*config.prop_positions, "QB", "TE") if td else config.prop_positions
         fetched = props.group_by("gsis_id").agg(
             pl.col("stamp").max().dt.strftime("%Y-%m-%dT%H:%M:%S+00:00").alias("fetched_at")
         )
         implied = []
         for lg in leagues.iter_rows(named=True):
             scoring = json.loads(lg["scoring_settings"])
-            rows = implied_points(props, lags[lg["league_id"]], scoring, config.prop_positions)
+            rows = implied_points(props, lags[lg["league_id"]], scoring, positions, td)
             implied.append(
                 rows.join(fetched, on="gsis_id", how="left").with_columns(
                     pl.lit(lg["league_id"]).alias("league_id")

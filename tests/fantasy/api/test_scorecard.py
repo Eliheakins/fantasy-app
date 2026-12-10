@@ -216,3 +216,17 @@ def test_add_tiers_uses_training_edges_per_league_and_position() -> None:
                           "baseline": [0.5, 3.5, 9.0, 3.0]})  # fmt: skip
     out = sc.add_tiers(frame, train)
     assert out["tier"].to_list() == [0, 1, 2, None]
+
+
+def test_game_meta_fills_games_without_a_stat_row_from_snap_counts() -> None:
+    keys = pl.DataFrame([{**KEYS, "gsis_id": g} for g in ("p1", "p2")])
+    baseline = universe(("p1", "AAA"))
+    nfl_snaps = pl.DataFrame(
+        [
+            {"gsis_id": "p1", "season": 2026, "week": 7, "team": "ZZZ", "position": "WR"},
+            {"gsis_id": "p2", "season": 2026, "week": 7, "team": "BBB", "position": "HB"},
+        ]
+    )
+    meta = {r["gsis_id"]: r for r in sc.game_meta(keys, baseline, nfl_snaps).to_dicts()}
+    assert (meta["p1"]["team"], meta["p1"]["position"]) == ("AAA", "WR")  # stat row wins
+    assert (meta["p2"]["team"], meta["p2"]["position"]) == ("BBB", "RB")  # snap-only game kept

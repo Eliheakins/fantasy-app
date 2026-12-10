@@ -7,6 +7,20 @@ on the other three seasons; the held-out season is scored by the normal log like
 z / s. Rule, fixed before the run: ship a factor if its mean held-out log score gain is positive
 in at least three of the four seasons and the paired t over all team-weeks is 2 or more.
 
+Rerun 2026-12-10 (registered 2026-10-28 for "2026 weeks 8 to 17"; week 14 is not final, so 2026
+is weeks up to 13). Rule, written before this run, both parts needed to ship:
+(a) the rule above: pooled held-out log-score gain with paired t of 2 or more, and a gain in at
+    least three of the four seasons (2026, partial, counts as one).
+(b) on `season_calibration_check.py`'s built seasons (2024, 2025), with the factor fitted here on
+    all four seasons applied to the whole weekly team deviation (persistent shift and noise, so
+    the total weekly sd scales by it), the final win-total ratio (MSE over simulated variance,
+    production 1.20) moves toward 1.0 in both seasons. If it moves away, nothing ships, whatever (a)
+    says. Run: `uv run python research/season_calibration_check.py --factor=<printed factor>`.
+2026 rows: `--source=scorecard` (default, the closer match to live) takes `scorecard_check.team_rows`
+on clean weeks 7 to 13: each starter at his latest pre-kickoff blend, K and DEF at their pre-kickoff
+`streaming_snapshots` projection. `--source=calibration` keeps the old rows (`stages.calibration`,
+past `proj_learned` rows, league K and DEF means, weeks 1 to 13).
+
     uv run python research/espn_parse.py && uv run python research/spread_scale_check.py
 """
 
@@ -50,8 +64,26 @@ def espn_scores() -> pl.DataFrame:
     return pl.concat(out)
 
 
+def scorecard_2026() -> pl.DataFrame:
+    """2026 team-weeks from the scorecard's clean pre-kickoff distributions (both leagues)."""
+    import scorecard_check as sc
+
+    out = []
+    for league in store.read_table("leagues", "raw").iter_rows(named=True):
+        teams, _, _ = sc.team_rows(league, sc.player_rows(league))
+        out.append(teams.select(
+            "roster_id", "week", "actual", "mean", "sd",
+            ((pl.col("actual") - pl.col("mean")) / pl.col("sd")).alias("z"), "missing",
+        ))  # fmt: skip
+    print(f"2026 from scorecard_check: weeks {sc.WEEKS[0]} to {sc.WEEKS[-1]}")
+    return pl.concat(out)
+
+
 def main() -> None:
-    now = run_2026().with_columns(pl.lit(2026).alias("season"))
+    source = next((a.split("=")[1] for a in sys.argv if a.startswith("--source=")), "scorecard")
+    now = (scorecard_2026() if source == "scorecard" else run_2026()).with_columns(
+        pl.lit(2026).alias("season")
+    )
     scores = pl.concat([espn_scores(), now.select(espn_scores().columns)]).filter(pl.col("missing") == 0)
     seasons = sorted(scores["season"].unique().to_list())
     gains = []
@@ -70,6 +102,7 @@ def main() -> None:
     t = pooled.mean() / (pooled.std(ddof=1) / np.sqrt(pooled.size))
     print(f"pooled gain {pooled.mean():+.4f} per team-week, t {t:.2f}; "
           f"seasons with a gain: {sum(g.mean() > 0 for g in gains)} of {len(gains)}")  # fmt: skip
+    print(f"factor fitted on all four seasons (for part b): {float(scores['z'].std()):.3f}")  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":

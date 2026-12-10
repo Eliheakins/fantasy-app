@@ -8,8 +8,10 @@ import logging
 import time
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
+from datetime import time as dt_time
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import polars as pl
 
@@ -22,7 +24,15 @@ from nfl_stat.pipeline.atomic import atomic_path
 
 log = logging.getLogger(__name__)
 PLAYERS_CACHE = store.DATA_DIR / "raw" / "sleeper_players_cache.json"
-PLAYERS_TTL_SECONDS = 24 * 3600  # Sleeper asks for at most one players pull a day
+EASTERN = ZoneInfo("America/New_York")
+# Sleeper asks for at most one players pull a day, so each Eastern day gets one, no earlier than
+# its slot: Sunday just after the 1 pm inactive lists (11:30), other days before the 06:00 run,
+# which archives it (news_archive) and leaves Thursday's 16:00 run a same-day file.
+# shortcut: Monday, Thursday and Saturday night inactives are missed; a later slot on those days
+# needs an archive run after it and a later Thursday full run.
+PULL_AFTER = {6: dt_time(11, 40)}  # Sunday
+DEFAULT_PULL_AFTER = dt_time(5, 45)
+PLAYERS_MAX_AGE_SECONDS = 2 * 24 * 3600  # an older file is pulled whatever the hour
 FANTASY_POSITIONS = {"QB", "RB", "WR", "TE", "K", "DEF"}
 LAST_FANTASY_WEEK = 17  # the last week a league plays; matchups are fetched up to it
 EMPTY_SLOT = "0"
@@ -52,11 +62,21 @@ def check_players(data: Any) -> None:
         raise RuntimeError("Sleeper players file entries do not have the expected shape")
 
 
+def players_due(cached_at: float | None, now: float) -> bool:
+    """Whether to pull the players file: once per Eastern day, not before that day's slot."""
+    if cached_at is None or now - cached_at >= PLAYERS_MAX_AGE_SECONDS:
+        return True
+    today = datetime.fromtimestamp(now, EASTERN)
+    if datetime.fromtimestamp(cached_at, EASTERN).date() >= today.date():
+        return False
+    return today.time() >= PULL_AFTER.get(today.weekday(), DEFAULT_PULL_AFTER)
+
+
 def load_players(
     cache: Path = PLAYERS_CACHE, now: float | None = None
 ) -> dict[str, dict[str, Any]]:
     now = time.time() if now is None else now
-    if cache.exists() and now - cache.stat().st_mtime < PLAYERS_TTL_SECONDS:
+    if cache.exists() and not players_due(cache.stat().st_mtime, now):
         cached: dict[str, dict[str, Any]] = json.loads(cache.read_text())
         return cached
     data: dict[str, dict[str, Any]] = fetch("/players/nfl")

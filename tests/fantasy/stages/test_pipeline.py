@@ -147,6 +147,7 @@ def test_the_stage_list_is_what_make_refresh_ran_before() -> None:
         "week_rollover",
         "sleeper_projections",
         "outside_projections",
+        "fleaflicker_projections",
         "crosswalk",
         "score",
         "odds_snapshot",
@@ -183,7 +184,13 @@ def test_the_sleeper_profile_writes_no_archive_and_keeps_the_week_rolled_over() 
     names = [s.name for s in pipeline.SLEEPER_STAGES]
     assert names.index("sync_sleeper") < names.index("week_rollover") < names.index("simulate")
     assert "backup" not in names  # safe only because nothing below appends to the archive
-    archive_writers = {"news_archive", "sleeper_projections", "outside_projections", "learn"}
+    archive_writers = {
+        "news_archive",
+        "sleeper_projections",
+        "outside_projections",
+        "fleaflicker_projections",
+        "learn",
+    }
     assert not archive_writers & set(names)
     assert {"streaming", "odds_snapshot"}.isdisjoint(names)
     simulate = next(s for s in pipeline.SLEEPER_STAGES if s.name == "simulate")
