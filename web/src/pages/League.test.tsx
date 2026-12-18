@@ -21,8 +21,30 @@ const outcome = (winner: number, loser: number, d: number) => ({
 let schedule: ApiState<unknown>;
 let seasonOdds: ApiState<unknown>;
 let digest: ApiState<unknown>;
+let teamPhase: string | null;
+const bracket = ready({
+  rounds: [
+    {
+      round: 1,
+      weeks: [15],
+      matches: [
+        {
+          m: 1,
+          place: null,
+          winner: null,
+          t1: { roster_id: 1, team_name: "Lisan", seed: 3, from_kind: null, from_m: null },
+          t2: { roster_id: 6, team_name: "Bears", seed: 6, from_kind: null, from_m: null },
+          t1_p_win: 0.58,
+          t2_p_win: 0.42,
+          is_mine: true,
+        },
+      ],
+    },
+  ],
+});
 vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "a" }),
+  useLeagueRow: () => ({ current_week: 15, playoff_week_start: 15, team_phase: teamPhase, playoff_label: "Champion" }),
   useLeagueApi: (route: string, query?: object) =>
     onlyRoutes({
       "season-odds": seasonOdds,
@@ -30,6 +52,7 @@ vi.mock("@/lib/league", () => ({
       "win-needs": ready(need),
       "what-if?week=0": ready([outcome(5, 6, 0.003), outcome(6, 5, -0.002)]),
       schedule,
+      bracket,
     })(leaguePath(route, query)),
 }));
 
@@ -44,6 +67,7 @@ beforeEach(() => {
   seasonOdds = ready(SEASON_ODDS);
   digest = ready({ odds_change: [{ is_me: true, d_playoffs: -0.305 }] });
   schedule = ready([{ week: 10, opponent: "Rival", my_points: 120, their_points: 118, win_chance: 0.52 }]);
+  teamPhase = "regular";
 });
 
 describe("League overview page", () => {
@@ -118,6 +142,22 @@ describe("League overview page", () => {
   it("leaves the schedule out when no weeks are left", () => {
     schedule = ready([]);
     renderPage();
+    expect(screen.queryByRole("heading", { name: "Your remaining schedule" })).toBeNull();
+  });
+
+  it.each([
+    ["playing", "4.7% to win the title"],
+    ["bye", "4.7% to win the title"],
+    ["consolation", "4.7% to win the title"],
+    ["eliminated", "You are out of the playoffs"],
+    ["champion", "Champion"],
+  ])("in my playoffs (%s) answers with %s and shows the bracket instead of the regular-season panels", (phase, h1) => {
+    teamPhase = phase;
+    const { container } = renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: h1 })).toBeInTheDocument();
+    expect(screen.queryByText(/since the last week/)).toBeNull();
+    expectPageShape(container, ["Playoff bracket"]);
+    expect(screen.queryByRole("heading", { name: "What you need" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Your remaining schedule" })).toBeNull();
   });
 });

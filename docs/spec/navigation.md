@@ -59,7 +59,7 @@ The player page `/players/:gsisId`, Ask, the model scorecard, My leagues and Adm
 - **Adds & trades > Waivers:** Adds is the key panel (the constant title-odds error moves into the caption); Stash for playoffs with All, Free agents and Yours filters.
 - **Adds & trades > Streaming:** Defenses and Kickers as a pair, yours highlighted.
 - **Adds & trades > Trades:** Build a trade is the key panel; Trade ideas table with "Find new trades" in its heading; then "Where your roster is strong or thin" (also the stat strip on My team > Roster).
-- **League > Overview:** headline is the playoff odds; What you need and Who to root for share the key panel; remaining schedule with win-chance bars.
+- **League > Overview:** headline is the playoff odds; What you need and Who to root for share the key panel; remaining schedule with win-chance bars. Once my team's playoffs start (`phaseOf` is not season): headline is the title chance (out: "You are out of the playoffs"; over: `playoff_label`), then the playoff bracket in place of those three.
 - **League > Odds:** your playoff odds by week (one column per week, events noted under their week) is the key panel; Season odds; Where you finish.
 - **League > Tables:** the six tables behind one segmented control.
 - **Players > Find players / Compare:** unchanged content; Compare gets an empty state with a search field and roster quick picks.
