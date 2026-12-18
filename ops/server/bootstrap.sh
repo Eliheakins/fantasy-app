@@ -66,14 +66,26 @@ fi
 # Inline styles: charts set React `style` attributes. https: images: player headshots. The intent
 # body cap stops a large paid-model request before the app buffers it.
 CSP="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
-printf '%s {\n\tencode zstd gzip\n\theader {\n\t\tStrict-Transport-Security "max-age=31536000"\n\t\tX-Content-Type-Options nosniff\n\t\tX-Frame-Options DENY\n\t\tReferrer-Policy strict-origin-when-cross-origin\n\t\tContent-Security-Policy "%s"\n\t}\n\trequest_body /api/stat/nlq/intent {\n\t\tmax_size 32KB\n\t}\n\treverse_proxy 127.0.0.1:8000\n}\n' \
+# The global block keeps Caddy's admin API on a socket only the caddy user can open (`systemctl reload caddy` runs as
+# caddy), not on 127.0.0.1:2019 where every local user, including the app users, could rewrite the config.
+# joe-camel-poker's provision adds the same line, so either re-run keeps it. Never `admin off`: it breaks reload.
+printf '{\n\tadmin unix//run/caddy/admin.sock|0660\n}\n\n%s {\n\tencode zstd gzip\n\theader {\n\t\tStrict-Transport-Security "max-age=31536000"\n\t\tX-Content-Type-Options nosniff\n\t\tX-Frame-Options DENY\n\t\tReferrer-Policy strict-origin-when-cross-origin\n\t\tContent-Security-Policy "%s"\n\t}\n\trequest_body /api/stat/nlq/intent {\n\t\tmax_size 32KB\n\t}\n\treverse_proxy 127.0.0.1:8000\n}\n' \
   "$SITE_HOST" "$CSP" >/etc/caddy/Caddyfile
 # Other apps on this server (joe-camel-poker) keep their own site file here, so rewriting the Caddyfile keeps them.
 install -d -m 755 /etc/caddy/sites
 printf '\nimport /etc/caddy/sites/*.caddy\n' >>/etc/caddy/Caddyfile
-caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+# The socket's folder, recreated on every start.
+install -d -m 755 /etc/systemd/system/caddy.service.d
+printf '[Service]\nRuntimeDirectory=caddy\n' >/etc/systemd/system/caddy.service.d/admin-socket.conf
+systemctl daemon-reload
+# As caddy: validating opens the sites' log files (joe-camel-poker's access log), and one created by root would stop
+# Caddy from starting.
+runuser -u caddy -- caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
 systemctl enable caddy
+# Restart, not reload: reload talks to the admin address in the new config, which exists only once Caddy restarts.
 systemctl restart caddy
+sleep 2
+systemctl is-active --quiet caddy || { echo "Caddy is not running: journalctl -u caddy -n 30" >&2; exit 1; }
 
 # SSH stays open on the public address for push.sh and the GitHub deploy; keys only.
 printf 'PasswordAuthentication no\nPermitRootLogin prohibit-password\n' >/etc/ssh/sshd_config.d/10-fantasy.conf
