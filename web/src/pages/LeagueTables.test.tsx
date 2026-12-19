@@ -13,7 +13,9 @@ const luck = [
   { roster_id: 1, team_name: "Lisan", is_me: true, weeks: 6, wins: 4, losses: 2, ties: 0, ap_wins: 32, ap_losses: 22, ap_ties: 0 },
 ];
 const asked: string[] = [];
+let teamPhase: string;
 vi.mock("@/lib/league", () => ({
+  useLeagueRow: () => ({ current_week: 15, playoff_week_start: 15, team_phase: teamPhase }),
   useLeagueApi: (route: string, query?: object) => {
     const path = leaguePath(route, query);
     asked.push(path);
@@ -34,6 +36,7 @@ const renderAt = (entry: string) =>
 
 beforeEach(() => {
   asked.length = 0;
+  teamPhase = "regular";
 });
 
 describe("League tables page", () => {
@@ -58,5 +61,14 @@ describe("League tables page", () => {
   it("shows power rankings for an unknown table", () => {
     renderAt("/league/tables?table=nope");
     expect(screen.getByRole("radio", { name: "Power rankings" })).toBeChecked();
+  });
+
+  it("in my playoffs drops the regular-season tables, and a link to one shows power rankings", () => {
+    teamPhase = "playing";
+    renderAt("/league/tables?table=whatif");
+    expect(screen.getByRole("radio", { name: "Power rankings" })).toBeChecked();
+    expect(screen.queryByRole("radio", { name: "What if" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Schedule strength" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Luck and all-play" })).toBeInTheDocument();
   });
 });

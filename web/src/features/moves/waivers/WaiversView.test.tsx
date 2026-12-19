@@ -248,4 +248,11 @@ describe("Stash filter", () => {
     render(<WaiversView {...base} stash={ready({ open_ir_slots: 0, rows: [injured] })} stashFilter="mine" />);
     expect(screen.getByText("None of your injured players is worth stashing")).toBeInTheDocument();
   });
+
+  it("in the playoffs drops the playoff odds column and the ranking toggle", () => {
+    render(<WaiversView {...base} playoffs />);
+    expect(screen.queryByRole("columnheader", { name: "Playoff odds change (% pts)" })).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Title odds change (% pts)" })).toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "Rank adds by" })).toBeNull();
+  });
 });

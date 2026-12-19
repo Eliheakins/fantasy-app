@@ -23,7 +23,7 @@ EXISTING = ("sim_season", "sim_seeds", "sim_team_weeks", "sim_conditional")
 GOLDEN: dict[str, Any] = {
     "sim_season": (6, {"p_playoffs": 6.0, "p_bye": 2.0, "p_title": 1.0, "exp_wins": 9.0}),
     "sim_seeds": (36, {"p": 6.0}),
-    "sim_team_weeks": (72, {"exp_points": 60.931824803, "sd_points": 164.57373188}),
+    "sim_team_weeks": (90, {"exp_points": 60.931824803, "sd_points": 200.57373188}),
     "sim_conditional": (36, {"p_condition": 18.0, "p_playoffs": 36.0, "p_title": 6.0}),
 }
 # The same for simulate_season and conditional_odds on a larger league with a persistent shift.

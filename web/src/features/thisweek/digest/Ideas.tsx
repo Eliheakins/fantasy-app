@@ -12,11 +12,18 @@ function Change({ change, error }: { change: number | null; error?: number | nul
   return <Delta points={c.points} />;
 }
 
-const WAIVER_COLUMNS: Column<MoveIdeaRow>[] = [
+const PLAYOFF_CHANGE: Column<MoveIdeaRow> = {
+  label: "Playoff odds change (% pts)",
+  numeric: true,
+  render: (r) => <Change change={r.playoff_delta} />,
+};
+
+/** In the playoffs every team in them is at 100%, so the playoff column goes. */
+const waiverColumns = (playoffs: boolean): Column<MoveIdeaRow>[] => [
   { label: "Add", role: "primary", render: (r) => r.get },
   { label: "Drop", render: (r) => r.give },
   { label: "Extra points", numeric: true, render: (r) => (r.delta_points === null ? "–" : <Delta points={r.delta_points} />) },
-  { label: "Playoff odds change (% pts)", numeric: true, render: (r) => <Change change={r.playoff_delta} /> },
+  ...(playoffs ? [] : [PLAYOFF_CHANGE]),
   { label: "Title odds change (% pts)", numeric: true, render: (r) => <Change change={r.title_delta} error={r.se_title} /> },
   {
     label: "Title error (± % pts)",
@@ -29,7 +36,7 @@ const TRADE_COLUMNS: Column<MoveIdeaRow>[] = [
   { label: "Trade partner", role: "primary", render: (r) => r.partner ?? "–" },
   { label: "You give", render: (r) => r.give },
   { label: "You get", render: (r) => r.get },
-  { label: "Playoff odds change (% pts)", numeric: true, render: (r) => <Change change={r.playoff_delta} /> },
+  PLAYOFF_CHANGE,
   { label: "Title odds change (% pts)", numeric: true, render: (r) => <Change change={r.title_delta} error={r.se_title} /> },
 ];
 
@@ -46,10 +53,10 @@ export function AsOf({ info }: { info: IdeasInfo }) {
   );
 }
 
-type Props = { kind: "waiver" | "trade"; rows: readonly MoveIdeaRow[]; info: IdeasInfo };
+type Props = { kind: "waiver" | "trade"; rows: readonly MoveIdeaRow[]; info: IdeasInfo; playoffs?: boolean };
 
 /** One list of stored ideas, or the reason there is none. A stale list is still shown, under its notice. */
-export function Ideas({ kind, rows, info }: Props) {
+export function Ideas({ kind, rows, info, playoffs = false }: Props) {
   const notice = ideasNotice(info, kind);
   const blocked = !info.is_mine || info.created_at === null || (kind === "trade" && info.deadline_passed);
   const noun = kind === "waiver" ? "waiver adds" : "trade ideas";
@@ -64,7 +71,7 @@ export function Ideas({ kind, rows, info }: Props) {
       {!blocked && rows.length > 0 && (
         <ResponsiveTable
           caption={kind === "waiver" ? "Top waiver adds" : "Top trade ideas"}
-          columns={kind === "waiver" ? WAIVER_COLUMNS : TRADE_COLUMNS}
+          columns={kind === "waiver" ? waiverColumns(playoffs) : TRADE_COLUMNS}
           rows={rows}
           rowKey={(r) => `${r.kind}-${r.rank}`}
         />

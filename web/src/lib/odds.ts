@@ -22,12 +22,14 @@ export const NO_ODDS_ROW = "The saved odds have no row for your team.";
 
 export type OddsKey = "playoffs" | "bye" | "title" | "wins";
 
-/** The four season odds every summary shows, in order; dashes when my row is missing. */
-export function oddsStats(row: SeasonOddsRow | null): (Stat & { key: OddsKey })[] {
-  return [
+/** The four season odds every summary shows, in order; dashes when my row is missing. In the playoffs only the title is
+ * still open, so it is the one stat. */
+export function oddsStats(row: SeasonOddsRow | null, playoffs = false): (Stat & { key: OddsKey })[] {
+  const all: (Stat & { key: OddsKey })[] = [
     { key: "playoffs", label: "Make playoffs", value: oddsPercent(row?.p_playoffs) },
     { key: "bye", label: "First-round bye", value: oddsPercent(row?.p_bye) },
     { key: "title", label: "Win the title", value: oddsPercent(row?.p_title) },
     { key: "wins", label: "Expected wins", value: row?.exp_wins == null ? "–" : formatNumber(row.exp_wins) },
   ];
+  return playoffs ? all.filter((s) => s.key === "title") : all;
 }

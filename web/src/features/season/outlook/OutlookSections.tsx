@@ -23,13 +23,16 @@ const ODDS_METHOD =
 const SCHEDULE_METHOD =
   "Expected points are each team's best lineup this week, with each team's own kicker and defense projection. The win chance is a quick normal approximation, not the full simulation.";
 
-/** Every team's odds, ranked by the chance to make the playoffs, with a bar for it. */
-export function SeasonOddsSection() {
+/** Every team's odds, ranked by the chance to make the playoffs (to win the title in the playoffs), with a bar for it. */
+export function SeasonOddsSection({ playoffs = false }: { playoffs?: boolean }) {
   const who = useWho();
   const odds = useLeagueApi("/api/leagues/{league}/season-odds");
+  const caption = `Ranked by chance to ${playoffs ? "win the title" : "make the playoffs"}.`;
   return (
-    <Section title="Season odds" caption="Ranked by chance to make the playoffs." howCalculated={ODDS_METHOD}>
-      <ApiBoundary state={odds}>{(rows) => (rows.length === 0 ? <NoData /> : <OddsTable rows={rows} who={who} />)}</ApiBoundary>
+    <Section title={playoffs ? "Title odds" : "Season odds"} caption={caption} howCalculated={ODDS_METHOD}>
+      <ApiBoundary state={odds}>
+        {(rows) => (rows.length === 0 ? <NoData /> : <OddsTable rows={rows} who={who} playoffs={playoffs} />)}
+      </ApiBoundary>
     </Section>
   );
 }

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { ApiBoundary, NoData } from "@/components/ApiBoundary";
 import { useWho } from "@/lib/who";
-import { OUT_MESSAGE, SEASON_OVER, type Phase } from "@/features/effects/phase";
-import { useLeague, useLeagueApi, useLeagueRow } from "@/lib/league";
+import { type Phase, doneMessage, usePhaseRow } from "@/features/effects/phase";
+import { useLeague, useLeagueApi } from "@/lib/league";
 import { NO_ODDS_ROW, mine, oddsPercent } from "@/lib/odds";
 import { useHeld } from "@/lib/useHeld";
 import { Explain, ExplainDelta, NOISE_PERCENT } from "@/viz";
@@ -24,7 +24,7 @@ export function useSeasonHeadline(phase: Phase): SeasonHeadline {
   const odds = useLeagueApi("/api/leagues/{league}/season-odds");
   const digest = useLeagueApi("/api/leagues/{league}/digest");
   const { league } = useLeague();
-  const playoffLabel = useLeagueRow()?.playoff_label;
+  const playoffLabel = usePhaseRow()?.playoff_label;
   const row = odds.kind === "ready" ? mine(odds.data) : null;
   const changeRow = digest.kind === "ready" ? mine(digest.data.odds_change) : null;
   const change = changeRow?.d_playoffs;
@@ -37,7 +37,7 @@ export function useSeasonHeadline(phase: Phase): SeasonHeadline {
       {what}
     </>
   );
-  const done = phase === "out" ? OUT_MESSAGE : phase === "over" ? (playoffLabel ?? SEASON_OVER) : null;
+  const done = doneMessage(phase, playoffLabel);
   const shown: SeasonHeadline | null = done
     ? { title: done }
     : !row

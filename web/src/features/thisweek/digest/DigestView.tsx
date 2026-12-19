@@ -3,6 +3,7 @@ import { ApiBoundary } from "@/components/ApiBoundary";
 import { Pair } from "@/components/Pair";
 import { Section } from "@/components/Section";
 import { actionGain, actionSentence } from "@/features/lineup/actions";
+import { phaseOf } from "@/features/effects/phase";
 import { SinceLine } from "@/features/thisweek/SinceLine";
 import { useLeagueApi } from "@/lib/league";
 import { useTeam } from "@/lib/teamContext";
@@ -56,11 +57,11 @@ function NextAction() {
 }
 
 /** Last week in key numbers, what changed since the last visit (your own team only) and the next lineup action. */
-function LastWeek({ data, league }: { data: DigestData; league: League | null }) {
+function LastWeek({ data, league, playoffs }: { data: DigestData; league: League | null; playoffs: boolean }) {
   const { team } = useTeam();
   return (
     <section aria-label="Last week in numbers" className="page-part">
-      <LastWeekStrip data={data} />
+      <LastWeekStrip data={data} playoffs={playoffs} />
       <div className="measure mt-4 space-y-1 text-note text-label">
         {/* the stored visit and the odds it compares are your own team's: another team's view shows neither */}
         {league && team === null && (
@@ -77,9 +78,10 @@ function LastWeek({ data, league }: { data: DigestData; league: League | null })
 function Body({ data, league }: { data: DigestData; league: League | null }) {
   const { viewed } = useTeam();
   const lastWeek = data.last_week?.week;
+  const playoffs = phaseOf(league ?? undefined) !== "season";
   return (
     <div>
-      <LastWeek data={data} league={league} />
+      <LastWeek data={data} league={league} playoffs={playoffs} />
       <Pair>
         <Section
           title="Against projection"
@@ -90,10 +92,10 @@ function Body({ data, league }: { data: DigestData; league: League | null }) {
         </Section>
         <Section
           title="Season odds change"
-          caption="Playoff and title odds in the latest run against the last run of an earlier week, in percentage points."
+          caption={`${playoffs ? "Title odds" : "Playoff and title odds"} in the latest run against the last run of an earlier week, in percentage points.`}
           howCalculated={ODDS_CHANGE_METHOD}
         >
-          <OddsChange rows={data.odds_change} mineLabel={viewed === null} />
+          <OddsChange rows={data.odds_change} mineLabel={viewed === null} playoffs={playoffs} />
         </Section>
       </Pair>
       <Section
@@ -110,7 +112,7 @@ function Body({ data, league }: { data: DigestData; league: League | null }) {
           howCalculated={WAIVERS_METHOD}
         >
           <AsOf info={data.ideas} />
-          <Ideas kind="waiver" rows={data.waivers} info={data.ideas} />
+          <Ideas kind="waiver" rows={data.waivers} info={data.ideas} playoffs={playoffs} />
         </Section>
         <Section
           title="Trade ideas"

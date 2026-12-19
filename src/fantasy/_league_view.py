@@ -54,6 +54,8 @@ def power_rankings(me: dict[str, Any], data_dir: Path | None) -> pl.DataFrame:
     games = pairings(_matchups(me, data_dir)).filter(
         pl.col("week").is_in(weeks["week"].unique().to_list())
     )
+    if me["playoff_week_start"] is not None:  # Sleeper's playoff matchups are pre-fill, not games
+        games = games.filter(pl.col("week") < me["playoff_week_start"])
     faced = pl.concat(
         [
             games.select(

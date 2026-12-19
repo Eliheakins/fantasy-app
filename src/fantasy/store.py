@@ -264,7 +264,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType | type[pl.DataType]]] = {
     "sim_bracket": _cols(strings="league_id", ints="roster_id round", floats="p_reach p_win"),
     "sim_seeds": _cols(strings="league_id", ints="roster_id seed", floats="p"),
     # written by simulate with sim_season: a team's expected score (mean plus mean shift) and spread
-    # in each remaining regular-season week
+    # in each week from the current one, playoff weeks included
     "sim_team_weeks": _cols(
         strings="league_id", ints="roster_id week as_of_week", floats="exp_points sd_points"
     ),

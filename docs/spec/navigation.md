@@ -48,20 +48,20 @@ The player page `/players/:gsisId`, Ask, the model scorecard, My leagues and Adm
 
 ## Per-page content
 
-- **Home > Overview:** both league summaries in one key panel (record, points for, final or live score, make playoffs, bye, title, expected wins, "Open league" link); To do, both leagues (compact rows, Copy summary in the heading); The week (7 days, today tinted, no notes; the time notes and any waivers with no single day sit under "How this is calculated").
+- **Home > Overview:** both league summaries in one key panel (record, points for, final or live score, make playoffs, bye, title, expected wins, "Open league" link); To do, both leagues (compact rows, Copy summary in the heading); The week (7 days, today tinted, no notes; the time notes and any waivers with no single day sit under "How this is calculated"). In my playoffs each summary shows the title chance alone and, with no score, the playoff label ("Bye this round"); once out or over, the out or over line instead of the odds.
 - **Home > Scores:** one scoreboard per league, side by side; winners bold; your game tinted; Refresh scores in the header confirms with "Scores refreshed."
-- **My team > Overview:** headline is the lineup answer; Do this now is the key panel; Season odds (stat strip) paired with This week (one bar per team; bars only once the week is final).
+- **My team > Overview:** headline is the lineup answer; Do this now is the key panel; Season odds (stat strip) paired with This week (one bar per team; bars only once the week is final). In my playoffs Season odds is the title chance with its change, and This week shows the playoff label when there is no game; once out or over, the line instead of the odds.
 - **My team > Lineup:** stat strip (your lineup, Sleeper's, the difference); Start and Bench as a pair.
-- **My team > Weeks ahead:** one grid; Bye and Weak as chips; playoff weeks tinted.
+- **My team > Weeks ahead:** one grid; Bye and Weak as chips; playoff weeks tinted. A playoff bye this week marks its column "bye this round" with no lineup; once out or over, the line instead of the grid.
 - **My team > Roster:** strong-or-thin stat strip; roster table without the "Usage worth" column.
-- **My team > Since last look:** stat strip (result, playoff odds and change, bench points left, luck) with the since-you-looked and next-lineup-action line; Against projection and Season odds change; Players to watch; Top waiver adds and Trade ideas. When you view another team, the "since you last looked" line is hidden (it describes your own team) and no visit is recorded.
+- **My team > Since last look:** stat strip (result, playoff odds and change, bench points left, luck) with the since-you-looked and next-lineup-action line; Against projection and Season odds change; Players to watch; Top waiver adds and Trade ideas. When you view another team, the "since you last looked" line is hidden (it describes your own team) and no visit is recorded. In my playoffs the strip shows title odds and their change, and the playoff columns leave Season odds change and Top waiver adds.
 - **Adds & trades > Overview:** headline is the best move; Best 5 moves is the key panel, with links to Waivers and Trades.
-- **Adds & trades > Waivers:** Adds is the key panel (the constant title-odds error moves into the caption); Stash for playoffs with All, Free agents and Yours filters.
+- **Adds & trades > Waivers:** Adds is the key panel (the constant title-odds error moves into the caption); Stash for playoffs with All, Free agents and Yours filters. In my playoffs there is one ranking (no Rest of season / Playoff weeks toggle) and no playoff odds column; once out or over, the line instead of the page.
 - **Adds & trades > Streaming:** Defenses and Kickers as a pair, yours highlighted.
 - **Adds & trades > Trades:** Build a trade is the key panel; Trade ideas table with "Find new trades" in its heading; then "Where your roster is strong or thin" (also the stat strip on My team > Roster).
 - **League > Overview:** headline is the playoff odds; What you need and Who to root for share the key panel; remaining schedule with win-chance bars. Once my team's playoffs start (`phaseOf` is not season): headline is the title chance (out: "You are out of the playoffs"; over: `playoff_label`), then the playoff bracket in place of those three.
-- **League > Odds:** your playoff odds by week (one column per week, events noted under their week) is the key panel; Season odds; Where you finish.
-- **League > Tables:** the six tables behind one segmented control.
+- **League > Odds:** your playoff odds by week (one column per week, events noted under their week) is the key panel; Season odds; Where you finish. In my playoffs: the bracket, then Title odds (every team ranked by title chance); odds by week and Where you finish go. Once out or over, the line first.
+- **League > Tables:** the six tables behind one segmented control. In my playoffs schedule strength and what if go (they are about regular-season games); a link to one shows power rankings.
 - **Players > Find players / Compare:** unchanged content; Compare gets an empty state with a search field and roster quick picks.
 
 ## States

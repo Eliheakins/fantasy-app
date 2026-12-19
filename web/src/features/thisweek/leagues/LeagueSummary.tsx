@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { formatNumber } from "@/viz";
 import { LeagueGameDay, useLiveStatus } from "../GameDay";
 import { mine, oddsStats } from "@/lib/odds";
+import { doneMessage, phaseOf } from "@/features/effects/phase";
 import { type MatchupScore, myMatchupScore, teamLine } from "./logic";
 
 /** "Final · Lost 119.8–188.1 · vs Seals"; "Live · 30.0–22.0 so far"; "Not started · proj 118.0–104.0". */
@@ -33,13 +34,14 @@ function Score({ score }: { score: MatchupScore }) {
   );
 }
 
-/** The score, or a short line for every state that has none, so the corner never sits empty. */
-function ScoreSlot({ board }: { board: ApiState<ScoreboardRow[]> }) {
+/** The score, or a short line for every state that has none, so the corner never sits empty. `none` is the playoff
+ * label ("Bye this round") when there is one. */
+function ScoreSlot({ board, none }: { board: ApiState<ScoreboardRow[]>; none: string }) {
   return (
     <StateLine state={board} what="the score" className="md:text-right">
       {(rows) => {
         const score = myMatchupScore(rows);
-        return score ? <Score score={score} /> : <p className="text-caption text-muted md:text-right">No matchup this week.</p>;
+        return score ? <Score score={score} /> : <p className="text-caption text-muted md:text-right">{none}</p>;
       }}
     </StateLine>
   );
@@ -47,7 +49,8 @@ function ScoreSlot({ board }: { board: ApiState<ScoreboardRow[]> }) {
 
 type Props = { league: League; live: boolean; intervalMs: number };
 
-/** One league at a glance: team and record, this week's score, the live numbers while a game is on, and the season odds. */
+/** One league at a glance: team and record, this week's score, the live numbers while a game is on, and the season odds
+ * (the title chance alone in the playoffs; a line instead once out or over). */
 function LeagueSummary({ league, live, intervalMs }: Props) {
   const key = league.league_key;
   const id = useId();
@@ -55,6 +58,8 @@ function LeagueSummary({ league, live, intervalMs }: Props) {
   const odds = useLeagueQuery(key, "/api/leagues/{league}/season-odds");
   const { setLeague } = useLeague();
   const name = leagueName(league);
+  const phase = phaseOf(league);
+  const done = doneMessage(phase, league.playoff_label);
   return (
     <article aria-labelledby={id} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5 md:flex-row md:items-start md:justify-between md:gap-3">
@@ -64,10 +69,14 @@ function LeagueSummary({ league, live, intervalMs }: Props) {
           </h2>
           <p className="text-caption text-muted">{teamLine(league)}</p>
         </div>
-        <ScoreSlot board={board} />
+        <ScoreSlot board={board} none={league.playoff_label ?? "No matchup this week."} />
       </div>
       {live && <LeagueGameDay league={league} intervalMs={intervalMs} />}
-      <ApiBoundary state={odds}>{(rows) => <StatStrip items={oddsStats(mine(rows))} />}</ApiBoundary>
+      {done ? (
+        <p className="text-body">{done}</p>
+      ) : (
+        <ApiBoundary state={odds}>{(rows) => <StatStrip items={oddsStats(mine(rows), phase === "playoffs")} />}</ApiBoundary>
+      )}
       <Link
         to={{ pathname: "/team", search: `?league=${encodeURIComponent(key)}` }}
         onClick={() => setLeague(key)}

@@ -6,10 +6,11 @@ import type { ApiState } from "@/api/envelope";
 import { WaiversContent } from "./WaiversView";
 
 const paths: string[] = [];
+let teamPhase = "regular";
 const leagueRow = { league_key: "a", league_id: "9", name: "L", current_week: 9, playoff_week_start: 15, playoff_weeks: 3 };
 vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "a", leagues: { kind: "ready", data: [leagueRow] } }),
-  useLeagueRow: () => leagueRow,
+  useLeagueRow: () => ({ ...leagueRow, team_phase: teamPhase }),
   useLeagueApi: (route: string, query?: object) => {
     const path = leaguePath(route, query);
     paths.push(path);
@@ -47,6 +48,7 @@ const toggle = () => screen.getByRole("radiogroup", { name: "Rank adds by" });
 
 beforeEach(() => {
   paths.length = 0;
+  teamPhase = "regular";
 });
 
 describe("WaiversContent rank", () => {
@@ -75,5 +77,21 @@ describe("WaiversContent position", () => {
     const { onShowAll } = renderWith({ pos: "RB" });
     await userEvent.click(screen.getByRole("button", { name: "Show all" }));
     expect(onShowAll).toHaveBeenCalled();
+  });
+
+  it("in my playoffs has one ranking: no toggle, and a ?rank=playoffs link asks for the rest of the season", () => {
+    teamPhase = "playing";
+    renderWith({ rank: "playoffs" });
+    expect(screen.queryByRole("radiogroup", { name: "Rank adds by" })).toBeNull();
+    expect(paths).toContain("waivers");
+    expect(paths).not.toContain("waivers?horizon=playoffs");
+  });
+
+  it("once I am eliminated says so instead of the adds and the stash", () => {
+    teamPhase = "eliminated";
+    renderWith();
+    expect(screen.getByText("You are out of the playoffs")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Adds" })).toBeNull();
+    expect(paths).toEqual([]); // no waivers job, no stash read
   });
 });

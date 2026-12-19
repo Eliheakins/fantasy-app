@@ -4,8 +4,9 @@ import { RadioGroup } from "@/components/RadioGroup";
 import { useWho } from "@/lib/who";
 import type { ApiState } from "@/api/envelope";
 import { ApiBoundary } from "@/components/ApiBoundary";
+import { phaseOf, usePhaseRow } from "@/features/effects/phase";
 import { useLeagueApi } from "@/lib/league";
-import { LEAGUE_TABLES, type LeagueTable } from "./logic";
+import { LEAGUE_TABLES, type LeagueTable, REGULAR_SEASON_TABLES } from "./logic";
 import { GradesTable, LuckTable } from "./LuckAndGrades";
 import { PowerRankings, ScheduleStrength } from "./PowerRankings";
 import { PositionalStrength } from "./PositionalStrength";
@@ -123,12 +124,16 @@ type Props = {
   onTable: (next: LeagueTable) => void;
 };
 
-/** Every team in the league, one table at a time, picked with a segmented control. */
+/** Every team in the league, one table at a time, picked with a segmented control. Once my playoffs start the
+ * regular-season tables (schedule strength, what if) go, and a link to one shows power rankings. */
 export function LeagueTables({ table, onTable }: Props) {
+  const playoffs = phaseOf(usePhaseRow()) !== "season";
+  const options = playoffs ? LEAGUE_TABLES.filter((t) => !REGULAR_SEASON_TABLES.includes(t.key)) : LEAGUE_TABLES;
+  const shown = options.some((t) => t.key === table) ? table : "power";
   return (
     <div className="page-part">
-      <RadioGroup look="capsule" label="League table" options={LEAGUE_TABLES} value={table} onChange={onTable} className="mb-5" />
-      <div>{BODIES[table]}</div>
+      <RadioGroup look="capsule" label="League table" options={options} value={shown} onChange={onTable} className="mb-5" />
+      <div>{BODIES[shown]}</div>
     </div>
   );
 }

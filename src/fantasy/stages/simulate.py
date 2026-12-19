@@ -46,15 +46,17 @@ def append_history(latest: pl.DataFrame, data_dir: Path | None = None) -> pl.Dat
 
 
 def team_week_rows(data: LeagueData, inp: SeasonInputs) -> list[tuple[Any, ...]]:
-    """(league_id, roster_id, week, as_of_week, exp_points, sd_points) for each remaining
-    regular-season week. exp_points counts the persistent shift (absence losses sit in it)."""
+    """(league_id, roster_id, week, as_of_week, exp_points, sd_points) for each week from the
+    current one, playoff weeks included (power rankings need this week's score in the playoffs
+    too). The inputs also hold played playoff weeks at their realized points; those are left out.
+    exp_points counts the persistent shift (absence losses sit in it)."""
     expected = inp.mean + inp.shift.mean(axis=2)
     spread = np.sqrt(inp.noise_sd**2 + inp.shift.var(axis=2))
     return [
         (data.league_id, rid, week, data.current_week, float(expected[t, w]), float(spread[t, w]))
         for t, rid in enumerate(data.roster_ids)
         for w, week in enumerate(inp.weeks)
-        if week < data.playoff_start
+        if week >= data.current_week
     ]
 
 

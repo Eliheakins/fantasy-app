@@ -4,6 +4,7 @@ import type { DigestData } from "@/lib/digestTypes";
 import { ExplainDelta, NOISE_PERCENT } from "@/viz";
 import type { components } from "@/api/schema";
 import { type ApiState, isPending, readyOr } from "@/api/envelope";
+import { phaseOf } from "@/features/effects/phase";
 import { useLeagueQuery } from "@/lib/league";
 import { NEW_YORK } from "@/lib/week";
 import { type OddsRun, type Visit, asMs, newAdds, oddsSince, readVisit, writeVisit } from "./visit";
@@ -50,7 +51,9 @@ type ChangesProps = { visit: Visit; league: League; history: OddsRun[] | null; c
 
 /** What changed since the visit, as one run of text: odds, my players' status, new waiver adds; or that nothing did. */
 function Changes({ visit, league, history, changes, digest }: ChangesProps) {
-  const odds = history && league.roster_id !== null ? oddsSince(history, league.roster_id, visit.at) : null;
+  const since = history && league.roster_id !== null ? oddsSince(history, league.roster_id, visit.at) : null;
+  // in the playoffs the playoff chance no longer moves; the title chance is the one left
+  const odds = since && phaseOf(league) !== "season" ? { ...since, playoffs: null } : since;
   const added = digest
     ? newAdds(
         digest.waivers.map((w) => w.get),

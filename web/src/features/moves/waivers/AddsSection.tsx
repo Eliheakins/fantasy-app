@@ -51,6 +51,8 @@ export type AddsProps = {
   onShowAll: () => void;
   /** The page's URL, for the link to the streaming page. */
   here: PageUrl;
+  /** My playoffs have started: rest of season is the playoff weeks, and the playoff odds no longer move. */
+  playoffs?: boolean;
 };
 
 function NoAdds({ pos, who, here }: Pick<AddsProps, "pos" | "who" | "here">) {
@@ -67,7 +69,13 @@ function NoAdds({ pos, who, here }: Pick<AddsProps, "pos" | "who" | "here">) {
 }
 
 /** The adds table and, beside it from xl up, the selected player's next four weeks. */
-function AddsBody({ rows, weeks, selected, onSelect }: Pick<AddsProps, "weeks" | "selected" | "onSelect"> & { rows: WaiverRow[] }) {
+function AddsBody({
+  rows,
+  weeks,
+  selected,
+  onSelect,
+  playoffs,
+}: Pick<AddsProps, "weeks" | "selected" | "onSelect" | "playoffs"> & { rows: WaiverRow[] }) {
   const chartRef = useRef<HTMLDivElement>(null);
   // On a phone the chart sits below the cards, so bring it into view when a player is picked (on the click only: a
   // remounted table must not jump the page). flushSync renders the chart first, so it scrolls to its real size.
@@ -77,7 +85,7 @@ function AddsBody({ rows, weeks, selected, onSelect }: Pick<AddsProps, "weeks" |
   };
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-6">
-      <AddsTable rows={rows} selected={selected} onSelect={pick} />
+      <AddsTable rows={rows} selected={selected} onSelect={pick} playoffs={playoffs} />
       <div ref={chartRef} className="mt-4 xl:sticky xl:top-[calc(var(--chrome-h)+1rem)] xl:mt-0">
         {selected === null ? (
           <p className="hidden text-caption text-muted xl:block">{CHART_HINT}</p>
@@ -93,14 +101,14 @@ function AddsBody({ rows, weeks, selected, onSelect }: Pick<AddsProps, "weeks" |
 
 /** The page's key panel: the ranked adds with the rank toggle, the position filter and the selected player's chart. */
 export function AddsSection(props: AddsProps) {
-  const { adds, rank, onRank, playoffWeeks, pos, onShowAll, sleeperLeagueId } = props;
+  const { adds, rank, onRank, playoffWeeks, pos, onShowAll, sleeperLeagueId, playoffs } = props;
   const mode = rank === "playoffs" ? playoffLabel(playoffWeeks) : "rest of season";
   const count = adds.kind === "ready" ? `, ${adds.data.length} adds` : "";
   const errorNote = adds.kind === "ready" ? titleErrorNote(adds.data) : "";
   const caption = `${rank === "playoffs" ? ADDS_CAPTION_PLAYOFFS : ADDS_CAPTION}${errorNote ? ` ${errorNote}` : ""}`;
   return (
     <Section variant="key" title="Adds" caption={caption} howCalculated={ADDS_METHOD}>
-      <RadioGroup look="capsule" label="Rank adds by" options={RANKS} value={rank} onChange={onRank} className="mb-3" />
+      {!playoffs && <RadioGroup look="capsule" label="Rank adds by" options={RANKS} value={rank} onChange={onRank} className="mb-3" />}
       <p role="status" className="sr-only">{`Ranked by ${mode}${count}`}</p>
       {pos !== null && (
         <p className="mb-3 text-body">

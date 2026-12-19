@@ -17,11 +17,13 @@ type Props = {
   rows: readonly WaiverRow[];
   selected: string | null;
   onSelect: (gsisId: string) => void;
+  /** The playoff odds column goes once my playoffs start: every team in them is at 100%. */
+  playoffs?: boolean;
 };
 
 const BTN = cn(playerLinkClass, "font-medium");
 
-function columns(selected: string | null, onSelect: (id: string) => void): Column<WaiverRow>[] {
+function columns(selected: string | null, onSelect: (id: string) => void, playoffs: boolean): Column<WaiverRow>[] {
   return [
     {
       label: "Add",
@@ -43,7 +45,9 @@ function columns(selected: string | null, onSelect: (id: string) => void): Colum
     },
     { label: "Drop", render: (r) => r.drop_name },
     { label: "Extra points", numeric: true, render: (r) => <Delta points={r.delta_points} /> },
-    { label: "Playoff odds change (% pts)", numeric: true, render: (r) => <Change change={r.playoff_delta} /> },
+    ...(playoffs
+      ? []
+      : [{ label: "Playoff odds change (% pts)", numeric: true, render: (r: WaiverRow) => <Change change={r.playoff_delta} /> }]),
     { label: "Title odds change (% pts)", numeric: true, render: (r) => <Change change={r.title_delta} error={r.se_title} /> },
     {
       label: "Sleeper adds",
@@ -54,11 +58,11 @@ function columns(selected: string | null, onSelect: (id: string) => void): Colum
 }
 
 /** The selected row gets the strong left bar and weight. */
-export function AddsTable({ rows, selected, onSelect }: Props) {
+export function AddsTable({ rows, selected, onSelect, playoffs = false }: Props) {
   return (
     <ResponsiveTable
       caption="Free agent adds"
-      columns={columns(selected, onSelect)}
+      columns={columns(selected, onSelect, playoffs)}
       rows={rows}
       rowKey={(r) => r.gsis_id}
       isStrong={(r) => r.gsis_id === selected}

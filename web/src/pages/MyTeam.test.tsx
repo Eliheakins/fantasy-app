@@ -7,9 +7,10 @@ import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
 
 let routes: Record<string, ApiState<unknown>>;
+let rowExtra: object = {};
 vi.mock("@/lib/league", () => ({
   useLeague: () => ({ league: "x", leagues: { kind: "loading" } }),
-  useLeagueRow: () => ({ league_key: "x", league_id: "99", record: "4-5" }),
+  useLeagueRow: () => ({ league_key: "x", league_id: "99", record: "4-5", current_week: 15, playoff_week_start: 15, ...rowExtra }),
   useLeagueApi: (route: string, query?: object) => onlyRoutes(routes)(leaguePath(route, query)),
 }));
 import MyTeam from "./MyTeam";
@@ -50,6 +51,7 @@ const digest = {
 };
 
 beforeEach(() => {
+  rowExtra = { team_phase: "regular" };
   routes = {
     "lineup?week=1": ready(lineup),
     "win-probability?week=1": { kind: "running", startedAt: null },
@@ -142,5 +144,19 @@ describe("My team overview", () => {
     show();
     expect(screen.getByRole("heading", { level: 1, name: "My team" })).toBeInTheDocument();
     expect(screen.getByText("No lineup yet.")).toBeInTheDocument();
+  });
+
+  test("in my playoffs the season odds are the title chance with its change, and a bye says so beside them", () => {
+    rowExtra = { team_phase: "bye", playoff_label: "Bye this round" };
+    routes = { ...routes, "scoreboard?week=1": ready([]) };
+    render(
+      <MemoryRouter>
+        <MyTeam />
+      </MemoryRouter>,
+    );
+    const odds = within(screen.getByRole("region", { name: "Season odds" }));
+    expect(odds.getAllByRole("term").map((t) => t.textContent)).toEqual(["Win the title"]);
+    expect(odds.getByText(/pp since week 8/)).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "This week" })).getByText("Bye this round")).toBeInTheDocument();
   });
 });

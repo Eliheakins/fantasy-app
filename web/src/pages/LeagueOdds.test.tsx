@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { ApiState } from "@/api/envelope";
 import { leaguePath, onlyRoutes, ready } from "@/test/fakeApi";
 import { expectPageShape } from "@/test/pageShape";
@@ -12,8 +12,10 @@ const run = (run_at: string, week: number, mine: number) => [
 const match = { m: 1, place: null, winner: null, is_mine: true, t1_p_win: 0.6, t2_p_win: 0.4 };
 const side = (roster_id: number, team_name: string, seed: number) => ({ roster_id, team_name, seed, from_kind: null, from_m: null });
 let bracket: ApiState<unknown>;
+let teamPhase: string;
 vi.mock("@/lib/league", () => ({
   usePlayoffTeams: () => 6,
+  useLeagueRow: () => ({ current_week: 15, playoff_week_start: 15, team_phase: teamPhase, playoff_label: null }),
   useLeagueApi: (route: string, query?: object) =>
     onlyRoutes({
       "season-odds": ready(SEASON_ODDS),
@@ -26,6 +28,7 @@ vi.mock("@/lib/league", () => ({
 
 beforeEach(() => {
   bracket = { kind: "no_data", message: "Not set" };
+  teamPhase = "regular";
 });
 
 describe("League odds page", () => {
@@ -48,5 +51,27 @@ describe("League odds page", () => {
     const { container } = render(<LeagueOdds />);
     expectPageShape(container, ["Your playoff odds by week", "Season odds", "Where you finish", "Playoff bracket"]);
     expect(screen.getByText(/seed 3 Lisan \(you\) vs seed 6 Rival/i)).toBeInTheDocument();
+  });
+
+  it("in my playoffs shows the bracket, then every team's title chance ranked by it, without the settled seed panels", () => {
+    teamPhase = "bye";
+    bracket = ready({ rounds: [{ round: 1, weeks: [15], matches: [{ ...match, t1: side(1, "Lisan", 3), t2: side(2, "Rival", 6) }] }] });
+    const { container } = render(<LeagueOdds />);
+    expectPageShape(container, ["Playoff bracket", "Title odds"], { hiddenH1: "Odds" });
+    const table = screen.getByRole("table", { name: /ranked by chance to win the title/ });
+    expect(
+      within(table)
+        .getAllByRole("rowheader")
+        .map((h) => h.textContent),
+    ).toEqual(["Rival", "Lisan (you)"]);
+    expect(within(table).queryByRole("columnheader", { name: "Make playoffs" })).toBeNull();
+    expect(screen.queryByText("You are out of the playoffs")).toBeNull();
+  });
+
+  it("once I am eliminated says so above the bracket", () => {
+    teamPhase = "eliminated";
+    render(<LeagueOdds />);
+    expect(screen.getByText("You are out of the playoffs")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your playoff odds by week" })).toBeNull();
   });
 });

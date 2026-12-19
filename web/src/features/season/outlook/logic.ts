@@ -44,8 +44,8 @@ export function seedCaption(playoffTeams: number): string {
 }
 
 /** Ranked list: best playoff odds first; ties keep API order. */
-export function rankOdds(rows: readonly SeasonOddsRow[]): SeasonOddsRow[] {
-  return [...rows].sort((a, b) => (b.p_playoffs ?? -1) - (a.p_playoffs ?? -1));
+export function rankOdds(rows: readonly SeasonOddsRow[], by: "p_playoffs" | "p_title" = "p_playoffs"): SeasonOddsRow[] {
+  return [...rows].sort((a, b) => (b[by] ?? -1) - (a[by] ?? -1));
 }
 
 export function roundHeading(r: BracketRound): string {

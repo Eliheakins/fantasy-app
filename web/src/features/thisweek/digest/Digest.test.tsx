@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import type { ApiState } from "@/api/envelope";
 import { DigestView as Digest } from "./DigestView";
+import { LastWeekStrip, OddsChange } from "./Results";
 import type { DigestData } from "@/lib/digestTypes";
 
 /** Player names link to Explore, which needs a router. */
@@ -178,5 +179,15 @@ describe("Digest page", () => {
       expect(screen.getAllByText(text).length).toBeGreaterThan(0);
       unmount();
     }
+  });
+
+  it("in the playoffs the strip and the odds table show the title odds and drop the playoff ones", () => {
+    const rows = [odds({ prev_as_of_week: 14, as_of_week: 15, p_playoffs: 1, d_playoffs: 0, d_title: 0.018 })];
+    render(<LastWeekStrip data={{ ...base, odds_change: rows }} playoffs />);
+    expect(screen.getByText("Title odds")).toBeInTheDocument();
+    expect(screen.queryByText("Playoff odds")).toBeNull();
+    render(<OddsChange rows={rows} mineLabel playoffs />);
+    expect(screen.getByRole("columnheader", { name: "Title change (% pts)" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Playoff odds" })).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ApiState } from "@/api/envelope";
 import { useEnvelopeQuery } from "@/api/useEnvelope";
 import type { PageUrl } from "@/components/nav/links";
+import { doneMessage, phaseOf, usePhaseRow } from "@/features/effects/phase";
 import { useLeague, useLeagueApi, useLeagueRow } from "@/lib/league";
 import { useWho } from "@/lib/who";
 import { type AddsProps, AddsSection } from "./AddsSection";
@@ -38,14 +39,25 @@ export type WaiverParams = {
   here: PageUrl;
 };
 
+/** The Waivers page body. Once my team is out or the season is over, one line, and no waivers job is started. */
 export function WaiversContent(params: WaiverParams) {
+  const phaseRow = usePhaseRow();
+  const phase = phaseOf(phaseRow);
+  const done = doneMessage(phase, phaseRow?.playoff_label);
+  if (done) return <p className="page-part text-body">{done}</p>;
+  return <LiveWaivers {...params} playoffs={phase !== "season"} />;
+}
+
+function LiveWaivers({ playoffs, ...params }: WaiverParams & { playoffs: boolean }) {
   const { league } = useLeague();
   const row = useLeagueRow();
   const who = useWho();
   const [selection, setSelection] = useState<{ league: string | null; id: string } | null>(null);
   // A pick belongs to the league it was made in.
   const selected = selection && selection.league === league ? selection.id : null;
-  const adds = useLeagueApi("/api/leagues/{league}/waivers", params.rank === "playoffs" ? { horizon: "playoffs" } : undefined);
+  // in the playoffs the rest of the season is the playoff weeks, so there is one ranking
+  const rank = playoffs ? "ros" : params.rank;
+  const adds = useLeagueApi("/api/leagues/{league}/waivers", rank === "playoffs" ? { horizon: "playoffs" } : undefined);
   const stash = useLeagueApi("/api/leagues/{league}/stash");
   const weeks = useEnvelopeQuery(
     "/api/leagues/{league}/player-weeks",
@@ -54,6 +66,8 @@ export function WaiversContent(params: WaiverParams) {
   return (
     <WaiversView
       {...params}
+      rank={rank}
+      playoffs={playoffs}
       adds={adds}
       weeks={weeks}
       stash={stash}

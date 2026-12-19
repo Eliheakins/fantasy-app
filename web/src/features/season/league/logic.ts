@@ -80,5 +80,8 @@ export const LEAGUE_TABLES = [
 ] as const;
 export type LeagueTable = (typeof LEAGUE_TABLES)[number]["key"];
 
+/** Tables about regular-season games; they go once my playoffs start. */
+export const REGULAR_SEASON_TABLES: readonly LeagueTable[] = ["schedule", "whatif"];
+
 /** The `?table=` value as a table; anything else is the first, power rankings. */
 export const leagueTableOf = (raw: string | null): LeagueTable => LEAGUE_TABLES.find((t) => t.key === raw)?.key ?? "power";

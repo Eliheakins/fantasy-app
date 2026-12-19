@@ -1,5 +1,6 @@
 """League page reads (power rankings, luck, grades, what-if) and the tables the stage writes."""
 
+import dataclasses
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +15,7 @@ from fantasy.sim.odds import build_inputs
 from fantasy.stages import simulate as sim
 
 
-def sim_tables(path: Path) -> None:
+def sim_tables(path: Path, sim_weeks: tuple[int, int] = (3, 4)) -> None:
     odds = [(1, 0.7, 0.2), (2, 0.5, 0.1), (3, 0.9, 0.5), (4, 0.3, 0.1)]
     write_rows(
         path,
@@ -32,10 +33,10 @@ def sim_tables(path: Path) -> None:
             "roster_id": r,
             "week": w,
             "as_of_week": 3,
-            "exp_points": now[r] if w == 3 else 100.0,
+            "exp_points": now[r] if w == sim_weeks[0] else 100.0,
         }
         for r in now
-        for w in (3, 4)
+        for w in sim_weeks
     ]
     write_rows(path, "sim_team_weeks", weeks)
     cond = [
@@ -90,6 +91,15 @@ def test_power_rankings_order_by_expected_score_and_rank_remaining_schedule(leag
     assert got[1]["is_me"] and not got[2]["is_me"]
 
 
+def test_power_rankings_in_the_playoffs_rank_this_week_without_a_schedule_strength(
+    league: Path,
+) -> None:
+    sim_tables(league, sim_weeks=(15, 16))
+    out = data_api.power_rankings("t", league)
+    assert out["roster_id"].to_list() == [3, 1, 2, 4] and out["rank"].to_list() == [1, 2, 3, 4]
+    assert out["sos_rank"].is_null().all()
+
+
 def test_power_rankings_are_empty_before_the_simulation_has_run(league: Path) -> None:
     out = data_api.power_rankings("t", league)
     assert out.is_empty() and "sos_rank" in out.columns
@@ -116,7 +126,7 @@ def test_what_if_is_empty_for_a_completed_or_playoff_week_and_missing_tables(lea
     assert data_api.what_if("t", 4, league).is_empty()  # nothing precomputed for week 4
 
 
-def test_team_week_rows_hold_expected_points_with_the_shift_for_regular_weeks_only(
+def test_team_week_rows_hold_expected_points_with_the_shift_for_every_remaining_week(
     tmp_path: Path,
 ) -> None:
     build_store(tmp_path, [(100.0, 90.0)])
@@ -124,10 +134,20 @@ def test_team_week_rows_hold_expected_points_with_the_shift_for_regular_weeks_on
     inp = build_inputs(data, None, 200, 0)
     rows = sim.team_week_rows(data, inp)
     weeks = {r[2] for r in rows}
-    assert weeks == set(range(data.current_week, data.playoff_start))  # no playoff weeks
+    assert weeks == set(inp.weeks) and max(weeks) >= data.playoff_start  # playoff weeks too
     first = next(r for r in rows if r[1] == inp.roster_ids[0] and r[2] == data.current_week)
     assert first[4] == pytest.approx(inp.mean[0, 0] + inp.shift[0, 0].mean())
     assert first[5] >= inp.noise_sd[0, 0]
+
+
+def test_team_week_rows_in_playoff_round_two_start_at_the_current_week(tmp_path: Path) -> None:
+    build_store(tmp_path, [(100.0, 90.0)])
+    data = load_league_data(LEAGUE, data_dir=tmp_path)
+    data = dataclasses.replace(data, current_week=data.playoff_start + 1)
+    inp = build_inputs(data, None, 200, 0)
+    assert data.playoff_start in inp.weeks  # the inputs hold the played first round
+    rows = sim.team_week_rows(data, inp)
+    assert min(r[2] for r in rows) == data.current_week
 
 
 def test_run_writes_the_new_tables_in_one_call_with_the_season_tables(
@@ -156,7 +176,7 @@ def test_run_writes_the_new_tables_in_one_call_with_the_season_tables(
     assert tables["sim_season"].equals(latest)
     cond = tables["sim_conditional"]
     assert set(cond["league_id"]) == {LID} and set(cond["as_of_week"]) == {3}
-    assert tables["sim_team_weeks"]["week"].max() < 15
+    assert tables["sim_team_weeks"]["week"].max() >= 15
     bracket = tables["sim_bracket"]
     title = dict(zip(latest["roster_id"], latest["p_title"], strict=True))
     final = bracket.filter(pl.col("round") == bracket["round"].max())

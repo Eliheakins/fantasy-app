@@ -1,3 +1,5 @@
+import { useLeagueRow } from "@/lib/league";
+import { useTeam } from "@/lib/teamContext";
 import type { components } from "@/api/schema";
 
 type TeamPhase = components["schemas"]["LeagueRow"]["team_phase"];
@@ -21,6 +23,10 @@ const FROM_TEAM_PHASE: Record<NonNullable<TeamPhase>, Phase> = {
   over: "over",
 };
 
+/** The line that replaces season numbers once my team is out or the season is over; null while it still plays. */
+export const doneMessage = (phase: Phase, playoffLabel: string | null | undefined): string | null =>
+  phase === "out" ? OUT_MESSAGE : phase === "over" ? (playoffLabel ?? SEASON_OVER) : null;
+
 /** No add, trade or lineup hole matters any more: the team is out or the season is over. */
 export const isDone = (phase: Phase): boolean => phase === "out" || phase === "over";
 
@@ -35,4 +41,12 @@ export function phaseOf(
   if (known != null) return FROM_TEAM_PHASE[known];
   const start = league?.playoff_week_start;
   return start == null || league?.current_week == null || league.current_week < start ? "season" : "playoffs";
+}
+
+/** The league row the phase rules read: mine as is while I view my own team. For a team I only view, my team's phase
+ * and playoff label are dropped (the server sends none for it), so the week decides, season or playoffs, never out. */
+export function usePhaseRow(): ReturnType<typeof useLeagueRow> {
+  const row = useLeagueRow();
+  const { team } = useTeam();
+  return team === null || row === undefined ? row : { ...row, team_phase: null, playoff_label: null };
 }

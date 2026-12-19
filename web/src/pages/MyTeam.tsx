@@ -7,6 +7,7 @@ import { OddsNote } from "@/features/lineup/OddsNote";
 import { TeamOddsSection } from "@/features/lineup/TeamOddsSection";
 import { MatchupBars } from "@/features/lineup/MatchupBars";
 import { useLineup } from "@/features/lineup/useLineup";
+import { usePhaseRow } from "@/features/effects/phase";
 import { useLeague } from "@/lib/league";
 import { useWeek } from "@/lib/week";
 
@@ -14,6 +15,7 @@ import { useWeek } from "@/lib/week";
 export default function MyTeam() {
   const { week } = useWeek();
   const { league } = useLeague();
+  const playoffLabel = usePhaseRow()?.playoff_label;
   const { lineup, odds, board } = useLineup(week);
   const oddsData = readyOr(odds);
   const head =
@@ -26,7 +28,7 @@ export default function MyTeam() {
       <DoThisNow odds={oddsData} />
       <Pair>
         <TeamOddsSection />
-        <MatchupBars board={board} />
+        <MatchupBars board={board} none={playoffLabel ?? undefined} />
       </Pair>
     </div>
   );

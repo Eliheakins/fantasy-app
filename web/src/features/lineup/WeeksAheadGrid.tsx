@@ -50,8 +50,15 @@ function Cell({ row, here }: { row: GridRow; here: PageUrl }) {
   );
 }
 
+type GridProps = {
+  grid: LineupGrid;
+  here: PageUrl;
+  /** The playoff week my team sits out on a bye: no lineup to set, so its cells stay empty. */
+  byeWeek?: number | null;
+};
+
 /** My auto-lineup for each remaining week, one column per week and one row per slot. */
-export function WeeksAheadGrid({ grid, here }: { grid: LineupGrid; here: PageUrl }) {
+export function WeeksAheadGrid({ grid, here, byeWeek = null }: GridProps) {
   if (grid.weeks.length === 0) return <p className="py-6 text-muted">Season over</p>;
   const current = grid.weeks[0];
   const byWeek = new Map(grid.weeks.map((w) => [w, grid.rows.filter((r) => r.week === w)]));
@@ -87,7 +94,9 @@ export function WeeksAheadGrid({ grid, here }: { grid: LineupGrid; here: PageUrl
                     <span className="sr-only">this week</span>
                   </>
                 )}
-                {grid.playoff_weeks.includes(w) && <span className="block text-caption font-semibold text-forest">playoffs</span>}
+                {grid.playoff_weeks.includes(w) && (
+                  <span className="block text-caption font-semibold text-forest">{w === byeWeek ? "bye this round" : "playoffs"}</span>
+                )}
               </th>
             ))}
           </tr>
@@ -105,7 +114,7 @@ export function WeeksAheadGrid({ grid, here }: { grid: LineupGrid; here: PageUrl
                 const row = byWeek.get(w)?.[i];
                 return (
                   <td key={w} className={cn(CELL, playoffTint(grid, w))}>
-                    {row ? <Cell row={row} here={here} /> : "–"}
+                    {row && w !== byeWeek ? <Cell row={row} here={here} /> : "–"}
                   </td>
                 );
               })}

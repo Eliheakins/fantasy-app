@@ -28,8 +28,8 @@ function Bar({ bar }: { bar: MatchupBar }) {
   );
 }
 
-function Bars({ bars }: { bars: BarsData | null }) {
-  if (bars === null) return <p className="text-body text-muted">No matchup this week.</p>;
+function Bars({ bars, none }: { bars: BarsData | null; none: string }) {
+  if (bars === null) return <p className="text-body text-muted">{none}</p>;
   return (
     <ul className="space-y-2.5">
       {bars.bars.map((b) => (
@@ -40,11 +40,11 @@ function Bars({ bars }: { bars: BarsData | null }) {
 }
 
 /** "This week": my matchup as one bar per team on one scale; final points, points so far plus the projected rest, or projections. */
-export function MatchupBars({ board }: { board: ApiState<ScoreboardRow[]> }) {
+export function MatchupBars({ board, none = "No matchup this week." }: { board: ApiState<ScoreboardRow[]>; none?: string }) {
   const bars = board.kind === "ready" ? matchupBars(board.data) : null;
   return (
     <Section title="This week" caption={bars ? CAPTION[bars.status] : undefined}>
-      <ApiBoundary state={board}>{() => <Bars bars={bars} />}</ApiBoundary>
+      <ApiBoundary state={board}>{() => <Bars bars={bars} none={none} />}</ApiBoundary>
     </Section>
   );
 }

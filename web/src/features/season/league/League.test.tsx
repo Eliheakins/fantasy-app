@@ -16,6 +16,7 @@ let responder: (path: string) => ApiState<unknown>;
 vi.mock("@/lib/league", () => ({
   useLeagueApi: (route: string, query?: object) => responder(leaguePath(route, query)),
   useLeague: () => ({ league: "t", leagues: { kind: "ready", data: [{ league_key: "t", current_week: 7 }] } }),
+  useLeagueRow: () => ({ league_key: "t", current_week: 7, team_phase: "regular" }),
 }));
 
 const team = (roster_id: number, team_name: string, is_me = false) => ({ roster_id, team_name, is_me });
